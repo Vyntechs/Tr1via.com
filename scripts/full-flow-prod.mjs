@@ -38,8 +38,8 @@
 //       (auto-opts into game 1). Optional realtime subscribe per phone.
 //   7.  Play game 1 (start → 7 cells of reveal/parallel-answer/end-early).
 //   8.  End game 1.
-//   9.  [3-phone mode only] Phones explicitly join game 2.
-//   10. [3-phone mode only] Set up game 2 category and play it.
+//   9.  [3-phone mode only] Set up game 2 category (must be ready first).
+//   10. [3-phone mode only] Phones explicitly join game 2, then play it.
 //   11. [3-phone mode only] End game 2.
 //   12. [3-phone mode only] Assert cumulative leaderboard across both games.
 //   13. Cleanup: delete the night (cascade).
@@ -926,8 +926,21 @@ async function runOnePass(passThemeKey) {
     // stops after game 1 because the relevant signal is intra-game peak
     // concurrency, not narrative span.
     if (!LOAD_MODE) {
-      // 9. Phones explicitly join game 2 (the "Join Game 2" button path)
-      step("9. phones join game 2");
+      // 9. Set up game 2 categories first: the server only lets a phone join
+      // Game 2 once it has a ready category (no stranding on an empty game).
+      step(`9. set up game 2 categories (${CATEGORIES_PER_GAME} × create → generate → pick 7)`);
+      {
+        for (let i = 0; i < CATEGORIES_PER_GAME; i++) {
+          const t0 = Date.now();
+          const topic = TOPIC_BANK_G2[i] ?? `${TOPIC_BANK_G2[0]} ${i + 1}`;
+          const r = await setupCategory(game2Id, topic, i + 1);
+          gameCategories[1].push(r);
+          pass(`g2 cat ${i + 1}/${CATEGORIES_PER_GAME} (${topic}) ready in ${Math.round((Date.now() - t0) / 1000)}s, points ${r.picked.map((q) => q.point_value).join(",")}`);
+        }
+      }
+
+      // 10. Phones explicitly join game 2 (the "Join Game 2" button path)
+      step("10. phones join game 2");
       for (const p of phones) {
         await p.joinGame(2);
         pass(`${p.name} joined game 2`);
@@ -943,18 +956,6 @@ async function runOnePass(passThemeKey) {
           throw new Error(`missing g2 participations: ${missing.map((m) => m.name).join(",")}`);
         }
         pass("all 3 have game_participations rows for game 2");
-      }
-
-      // 10. Set up game 2 categories
-      step(`10. set up game 2 categories (${CATEGORIES_PER_GAME} × create → generate → pick 7)`);
-      {
-        for (let i = 0; i < CATEGORIES_PER_GAME; i++) {
-          const t0 = Date.now();
-          const topic = TOPIC_BANK_G2[i] ?? `${TOPIC_BANK_G2[0]} ${i + 1}`;
-          const r = await setupCategory(game2Id, topic, i + 1);
-          gameCategories[1].push(r);
-          pass(`g2 cat ${i + 1}/${CATEGORIES_PER_GAME} (${topic}) ready in ${Math.round((Date.now() - t0) / 1000)}s, points ${r.picked.map((q) => q.point_value).join(",")}`);
-        }
       }
 
       step(`11. play game 2 (${CATEGORIES_PER_GAME * 7} cells across ${CATEGORIES_PER_GAME} categor${CATEGORIES_PER_GAME === 1 ? "y" : "ies"})`);
