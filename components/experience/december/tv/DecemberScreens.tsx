@@ -5,8 +5,9 @@
 // Each screen draws its own quiet plum panels, ending where the shared panel
 // ends (stage y 656) so the block's roofs and the tree's star read below.
 // Same information, behavior and test ids as the everyday screens; only the
-// look is new. From Dec 26 the lobby and between games carry a lit "Countdown
-// to …" marquee (the world's own sign sits behind the panel).
+// look is new. From Dec 26 the world's "Countdown to …" sign stands whole
+// under the lobby's QR; between games, where a panel covers it, carries a lit
+// marquee of its own so the countdown always shows exactly once.
 
 "use client";
 
@@ -227,8 +228,7 @@ export function DecemberLobby({
   gameStatusLine = "GAME 1 OF 2 · WAITING",
   welcomeEvent = null,
   topics = [],
-  now = WALL_CLOCK,
-}: Omit<TVLobbyProps, "themeKey"> & DecemberClockProps) {
+}: Omit<TVLobbyProps, "themeKey">) {
   const L = DEC_LOBBY_LAYOUT;
   const newest = welcomeEvent?.name ?? roster[0] ?? null;
   const newestColor = welcomeEvent
@@ -238,12 +238,8 @@ export function DecemberLobby({
       ? playerColorHex(rosterPlayerIds[0])
       : DEC.warm;
   const header = [venueName, scheduledDate, gameStatusLine].filter(Boolean).join(" · ");
-  const clock = now();
-  const newYear = isNewYearWeek(clock);
-  // Without the New Year marquee its row closes up, so the lobby has no gap.
-  const lift = newYear ? 0 : L.stats.y - L.badge.y;
-  const statsY = L.stats.y - lift;
-  const topicsY = L.topics.y - lift;
+  const statsY = L.stats.y;
+  const topicsY = L.topics.y;
 
   return (
     <Screen page="lobby" testId="tv-lobby">
@@ -262,8 +258,6 @@ export function DecemberLobby({
       >
         Join on your phone. Your lights go up the moment you&apos;re in.
       </div>
-
-      {newYear ? <NewYearBadge box={L.badge} fontSize={26} text={newYearLabel(clock)} /> : null}
 
       <span style={abs(L.stats.x, statsY, label(15, DEC.cream(0.6), { maxWidth: 170, ...ellipsis }))}>Players joined</span>
       <span data-testid="december-lobby-count" style={abs(L.stats.x, statsY + 24, mono(48, { maxWidth: 170, ...ellipsis }))}>

@@ -72,12 +72,11 @@ export const DEC_LOBBY_LAYOUT = {
   title: { x: 112, y: 116, w: 756, h: 92 },
   /** The sub line wraps to two lines at most. */
   sub: { x: 112, y: 220, w: 756, h: 68 },
-  /** The New Year marquee (Dec 26-31); the row stays empty otherwise. */
-  badge: { x: 112, y: 304, w: 380, h: 56 },
-  /** Players joined · just joined · room code. */
-  stats: { x: 112, y: 384, w: 756, h: 76 },
+  /** Players joined · just joined · room code. (No New Year badge here:
+   *  from Dec 26 the world's sign stands whole under the QR.) */
+  stats: { x: 112, y: 304, w: 756, h: 76 },
   /** Label plus the topics, two lines at most. */
-  topics: { x: 112, y: 488, w: 756, h: 96 },
+  topics: { x: 112, y: 408, w: 756, h: 96 },
   /** Ends above the New Year sign's reach (y ~544), so the sign shows whole. */
   qr: { x: 1040, y: 56, w: 472, h: 472 },
 } as const satisfies Record<string, Box>;

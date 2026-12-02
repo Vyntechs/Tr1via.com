@@ -55,7 +55,8 @@ describe("December TV look", () => {
     });
   }
 
-  it("lobby: text and the New Year badge stay on the panel, left of the QR", () => {
+  it("lobby: text stays on the panel, left of the QR (no badge: the world's sign is the countdown)", () => {
+    expect(DEC_LOBBY_LAYOUT).not.toHaveProperty("badge");
     const { panel, qr, ...rest } = DEC_LOBBY_LAYOUT;
     for (const [key, box] of Object.entries(rest)) {
       expect(box.y, key).toBeGreaterThanOrEqual(panel.y);
@@ -66,8 +67,8 @@ describe("December TV look", () => {
   });
 
   it("lobby: rows do not overlap each other", () => {
-    const { header, title, sub, badge, stats, topics } = DEC_LOBBY_LAYOUT;
-    const rows = [header, title, sub, badge, stats, topics];
+    const { header, title, sub, stats, topics } = DEC_LOBBY_LAYOUT;
+    const rows = [header, title, sub, stats, topics];
     for (let i = 1; i < rows.length; i++) expect(rows[i].y).toBeGreaterThanOrEqual(rows[i - 1].y + rows[i - 1].h);
   });
 

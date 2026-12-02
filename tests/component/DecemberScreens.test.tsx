@@ -122,7 +122,6 @@ describe("December lobby", () => {
         inRoomCount={18}
         roster={["Ricky Bobby", "Ruby"]}
         topics={LONG_TOPICS.slice(0, 2) as never}
-        now={DEC_2}
       />,
     );
     expect(screen.getByTestId("tv-lobby")).toBeTruthy();
@@ -141,9 +140,17 @@ describe("December lobby", () => {
     expect(document.body.textContent?.toLowerCase()).not.toMatch(/\bteams?\b/);
   });
 
-  it("from Dec 26 shows the New Year badge with the computed year", () => {
-    inDecember(<DecemberLobby roomCode="K9P·R4M" joinUrl={JOIN} now={DEC_27} />);
-    expect(screen.getByTestId("december-newyear-badge").textContent).toBe("Countdown to 2027");
+  it("from Dec 26 shows no badge of its own: the world's sign under the QR is the one countdown", () => {
+    // The wall clock reads Dec 27 (only Date is faked).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DEC_27());
+    try {
+      inDecember(<DecemberLobby roomCode="K9P·R4M" joinUrl={JOIN} />);
+      expect(screen.queryByTestId("december-newyear-badge")).toBeNull();
+      expect(document.body.textContent).not.toContain("Countdown to");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("fits above the block at 41 players, 24-character names and a long topics list", () => {
@@ -156,7 +163,6 @@ describe("December lobby", () => {
         inRoomCount={41}
         roster={[NAME_24, ...Array.from({ length: 40 }, (_, i) => `Player ${i}`)]}
         topics={LONG_TOPICS as never}
-        now={DEC_27}
       />,
     );
     expectAboveBlock([DEC_LOBBY_LAYOUT.panel]);
