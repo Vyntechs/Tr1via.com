@@ -132,6 +132,23 @@ describe("December art: every svg is well formed", () => {
   });
 });
 
+describe("December art: inputs are validated", () => {
+  it("glowArt and bulbArt reject anything but a #RRGGBB colour", () => {
+    for (const bad of ['"/><script>', "#FFF", "red", "#GGGGGG", ""]) {
+      expect(() => glowArt(bad)).toThrow();
+      expect(() => bulbArt(bad, true)).toThrow();
+      expect(() => bulbArt(bad, false)).toThrow();
+    }
+  });
+
+  it("houseArt and signArt reject a width that is not a finite positive number", () => {
+    for (const bad of [NaN, Infinity, -Infinity, 0, -10]) {
+      expect(() => houseArt(0, bad)).toThrow();
+      expect(() => signArt(bad)).toThrow();
+    }
+  });
+});
+
 describe("December art: sizes", () => {
   it("house widths are the distinct widths blockLayout makes for 6, 7 and 8 houses", () => {
     const want = new Set<number>();

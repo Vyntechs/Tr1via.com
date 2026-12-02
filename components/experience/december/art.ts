@@ -36,6 +36,16 @@ export function artUrl(art: BlockArt): string {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────
 
+/** Colours go into markup and ids: only #RRGGBB is accepted. */
+function checkHex(hex: string): void {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) throw new Error(`December art: colour must be #RRGGBB, got ${JSON.stringify(hex)}`);
+}
+
+/** Widths go into markup: only a finite, positive number is accepted. */
+function checkWidth(w: number): void {
+  if (!Number.isFinite(w) || w <= 0) throw new Error(`December art: width must be a finite positive number, got ${w}`);
+}
+
 const f = (n: number) => String(Math.round(n * 100) / 100);
 const key = (s: string) => s.replace(/[#.]/g, "_");
 
@@ -142,6 +152,7 @@ type Pt = { x: number; y: number };
  * ranch whose right wing steps forward under a steep, off-centre gable.
  */
 export function houseArt(style: 0 | 1 | 2 | 3, width: number): BlockArt {
+  checkWidth(width);
   const g = HOUSE_STYLES[style];
   const w = width;
   const T = HOUSE_ART_TOP;
@@ -531,6 +542,7 @@ function bushArt(pts: LocalPt[], X: (u: number) => number, Y: (v: number) => num
 /** A house's yard-sign board at its sign rect size (width x SIGN_H). The
  *  names and their dots are drawn on top; the board stays dark and calm. */
 export function signArt(width: number): BlockArt {
+  checkWidth(width);
   const w = width;
   const h = SIGN_H;
   const id = `sg${key(f(w))}`;
@@ -1079,6 +1091,7 @@ export const BULB_COLORS: readonly string[] = [...PLAYER_PALETTE, "#FFE9B8", "#F
 
 /** A soft round glow (64x64), brightest at the centre, gone at the edge. */
 export function glowArt(hex: string): BlockArt {
+  checkHex(hex);
   const id = `gl${key(hex)}`;
   const defs = rad(id, 0.5, 0.5, 0.5, [
     [0, mix(hex, "#FFFFFF", 0.35), 0.95],
@@ -1094,6 +1107,7 @@ export function glowArt(hex: string): BlockArt {
  *  top centre (7, 0) sits on the wire. Lit glows from a hot core; unlit is
  *  dark coloured glass that still catches the moon. */
 export function bulbArt(hex: string, lit: boolean): BlockArt {
+  checkHex(hex);
   const id = `bu${key(hex)}${lit ? "l" : "u"}`;
   const glass = lit
     ? rad(`${id}-g`, 0.5, 0.48, 0.62, [
