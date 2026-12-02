@@ -1241,23 +1241,45 @@ describe("review round: write slots across all servers, what counts as trouble, 
       expect(__diagWriteCountersForTests()).toMatchObject({ slots: 2, paused: 0, failed: 0 });
     });
 
-    it("a flood of 'busy' is NOT trouble (no pause) but is rationed: the copy's shared retry budget runs dry, then the calls stop", async () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const insert = vi.fn(async (_batch: unknown[]) => ({ data: -1, error: null }));
-      adminMock.getSupabaseAdmin.mockReturnValue(rpcFake(insert, takeAll));
-      const logCalls = () => insert.mock.calls.filter((c) => (c[0]![0] as { action?: string }).action !== "diag_drops").length; // (not the "gap" summary row)
-      for (let phone = 0; phone < 40; phone++) scheduleDiagWrite(job(phone));
-      await vi.advanceTimersByTimeAsync(10_000);
-      const counters = __diagWriteCountersForTests();
-      expect(counters.paused).toBe(0); // no pause: the database is not in trouble
-      expect(counters.slots).toBe(40); // every job's rows were given up, and counted as slots (not failures)
-      expect(counters).toMatchObject({ failed: 0, timedOut: 0, busy: 0 });
-      // One try per job that ran before the brake went on, plus at most the whole budget of retries
-      // (and a few "gap" summary rows). Without the budget this would be 40 x 6 = 240 calls.
-      expect(logCalls()).toBeLessThanOrEqual(DIAG_MAX_WRITES_IN_FLIGHT + DIAG_RETRY_BUDGET + 2);
-      expect(logCalls()).toBeGreaterThan(DIAG_RETRY_BUDGET);
-      expect(isLoggingPaused()).toBe(false);
-    });
+    // The retry waits are jittered with Math.random, and the budget refills with the clock while it
+    // drains, so how many retries a flood gets depends on the jitter. Each seed below fixes one jitter
+    // sequence, so a run is repeatable; seeds 6 and 38 are mixes that use some of the refill.
+    it.each(Array.from({ length: 40 }, (_, i) => i + 1))(
+      "a flood of 'busy' is NOT trouble (no pause) but is rationed: the copy's shared retry budget runs dry, then the calls stop (jitter seed %i)",
+      async (seed) => {
+        let state = seed >>> 0;
+        vi.spyOn(Math, "random").mockImplementation(() => {
+          // mulberry32: a small seeded generator, so the jitter is the same on every run
+          state = (state + 0x6d2b79f5) >>> 0;
+          let t = state;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        });
+        const callTimes: number[] = [];
+        const insert = vi.fn(async (batch: unknown[]) => {
+          if ((batch[0] as { action?: string }).action !== "diag_drops") callTimes.push(Date.now());
+          return { data: -1, error: null };
+        });
+        adminMock.getSupabaseAdmin.mockReturnValue(rpcFake(insert, takeAll));
+        const logCalls = () => callTimes.length; // (not the "gap" summary row)
+        const start = Date.now();
+        for (let phone = 0; phone < 40; phone++) scheduleDiagWrite(job(phone));
+        await vi.advanceTimersByTimeAsync(10_000);
+        const counters = __diagWriteCountersForTests();
+        expect(counters.paused).toBe(0); // no pause: the database is not in trouble
+        expect(counters.slots).toBe(40); // every job's rows were given up, and counted as slots (not failures)
+        expect(counters).toMatchObject({ failed: 0, timedOut: 0, busy: 0 });
+        // One try per job that ran before the brake went on, plus at most the whole budget of retries,
+        // plus what the budget refilled (DIAG_RETRY_REFILL_PER_SEC a second) while the flood was still
+        // calling, and a few "gap" summary rows. Without the budget this would be 40 x 6 = 240 calls.
+        const refilled = Math.ceil(((callTimes[callTimes.length - 1]! - start) / 1000) * DIAG_RETRY_REFILL_PER_SEC);
+        expect(refilled).toBeLessThanOrEqual(DIAG_RETRY_REFILL_PER_SEC); // the flood is braked within a second
+        expect(logCalls()).toBeLessThanOrEqual(DIAG_MAX_WRITES_IN_FLIGHT + DIAG_RETRY_BUDGET + refilled + 2);
+        expect(logCalls()).toBeGreaterThan(DIAG_RETRY_BUDGET);
+        expect(isLoggingPaused()).toBe(false);
+      },
+    );
 
     describe("once the budget has run dry the copy is braked", () => {
       /** Drains the budget with a few jobs that all hear "busy", and returns once the copy is braked. */
