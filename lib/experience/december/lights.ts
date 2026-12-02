@@ -161,6 +161,12 @@ function settled(mood: RowMood): number {
   }
 }
 
+/** Seconds after a strand turns to smoke that its bulb j pops out (the
+ *  TV art sparks each bulb at this moment). */
+export function smokePopAt(j: number): number {
+  return 0.5 + 0.14 * j;
+}
+
 /**
  * Brightness (0-1.3) of each of a strand's n bulbs, `t` seconds after its mood
  * changed. Called every frame: one array, no other allocation.
@@ -202,7 +208,7 @@ export function bulbLevels(
         out[j] = 0.55 + 0.75 * Math.max(0, Math.sin(6 * time - 0.9 * j));
         break;
       case "smoke":
-        out[j] = time < 0.5 + 0.14 * j ? LIT : SMOKE_END;
+        out[j] = time < smokePopAt(j) ? LIT : SMOKE_END;
         break;
       case "toppled":
       default:

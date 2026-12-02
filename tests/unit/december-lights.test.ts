@@ -6,6 +6,7 @@ import {
   newYearLabel,
   sameBlockScene,
   skyFor,
+  smokePopAt,
   treeProgress,
 } from "@/lib/experience/december/lights";
 import type { RowMood } from "@/lib/experience/shared/playerRow";
@@ -134,6 +135,13 @@ describe("bulbLevels", () => {
       expect(lv("smoke", pop + 0.01)[j]).toBeLessThan(0.2);
     }
     expect(lv("smoke", 5).every((v) => Math.abs(v - 0.05) < 0.001)).toBe(true);
+  });
+  it("smokePopAt(j) is the moment bulb j goes out (the art's spark timing)", () => {
+    for (let j = 0; j < 8; j++) {
+      expect(smokePopAt(j)).toBeCloseTo(0.5 + 0.14 * j, 10);
+      expect(lv("smoke", smokePopAt(j) - 0.001)[j]).toBeGreaterThan(0.5);
+      expect(lv("smoke", smokePopAt(j) + 0.001)[j]).toBeLessThan(0.2);
+    }
   });
   it("toppled is 0.03", () => {
     expect(lv("toppled", 0).every((v) => v === 0.03)).toBe(true);
