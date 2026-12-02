@@ -118,6 +118,9 @@ export interface RowArt<S extends RowScene, F = unknown> {
   /** In the still tier only these sprites are fetched (the poses a still
    *  frame can show). Leave out to fetch every sprite (October). */
   stillSprites?: readonly string[];
+  /** Where the slots sit for this many players. Leave out for the standard
+   *  row along the bottom (rowLayout over `geometry`). */
+  layout?: (count: number) => RowSlot[];
   newFx: (now: number) => F;
   create: (kit: RowKit) => RowRenderer<S, F>;
 }

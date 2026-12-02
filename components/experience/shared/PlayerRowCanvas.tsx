@@ -304,7 +304,7 @@ export function PlayerRowCanvas<S extends RowScene, F>({
     const syncSlots = (now: number) => {
       const { players, scene } = inputsRef.current;
       if (players.length !== lastLayoutCount) {
-        layout = rowLayout(players.length, art.geometry);
+        layout = art.layout ? art.layout(players.length) : rowLayout(players.length, art.geometry);
         lastLayoutCount = players.length;
         bitmapScale = 0;
       }

@@ -9,7 +9,9 @@
 // October ("Sleepy Hollow Night") is the first pack; November ("Harvest
 // Field") the second.
 
+import type { CSSProperties } from "react";
 import type { ThemeKey } from "@/lib/theme/tokens";
+import { NOV_PANEL_INSET, NOV_PANEL_STYLE } from "@/lib/experience/november/tvLook";
 
 export type WorldPackId = "october" | "november";
 
@@ -19,12 +21,24 @@ export interface TVWorldSpec {
    *  along the bottom, belongs to the world's foreground (the pumpkin patch).
    *  0.755 = 680 of 900, from the October design. */
   contentHeight: number;
+  /** A quiet panel the world draws behind the screens so they read on a
+   *  bright scene (November). Leave out for none: the reveal then keeps its
+   *  dark scrim instead. */
+  panel?: {
+    inset: { top: number; side: number; bottom: number };
+    style: CSSProperties;
+    testId: string;
+  };
 }
 
 const TV_WORLDS: Partial<Record<ThemeKey, TVWorldSpec>> = {
   october: { pack: "october", contentHeight: 680 / 900 },
   // November ("Harvest Field"): same split, the turkey row has the bottom strip.
-  november: { pack: "november", contentHeight: 680 / 900 },
+  november: {
+    pack: "november",
+    contentHeight: 680 / 900,
+    panel: { inset: NOV_PANEL_INSET, style: NOV_PANEL_STYLE, testId: "november-panel" },
+  },
 };
 
 /** The world a TV surface wears for this theme, or null for a plain theme. */

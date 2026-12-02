@@ -9,7 +9,12 @@
 // these is components/experience/november/.
 
 import { rowScene, type RowAnswer, type RowMood, type RowPlayer, type RowScene } from "@/lib/experience/shared/playerRow";
+import { gameStarted, leaderKey } from "@/lib/experience/shared/scene";
 import type { TVMoment, TVMomentKind } from "@/lib/experience/tvMoment";
+
+// The leader and "has the game started" rules are shared by every month
+// (lib/experience/shared/scene.ts); re-exported so November imports keep working.
+export { gameStarted, leaderKey };
 
 // ── The turkey look ───────────────────────────────────────────────────────
 // Three looks were rendered (A clay, B painted, C low-poly), each with the
@@ -60,46 +65,6 @@ export function skyFor(input: { moment: TVMomentKind; gameNo: 1 | 2 | null; game
   if (moment === "lobby") return "golden";
   if (moment === "question" || moment === "reveal") return "dusk";
   return gameStarted ? "dusk" : "golden";
-}
-
-/** Has the game on screen asked a question yet? A reveal event for it, or
- *  anyone in its scores list with an answer or points. */
-export function gameStarted(input: {
-  currentGameId: string | null;
-  reveals: readonly { gameId: string; event: string }[];
-  scores: readonly { score: number; answered_count?: number }[];
-}): boolean {
-  const { currentGameId, reveals, scores } = input;
-  if (currentGameId && reveals.some((r) => r.gameId === currentGameId && r.event === "reveal")) return true;
-  return scores.some((s) => (s.answered_count ?? 0) > 0 || s.score > 0);
-}
-
-// ── The leader ────────────────────────────────────────────────────────────
-
-/** Screens where the gold tail shows. During a question a fanned gold tail
- *  would read as "locked in", so it waits for the board and the finale. */
-const LEADER_MOMENTS: ReadonlySet<TVMomentKind> = new Set(["board", "standings", "between-games", "winner"]);
-
-/** The single top scorer (score above 0), or null on a tie or no scores. */
-export function leaderKey(
-  moment: TVMomentKind,
-  scores: readonly { player_key: string; score: number }[],
-): string | null {
-  if (!LEADER_MOMENTS.has(moment)) return null;
-  let best: string | null = null;
-  let top = 0;
-  let tie = false;
-  for (const s of scores) {
-    const v = typeof s.score === "number" && Number.isFinite(s.score) ? s.score : 0;
-    if (v > top) {
-      top = v;
-      best = String(s.player_key);
-      tie = false;
-    } else if (v === top && v > 0) {
-      tie = true;
-    }
-  }
-  return tie ? null : best;
 }
 
 // ── The scene ─────────────────────────────────────────────────────────────

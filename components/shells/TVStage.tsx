@@ -9,7 +9,6 @@ import { useTheme } from "@/components/system/ThemeProvider";
 import type { AugustPageName } from "@/components/system/AugustPage";
 import { Weather } from "@/components/system/Weather";
 import { useStageWorld } from "@/components/experience/StageWorld";
-import { NOV_PANEL_INSET, NOV_PANEL_STYLE } from "@/lib/experience/november/tvLook";
 
 export interface TVStageProps {
   children: ReactNode;
@@ -55,11 +54,11 @@ export function TVStage({
   // element structure either way, so if the world switches off mid-night the
   // screen inside doesn't restart.
   const world = useStageWorld();
-  // November: one quiet dark panel over the field, so every screen reads on
-  // the bright harvest light. The panel is a backdrop sibling (same element
-  // slot the vignette uses), so the screen inside never remounts.
-  const november = world?.pack === "november";
-  const panel = november && worldPanel;
+  // A world with a panel spec (November): one quiet dark panel over the
+  // scene, so every screen reads on the bright light. The panel is a backdrop
+  // sibling (same element slot the vignette uses), so the screen inside never
+  // remounts.
+  const panel = world?.panel && worldPanel ? world.panel : null;
   return (
     <div
       data-testid={dataTestId}
@@ -70,13 +69,13 @@ export function TVStage({
         height: world ? `${world.contentHeight * 100}%` : "100%",
         ...(world ? { flexShrink: 0 } : null),
         background: world
-          ? page === "reveal" && !november
+          ? page === "reveal" && !world.panel
             ? "rgba(18,10,6,.72)"
             : "transparent"
           : bg ?? t.paper,
         ...(panel
           ? {
-              padding: `${NOV_PANEL_INSET.top}px ${NOV_PANEL_INSET.side}px ${NOV_PANEL_INSET.bottom}px`,
+              padding: `${panel.inset.top}px ${panel.inset.side}px ${panel.inset.bottom}px`,
               isolation: "isolate" as const,
             }
           : null),
@@ -105,13 +104,13 @@ export function TVStage({
         panel ? (
           <div
             aria-hidden="true"
-            data-testid="november-panel"
+            data-testid={panel.testId}
             style={{
               position: "absolute",
-              inset: `${NOV_PANEL_INSET.top}px ${NOV_PANEL_INSET.side}px ${NOV_PANEL_INSET.bottom}px`,
+              inset: `${panel.inset.top}px ${panel.inset.side}px ${panel.inset.bottom}px`,
               zIndex: -1,
               pointerEvents: "none",
-              ...NOV_PANEL_STYLE,
+              ...panel.style,
             }}
           />
         ) : null
