@@ -19,6 +19,9 @@ import { YourPumpkin } from "@/components/experience/october/YourPumpkin";
 import { YourTurkey } from "@/components/experience/november/YourTurkey";
 import { isNovemberPhone } from "@/lib/experience/november/phone";
 import { useNovemberGameSky } from "@/components/experience/november/phoneContext";
+import { YourStrand } from "@/components/experience/december/YourStrand";
+import { useDecemberGameSky } from "@/components/experience/december/phoneContext";
+import { STRAND_SIZES, isDecemberPhone, phoneStrandCopy } from "@/lib/experience/december/phone";
 import { gotItLine } from "@/lib/player/celebrationCopy";
 
 export interface PlayerRevealWrongProps {
@@ -66,12 +69,16 @@ export function PlayerRevealWrong({
   const { t, themeKey } = useTheme();
   // November: dusk in game 1, night in game 2 (the TV's light). Other months ignore it.
   const harvestSky = useNovemberGameSky();
+  // December: night in game 1, deep in game 2 (the TV's sky).
+  const blockSky = useDecemberGameSky();
   const noAnswer = chosenSlot === null;
+  const yourStrand = isDecemberPhone(themeKey);
+  const strandMood = noAnswer ? "toppled" : "smoke";
   // October: a wrong answer's pumpkin sags and smokes; a missed one tipped over.
   const yourPumpkin = hasPhoneLayer(themeKey);
   const hasRank = rank !== null && rank !== undefined && rank > 0;
   return (
-    <PhoneScreen data-testid="player-reveal-wrong" harvestSky={harvestSky}>
+    <PhoneScreen data-testid="player-reveal-wrong" harvestSky={harvestSky} blockSky={blockSky}>
       <PhoneHeader
         eyebrow={`${category.toUpperCase()} · ${value} PTS`}
         score={totalScore}
@@ -99,10 +106,19 @@ export function PlayerRevealWrong({
             />
           ) : null}
         </Display>
+        {yourStrand ? (
+          // December: a wrong answer's bulbs pop one by one; a missed one is unplugged.
+          <div style={{ marginTop: 12 }}>
+            <YourStrand mood={strandMood} width={STRAND_SIZES.reveal.width} />
+          </div>
+        ) : null}
       </div>
       <div style={{ marginTop: 10, color: t.inkMid, fontSize: 14, lineHeight: 1.4 }}>
         No points lost — that&apos;s not how this game treats you.
         {yourPumpkin ? <span style={{ color: t.pop, fontWeight: 600 }}> Relight it next question.</span> : null}
+        {yourStrand ? (
+          <span style={{ color: t.pop, fontWeight: 600 }}> {phoneStrandCopy("reveal", strandMood, { won: false }).line}</span>
+        ) : null}
       </div>
 
       {typeof correctCount === "number" && typeof answeredCount === "number" && (

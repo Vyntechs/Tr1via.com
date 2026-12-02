@@ -29,6 +29,15 @@ import { YourPumpkin } from "@/components/experience/october/YourPumpkin";
 import { YourTurkey } from "@/components/experience/november/YourTurkey";
 import { isNovemberPhone, phoneCategoryBar, phoneTurkeyMood } from "@/lib/experience/november/phone";
 import { useNovemberGameSky } from "@/components/experience/november/phoneContext";
+import { YourStrand } from "@/components/experience/december/YourStrand";
+import { useDecemberGameSky } from "@/components/experience/december/phoneContext";
+import {
+  STRAND_SIZES,
+  decemberCategoryBar,
+  isDecemberPhone,
+  phoneStrandCopy,
+  phoneStrandMood,
+} from "@/lib/experience/december/phone";
 import type { StandingRow } from "@/lib/player/betweenGames";
 import { PlayerSendStatus, type PlayerLockedSendState } from "./PlayerSendStatus";
 
@@ -147,12 +156,15 @@ export function PlayerLocked({
   const { t, themeKey } = useTheme();
   // November: dusk in game 1, night in game 2 (the TV's light). Other months ignore it.
   const harvestSky = useNovemberGameSky();
+  // December: night in game 1, deep in game 2 (the TV's sky).
+  const blockSky = useDecemberGameSky();
   const reducedMotion = usePrefersReducedMotion();
   const pulseAnimation = reducedMotion
     ? "none"
     : "tr1via-pulse 1.4s ease-in-out infinite";
   const catColor = categoryColor(category, t.accent);
-  const bar = phoneCategoryBar(isNovemberPhone(themeKey), catColor);
+  const yourStrand = isDecemberPhone(themeKey);
+  const bar = yourStrand ? decemberCategoryBar() : phoneCategoryBar(isNovemberPhone(themeKey), catColor);
   const septemberQuestion = themeKey === "september";
   const bannerBottomGap = septemberQuestion ? 0 : 18;
   const isLocked = sendState === "locked";
@@ -168,7 +180,7 @@ export function PlayerLocked({
     : 0;
 
   return (
-    <PhoneScreen data-testid="player-locked" weatherPage="question" harvestSky={harvestSky}>
+    <PhoneScreen data-testid="player-locked" weatherPage="question" harvestSky={harvestSky} blockSky={blockSky}>
       <div
         style={{
           margin: `-14px -22px ${bannerBottomGap}px`,
@@ -218,6 +230,10 @@ export function PlayerLocked({
         {isNovemberPhone(themeKey) && sendState !== "rejected" ? (
           // November: your turkey fans its tail the moment the server says yes.
           <YourTurkey mood={phoneTurkeyMood(sendState)} size={60} style={{ margin: "-20px 0 -10px" }} />
+        ) : null}
+        {yourStrand && sendState !== "rejected" ? (
+          // December: your lights come on the moment the server says yes.
+          <YourStrand mood={phoneStrandMood(sendState)} width={STRAND_SIZES.lockedStrip.width} style={{ margin: "-8px 0" }} />
         ) : null}
         {!hasLiveCount && lockedSummary && <Numeric size={12} color={t.inkMid}>{lockedSummary}</Numeric>}
       </div>
@@ -320,6 +336,11 @@ export function PlayerLocked({
             {isLocked ? "Answer saved." : "\u00A0"}
           </div>
         )}
+        {yourStrand && isLocked ? (
+          <div data-testid="player-locked-strand-line" style={{ marginBottom: 6, color: t.pop, fontSize: 14, fontWeight: 700 }}>
+            {phoneStrandCopy("locked", "lit", { won: false }).line}
+          </div>
+        ) : null}
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 18 }}>
           {(isLocked || sendState === "sending") && (
             <span

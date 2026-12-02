@@ -122,7 +122,7 @@ export function PlayerJoin({
   const ctaDisabled = interactive && (!hasVisibleChar(clampPlayerName(name).trim()) || submitting);
 
   return (
-    <PhoneScreen data-testid="player-join" harvestSky="golden">
+    <PhoneScreen data-testid="player-join" harvestSky="golden" blockSky="dusk">
       {/* November on short phones (iPhone SE, 375x667): the Harvest Field join
           tightens its spacing so "Join the game" sits on screen without a scroll.
           Only matches the November field screen (data-harvest-sky), so every

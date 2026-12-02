@@ -12,6 +12,8 @@ import { YourPumpkin } from "@/components/experience/october/YourPumpkin";
 import { NovemberLobby } from "@/components/experience/november/NovemberLobby";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import { isNovemberPhone } from "@/lib/experience/november/phone";
+import { YourStrand } from "@/components/experience/december/YourStrand";
+import { STRAND_SIZES, isDecemberPhone, phoneStrandCopy } from "@/lib/experience/december/phone";
 import { categoryColor } from "@/lib/theme/categories";
 import type { LobbyTopic } from "@/lib/tv/lobbyTopics";
 import type { ThemeKey } from "@/lib/theme/tokens";
@@ -50,6 +52,9 @@ export function PlayerLobby({
   const { t, themeKey } = useTheme();
   const yourPumpkin = hasPhoneLayer(themeKey);
   const yourTurkey = isNovemberPhone(themeKey);
+  // December: a small house with your strand on its roof, lights coming on.
+  const yourStrand = isDecemberPhone(themeKey);
+  const strandCopy = phoneStrandCopy("lobby", "arrive", { won: false });
   const plainLobby = (
       <div style={{ flex: 1, display: "flex", flexDirection: "column", paddingTop: 18 }}>
         <Display size={64} color={t.ink}>
@@ -188,6 +193,20 @@ export function PlayerLobby({
                 <span style={{ color: t.ink, fontSize: 14, fontWeight: 500 }}>{hostName} is setting up.</span>
               </span>
             </>
+          ) : yourStrand ? (
+            <>
+              <YourStrand
+                mood="arrive"
+                variant="house"
+                width={STRAND_SIZES.lobby.width}
+                style={{ margin: "-26px -4px -12px -10px" }}
+              />
+              <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                <span style={{ color: t.pop, fontSize: 15, fontWeight: 700 }}>{strandCopy.head}</span>
+                <span style={{ color: t.ink, fontSize: 14, fontWeight: 500 }}>{strandCopy.line}</span>
+                <span style={{ color: t.inkMid, fontSize: 13, fontWeight: 500 }}>{hostName} is setting up.</span>
+              </span>
+            </>
           ) : (
             <>
               <span
@@ -206,7 +225,7 @@ export function PlayerLobby({
       </div>
   );
   return (
-    <PhoneScreen data-testid="player-lobby" harvestSky="golden">
+    <PhoneScreen data-testid="player-lobby" harvestSky="golden" blockSky="dusk">
       <PhoneHeader eyebrow="IN THE GAME" />
 
       {yourTurkey ? (
