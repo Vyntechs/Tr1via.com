@@ -49,7 +49,15 @@ function checkWidth(w: number): void {
 const f = (n: number) => String(Math.round(n * 100) / 100);
 const key = (s: string) => s.replace(/[#.]/g, "_");
 
+/** How many pictures this module has drawn so far. Read-only diagnostics: it
+ *  changes nothing, it lets a test prove an import draws nothing. */
+let builds = 0;
+export function artBuildCount(): number {
+  return builds;
+}
+
 function svg(w: number, h: number, defs: string, body: string): BlockArt {
+  builds += 1;
   return {
     width: w,
     height: h,
@@ -58,6 +66,29 @@ function svg(w: number, h: number, defs: string, body: string): BlockArt {
       (defs ? `<defs>${defs}</defs>` : "") +
       body +
       `</svg>`,
+  };
+}
+
+/**
+ * A picture whose size is known up front and whose SVG is drawn the first
+ * time `svg` is read, then kept. The module-level art uses it, so importing
+ * this file draws nothing (every month's phones import shared code).
+ */
+function lazyArt(width: number, height: number, build: () => BlockArt): BlockArt {
+  let drawn: string | null = null;
+  return {
+    width,
+    height,
+    get svg(): string {
+      if (drawn === null) {
+        const art = build();
+        if (art.width !== width || art.height !== height) {
+          throw new Error(`December art: drew ${art.width}x${art.height}, expected ${width}x${height}`);
+        }
+        drawn = art.svg;
+      }
+      return drawn;
+    },
   };
 }
 
@@ -571,7 +602,7 @@ export function signArt(width: number): BlockArt {
 
 /** The town-square tree, unlit (branches only; its lights and star glow are
  *  drawn on the canvas), at the TREE_BOX size. */
-export const TREE_ART: BlockArt = (() => {
+export const TREE_ART: BlockArt = lazyArt(TREE_BOX.w, TREE_BOX.bottom - TREE_BOX.top, () => {
   const w = TREE_BOX.w;
   const h = TREE_BOX.bottom - TREE_BOX.top;
   const cx = w / 2;
@@ -649,7 +680,7 @@ export const TREE_ART: BlockArt = (() => {
     `<path d="M${star}z" fill="#6E5B3E" stroke="#9C8458" stroke-width=".7" stroke-linejoin="round"/>` +
     `<path d="M${f(cx)} 1V7.4L${f(cx + 6)} 5.4" stroke="#C2A56A" stroke-opacity=".5" stroke-width=".6"/>`;
   return svg(w, h, defs, head + body + planter + topper);
-})();
+});
 
 // ─── Street (ground layer) ───────────────────────────────────────────────
 
@@ -659,7 +690,7 @@ export const TREE_ART: BlockArt = (() => {
  *  the front walk at 800, the lawn under the signs, the curb and the street. */
 export const STREET_TOP = 660;
 
-export const STREET_ART: BlockArt = (() => {
+export const STREET_ART: BlockArt = lazyArt(1600, 900 - STREET_TOP, () => {
   const w = 1600;
   const h = 900 - STREET_TOP;
   const walk = 800 - STREET_TOP;
@@ -704,7 +735,7 @@ export const STREET_ART: BlockArt = (() => {
     `<rect y="${f(curb + 4)}" width="${w}" height="${f(h - curb - 4)}" fill="url(#st-a)"/>` +
     `<path d="M0 ${f(curb + 4.6)}H${w}" stroke="${C.ink}" stroke-opacity=".6" stroke-width="1"/>`;
   return svg(w, h, defs, body);
-})();
+});
 
 // ─── Sky ─────────────────────────────────────────────────────────────────
 
@@ -720,7 +751,12 @@ interface Star {
 }
 
 /** One fixed field; each sky shows a prefix of it, so stars never jump. */
-const STARS: Star[] = (() => {
+let starField: Star[] | null = null;
+function stars(): Star[] {
+  starField ??= makeStars();
+  return starField;
+}
+function makeStars(): Star[] {
   const rnd = prng(1202);
   const out: Star[] = [];
   while (out.length < 230) {
@@ -733,7 +769,7 @@ const STARS: Star[] = (() => {
     out.push({ x, y, r, o, cool });
   }
   return out;
-})();
+}
 
 const SKY_LOOK: Record<
   BlockSky,
@@ -832,7 +868,7 @@ function skyArt(kind: BlockSky): BlockArt {
   if (k.band > 0) body += `<ellipse cx="760" cy="230" rx="820" ry="110" transform="rotate(-14 760 230)" fill="url(#${p}-b)"/>`;
   // Stars.
   let dots = "";
-  STARS.slice(0, k.stars).forEach((s, i) => {
+  stars().slice(0, k.stars).forEach((s, i) => {
     const o = s.o * k.starFade * (1 - (s.y / 600) * 0.45);
     dots += `<circle cx="${f(s.x)}" cy="${f(s.y)}" r="${f(s.r)}" fill="${s.cool ? "#DCDDF6" : "#F7EDD6"}" fill-opacity="${f(o)}"/>`;
     if (s.r > 1.25 || i % 37 === 0) dots += `<circle cx="${f(s.x)}" cy="${f(s.y)}" r="${f(s.r * 5)}" fill="url(#${p}-s)" opacity="${f(o * 0.7)}"/>`;
@@ -858,9 +894,9 @@ function skyArt(kind: BlockSky): BlockArt {
 /** The sky per night (1600x900; gradient, moon and stars baked in). The moon
  *  and the stars share places across the three, so crossfades are calm. */
 export const SKY_ART: Record<BlockSky, BlockArt> = {
-  dusk: skyArt("dusk"),
-  night: skyArt("night"),
-  deep: skyArt("deep"),
+  dusk: lazyArt(1600, 900, () => skyArt("dusk")),
+  night: lazyArt(1600, 900, () => skyArt("night")),
+  deep: lazyArt(1600, 900, () => skyArt("deep")),
 };
 
 // ─── Far skyline ─────────────────────────────────────────────────────────
@@ -868,7 +904,7 @@ export const SKY_ART: Record<BlockSky, BlockArt> = {
 /** The far town in silhouette (1600x300): grain elevator, steeple, water
  *  tower, low rooftops and oaks, tiny far windows. Its bottom edge sits at
  *  stage y 680, behind the houses. No names or brands anywhere. */
-export const SKYLINE_ART: BlockArt = (() => {
+export const SKYLINE_ART: BlockArt = lazyArt(1600, 300, () => {
   const W = 1600;
   const H = 300;
   const rnd = prng(77);
@@ -1016,7 +1052,7 @@ export const SKYLINE_ART: BlockArt = (() => {
 
   const body = far + elev + church + tower + oaks + poles + near + ground + lights;
   return svg(W, H, defs, body);
-})();
+});
 
 // ─── New Year's marquee ──────────────────────────────────────────────────
 
@@ -1024,7 +1060,7 @@ export const SKYLINE_ART: BlockArt = (() => {
 export const NEW_YEAR_SIGN_TEXT = { x: 28, y: 24, w: 304, h: 42 } as const;
 
 /** A lit marquee board on two posts; the text is drawn on top. */
-export const NEW_YEAR_SIGN_ART: BlockArt = (() => {
+export const NEW_YEAR_SIGN_ART: BlockArt = lazyArt(360, 118, () => {
   const w = 360;
   const h = 118;
   const bx = 4;
@@ -1081,7 +1117,7 @@ export const NEW_YEAR_SIGN_ART: BlockArt = (() => {
     `<rect x="${t.x - 10}" y="${t.y - 6}" width="${t.w + 20}" height="${t.h + 12}" rx="3" fill="url(#ny-in)" stroke="#3A2A20" stroke-width="1.2"/>` +
     bulbs;
   return svg(w, h, defs, body);
-})();
+});
 
 // ─── Bulbs and glows ─────────────────────────────────────────────────────
 

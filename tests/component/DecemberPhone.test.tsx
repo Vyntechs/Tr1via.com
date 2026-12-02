@@ -3,7 +3,7 @@
 // never a download, and a throw in either layer never blanks a phone.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 // Throw seams: the strand's drawing and the field's rule each call one pure
@@ -173,7 +173,7 @@ describe("your strand (December phones)", () => {
     }
   });
 
-  it("no fetch, no Image, no <img>, no downloaded url() on any December screen", () => {
+  it("no fetch, no Image, no <img>, no downloaded url() on any December screen", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     const RealImage = globalThis.Image;
@@ -204,6 +204,9 @@ describe("your strand (December phones)", () => {
     let strands = 0;
     for (const n of nodes) {
       const { container, unmount } = wrap("december", n);
+      // Let the street's own chunk load and paint before looking.
+      const sky = container.querySelector("[data-block-sky]")?.getAttribute("data-block-sky");
+      if (sky) await waitFor(() => expect(document.head.innerHTML).toContain(`[data-block-sky="${sky}"]`));
       strands += container.querySelectorAll('[data-testid="your-strand"]').length;
       expect(container.querySelectorAll("img").length).toBe(0);
       // Inline pictures are fine (their own insides hold url(#id) refs): drop them first.
@@ -258,14 +261,14 @@ describe("December phone crash guards", () => {
     expect(warn.mock.calls.some((c) => String(c[0]).includes('[theme] "december:your-strand"'))).toBe(true);
   });
 
-  it("throwing phone field -> everyday background, the screen still renders", () => {
+  it("throwing phone field -> everyday background, the screen still renders", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
     boom.field = true;
     wrap("december", <PlayerRevealWrong chosenSlot={1} />);
-    const s = screen.getByTestId("player-reveal-wrong");
-    expect(s).toBeInTheDocument();
-    expect(s.getAttribute("data-block-sky")).toBeNull();
+    // The field is its own chunk: it throws once it has loaded.
+    await waitFor(() => expect(screen.getByTestId("player-reveal-wrong").getAttribute("data-block-sky")).toBeNull());
+    expect(screen.getByTestId("player-reveal-wrong")).toBeInTheDocument();
     expect(screen.getByText("THE ANSWER WAS")).toBeInTheDocument();
     expect(warn.mock.calls.some((c) => String(c[0]).includes('[theme] "december:phone-field"'))).toBe(true);
   });

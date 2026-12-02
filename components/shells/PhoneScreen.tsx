@@ -7,7 +7,7 @@
 
 "use client";
 
-import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { lazy, Suspense, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useTheme } from "@/components/system/ThemeProvider";
 import { ThemeTokensOverride } from "@/components/system/ThemeProvider";
 import { Weather, type WeatherProps } from "@/components/system/Weather";
@@ -21,40 +21,24 @@ import {
 } from "@/lib/experience/november/phone";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import { DecemberPhoneContext } from "@/components/experience/december/phoneContext";
-import { SKY_ART, SKYLINE_ART, artUrl } from "@/components/experience/december/art";
-import { DEC_PHONE, isDecemberPhone, phoneFieldCss, type BlockSky } from "@/lib/experience/december/phone";
+import { DEC_PHONE, isDecemberPhone, type BlockSky } from "@/lib/experience/december/phone";
+
+// December's night street (sky + far skyline, drawn in code) is its own
+// chunk, loaded only when a December screen shows it, so phones of other
+// months never load the December art. Until it arrives the screen shows the
+// plain paper.
+const DecemberPhoneField = lazy(() => import("@/components/experience/december/PhoneField"));
 
 // November's field panels: cards that use the theme's surface tokens sit on
 // dark paper instead of a faint tint, so they read over the field picture.
 const NOVEMBER_PANELS = { surface: NOVEMBER_PHONE_PANEL, surfaceH: NOVEMBER_PHONE_PANEL_STRONG };
+// December's street panels, the same idea on the plum-night paper.
+const DECEMBER_PANELS = { surface: DEC_PHONE.panel, surfaceH: DEC_PHONE.panelStrong };
 // Darkens the field where the text sits: strong under the header, lighter
 // through the middle where the turkey stands, strong again at the bottom.
 const NOVEMBER_VEIL =
   "linear-gradient(180deg, rgba(30,18,8,.86) 0%, rgba(30,18,8,.5) 34%, rgba(30,18,8,.42) 58%, rgba(30,18,8,.8) 100%)";
 // The golden lobby light is the brightest, so its veil is a little stronger.
-// December's street panels, the same idea on the plum-night paper.
-const DECEMBER_PANELS = { surface: DEC_PHONE.panel, surfaceH: DEC_PHONE.panelStrong };
-
-// December's night street is drawn in code (sky + far skyline as inline SVG),
-// so nothing is downloaded. Each picture is encoded once, on first use, never
-// per render (the question screen re-renders every second).
-const skyUrls: Partial<Record<BlockSky, string>> = {};
-let skylineUrl: string | null = null;
-function streetUrls(sky: BlockSky): { sky: string; skyline: string } {
-  skylineUrl ??= artUrl(SKYLINE_ART);
-  return { sky: (skyUrls[sky] ??= artUrl(SKY_ART[sky])), skyline: skylineUrl };
-}
-
-/** Emits the rule that paints the screen carrying data-block-sky. It sits in
- *  its own crash guard: if it fails, the screen keeps the everyday paper. */
-function DecemberPhoneField({ sky }: { sky: BlockSky }) {
-  return (
-    <style href={`tr1via-dec-field-${sky}`} precedence="default">
-      {phoneFieldCss(sky, streetUrls(sky))}
-    </style>
-  );
-}
-
 const NOVEMBER_VEIL_GOLDEN =
   "linear-gradient(180deg, rgba(30,18,8,.9) 0%, rgba(30,18,8,.64) 34%, rgba(30,18,8,.56) 58%, rgba(30,18,8,.84) 100%)";
 
@@ -158,7 +142,9 @@ export function PhoneScreen({
     >
       {street ? (
         <ThemeLayerBoundary name="december:phone-field" onFail={() => setStreetFailed(true)}>
-          <DecemberPhoneField sky={street} />
+          <Suspense fallback={null}>
+            <DecemberPhoneField sky={street} />
+          </Suspense>
         </ThemeLayerBoundary>
       ) : null}
       {weather && !fill && (
