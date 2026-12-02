@@ -12,8 +12,9 @@
 import type { CSSProperties } from "react";
 import type { ThemeKey } from "@/lib/theme/tokens";
 import { NOV_PANEL_INSET, NOV_PANEL_STYLE } from "@/lib/experience/november/tvLook";
+import { DEC_PANEL_INSET, DEC_PANEL_STYLE } from "@/lib/experience/december/tvLook";
 
-export type WorldPackId = "october" | "november";
+export type WorldPackId = "october" | "november" | "december";
 
 export interface TVWorldSpec {
   pack: WorldPackId;
@@ -38,6 +39,12 @@ const TV_WORLDS: Partial<Record<ThemeKey, TVWorldSpec>> = {
     pack: "november",
     contentHeight: 680 / 900,
     panel: { inset: NOV_PANEL_INSET, style: NOV_PANEL_STYLE, testId: "november-panel" },
+  },
+  // December ("Light the Block"): same split, the block has the bottom strip.
+  december: {
+    pack: "december",
+    contentHeight: 680 / 900,
+    panel: { inset: DEC_PANEL_INSET, style: DEC_PANEL_STYLE, testId: "december-panel" },
   },
 };
 

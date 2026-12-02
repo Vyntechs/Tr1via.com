@@ -2,7 +2,7 @@
 //
 // Wraps the TV's screen switcher. For a plain theme it renders the screens
 // exactly as before (no wrapper element, no context). For a theme with a
-// world (October, November) it mounts that world once, around the screens, so the
+// world (October, November, December) it mounts that world once, around the screens, so the
 // world survives every screen change. If the world ever fails it switches
 // off for the rest of the night and the plain screens carry on, without
 // remounting (so nothing in the game screen restarts).
@@ -16,6 +16,7 @@ import type { ThemeKey } from "@/lib/theme/tokens";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import { OctoberTVWorld } from "./october/OctoberTVWorld";
 import { NovemberTVWorld } from "./november/NovemberTVWorld";
+import { DecemberTVWorld } from "./december/DecemberTVWorld";
 
 export interface TVWorldLayerProps {
   themeKey?: ThemeKey;
@@ -49,6 +50,12 @@ function renderWorld(
         <NovemberTVWorld spec={spec} snapshot={snapshot} tier={tier} off={off} onFail={fail}>
           {children}
         </NovemberTVWorld>
+      );
+    case "december":
+      return (
+        <DecemberTVWorld spec={spec} snapshot={snapshot} tier={tier} off={off} onFail={fail}>
+          {children}
+        </DecemberTVWorld>
       );
     default:
       return assertNever(spec.pack);
