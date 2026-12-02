@@ -45,6 +45,8 @@ const SIGN_PAD = 2; // rect edge to first row, and rect edge to the dot
 const SIGN_DOT = 12; // room for the player's colour dot left of a name
 
 const MAX_STRANDS = 96;
+const MAX_COUNT = 10_000; // memo guard: larger counts lay out as this
+const SIGN_NAMES = SIGN_ROWS * 2; // names a sign holds (4 rows, 2 columns)
 const BULB_GAP = 14; // units between bulbs along a strand
 const HALF_GAP = 8; // units cut out between the two halves of a split spot
 const BULB_PAD = 4; // bulb radius, padded into each strand's bounding box
@@ -330,7 +332,7 @@ const memo = new Map<number, BlockLayout>();
 /** Where everything on the block sits for `count` present players. Pure and
  *  memoized by count: treat the result as read-only. */
 export function blockLayout(count: number): BlockLayout {
-  const n = Math.max(0, Math.floor(count) || 0);
+  const n = Math.min(MAX_COUNT, Math.max(0, Math.floor(count) || 0));
   const hit = memo.get(n);
   if (hit) return hit;
   const layout = build(n);
@@ -409,7 +411,7 @@ function build(n: number): BlockLayout {
     treeX,
     slots,
     onTree: Math.max(0, n - MAX_STRANDS),
-    signOverflow: perHouse.map((c) => Math.max(0, c - 8)),
+    signOverflow: perHouse.map((c) => Math.max(0, c - SIGN_NAMES)),
     signCols,
   };
 }

@@ -134,6 +134,36 @@ describe("blockLayout", () => {
     }
   });
 
+  it("spots within a house are distinct, and past 64 follow the 12-spot order", () => {
+    for (const n of COUNTS) {
+      const L = blockLayout(n);
+      const seen = new Set<string>();
+      for (const s of L.slots) {
+        const key = `${s.house}:${s.spot}`;
+        expect(seen.has(key), key).toBe(false);
+        seen.add(key);
+      }
+    }
+    const order = [
+      "eave-a", "eave-b", "roof-left-a", "roof-left-b", "roof-right-a", "roof-right-b",
+      "porch", "window-left", "window-right", "bush", "fence-a", "fence-b",
+    ];
+    for (const n of [65, 96]) {
+      const spots = blockLayout(n).slots.filter((s) => s.house === 0).map((s) => s.spot);
+      expect(spots).toEqual(order.slice(0, spots.length));
+    }
+    expect(blockLayout(96).slots.filter((s) => s.house === 0).length).toBe(12);
+  });
+
+  it("clamps absurd counts without throwing", () => {
+    const a = blockLayout(Infinity);
+    expect(a.houses.length).toBe(8);
+    expect(a.slots.length).toBe(96);
+    expect(a.onTree).toBe(10_000 - 96);
+    expect(blockLayout(10_000)).toBe(a);
+    expect(blockLayout(NaN).slots.length).toBe(0);
+  });
+
   it("one sign column up to 24 players, two from 25", () => {
     expect(blockLayout(24).signCols).toBe(1);
     expect(blockLayout(25).signCols).toBe(2);
