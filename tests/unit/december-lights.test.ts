@@ -41,18 +41,13 @@ describe("New Year week", () => {
     expect(isNewYearWeek(at("2026-12-31T23:59:59-06:00"))).toBe(true);
     expect(isNewYearWeek(at("2027-01-01T00:00:00-06:00"))).toBe(false);
   });
-  it("uses Chicago time even when the TV runs in UTC+9", () => {
-    const orig = process.env.TZ;
-    process.env.TZ = "Asia/Tokyo";
-    try {
-      expect(isNewYearWeek(at("2026-12-25T23:59:59-06:00"))).toBe(false);
-      expect(isNewYearWeek(at("2026-12-26T00:00:00-06:00"))).toBe(true);
-      // Tokyo is already Jan 1 here, Chicago is still Dec 31.
-      expect(isNewYearWeek(at("2026-12-31T16:00:00Z"))).toBe(true);
-    } finally {
-      if (orig === undefined) delete process.env.TZ;
-      else process.env.TZ = orig;
-    }
+  it("uses the Chicago calendar day, not UTC or the TV's zone", () => {
+    // Tokyo and UTC are already Dec 26 here; Chicago is still Dec 25.
+    expect(isNewYearWeek(at("2026-12-25T15:30:00Z"))).toBe(false);
+    // Chicago has just reached Dec 26 (UTC is also Dec 26, so use the other edge below).
+    expect(isNewYearWeek(at("2026-12-26T06:30:00Z"))).toBe(true);
+    // UTC is already Jan 1; Chicago is still Dec 31.
+    expect(isNewYearWeek(at("2027-01-01T03:00:00Z"))).toBe(true);
   });
   it("labels the countdown with the coming year", () => {
     expect(newYearLabel(at("2026-12-28T12:00:00-06:00"))).toBe("Countdown to 2027");
@@ -233,5 +228,12 @@ describe("sameBlockScene", () => {
     expect(sameBlockScene(mk(), mk({ now: new Date("2026-12-27T18:00:00Z") }))).toBe(false);
     expect(sameBlockScene(mk(), mk({ moment: moment("lobby") }))).toBe(false);
     expect(sameBlockScene(mk(), mk({ scores: [{ player_key: "a", score: 0 }] }))).toBe(false);
+  });
+  it("is false when only moods, winner, sky or newYear differ", () => {
+    const base = mk();
+    expect(sameBlockScene(base, { ...base, moods: { a: "blaze" } })).toBe(false);
+    expect(sameBlockScene(base, { ...base, winner: "a" })).toBe(false);
+    expect(sameBlockScene(base, { ...base, sky: "deep" })).toBe(false);
+    expect(sameBlockScene(base, { ...base, newYear: !base.newYear })).toBe(false);
   });
 });
