@@ -28,7 +28,7 @@ import { StageWorldContext, TVMomentPublisherContext } from "@/components/experi
 import { PlayerRowCanvas, type PlayerRowInputs } from "@/components/experience/shared/PlayerRowCanvas";
 import { useStageScale, useTVWorldFeed } from "@/components/experience/shared/useTVWorldFeed";
 import type { TVWorldSpec } from "@/lib/experience/packs";
-import { NO_MOMENT } from "@/lib/experience/tvMoment";
+import { NO_MOMENT, type TVMoment } from "@/lib/experience/tvMoment";
 import { momentSecondsLeft } from "@/lib/experience/october/patch";
 import { gameStarted as gameStartedFor } from "@/lib/experience/shared/scene";
 import { blockScene, sameBlockScene, treeProgress, type BlockScene, type BlockSky } from "@/lib/experience/december/lights";
@@ -96,12 +96,33 @@ export function DecemberTVWorld({
   if (nightChanged || rawTree > held.value) setHeld({ nightId: snapshot.night.id, value: rawTree });
   const tree = nightChanged ? rawTree : Math.max(held.value, rawTree);
 
-  const [scene, setScene] = useState<BlockScene>(() =>
-    blockScene({ moment: NO_MOMENT, secondsLeft: null, players, answers, gameNo, gameStarted: started, scores, tree, now: now() }),
-  );
+  // The scene is rebuilt right in render whenever a new moment arrives, so
+  // a TV that mounts or reloads mid-game paints the live moment's sky from
+  // its first frame with the moment (no wrong sky, no crossfade from one).
+  // The clock-driven details (final seconds, time's up) follow on the tick
+  // below. A build that throws falls back to a calm scene and is reported
+  // from an effect (the world then switches off; the screens carry on).
+  const build = (forMoment: TVMoment): SceneState => {
+    try {
+      const next = blockScene({ moment: forMoment, secondsLeft: null, players, answers, gameNo, gameStarted: started, scores, tree, now: now() });
+      return { scene: next, moment: forMoment, error: null };
+    } catch (error) {
+      return { scene: calmScene(tree), moment: forMoment, error };
+    }
+  };
+  const [state, setState] = useState<SceneState>(() => build(moment));
+  if (!off && state.moment !== moment) setState(build(moment));
+  const scene = state.scene;
+  /** True once the scene comes from a moment a screen announced. */
+  const live = state.moment !== NO_MOMENT;
+  const buildError = state.error;
+  useEffect(() => {
+    if (buildError !== null && !off) report(buildError);
+  }, [buildError, off, report]);
+
   const timed = moment.kind === "question" || moment.kind === "reveal";
   useEffect(() => {
-    if (off) return;
+    if (off || buildError !== null) return;
     const update = () => {
       try {
         const secondsLeft = momentSecondsLeft({
@@ -114,7 +135,9 @@ export function DecemberTVWorld({
         });
         // The moods come from exactly the players the canvas draws.
         const next = blockScene({ moment, secondsLeft, players, answers, gameNo, gameStarted: started, scores, tree, now: now() });
-        setScene((prev) => (sameBlockScene(prev, next) ? prev : next));
+        setState((prev) =>
+          prev.moment !== moment || sameBlockScene(prev.scene, next) ? prev : { ...prev, scene: next },
+        );
       } catch (error) {
         report(error);
       }
@@ -125,7 +148,7 @@ export function DecemberTVWorld({
       window.clearTimeout(first);
       window.clearInterval(id);
     };
-  }, [moment, questionClock, players, answers, gameNo, started, scores, tree, now, timed, off, serverNow, report]);
+  }, [moment, questionClock, players, answers, gameNo, started, scores, tree, now, timed, off, buildError, serverNow, report]);
 
   const inputs = useMemo<PlayerRowInputs<BlockScene>>(
     () => ({ players, scene, secondsLeftNow, colorFor: playerColorHex }),
@@ -186,7 +209,7 @@ export function DecemberTVWorld({
       >
         {off ? null : (
           <ThemeLayerBoundary name="december:field" onFail={onFail}>
-            <BlockField sky={scene.sky} newYear={scene.newYear} newYearText={scene.newYearText} mode={fieldMode} />
+            <BlockField sky={scene.sky} live={live} newYear={scene.newYear} newYearText={scene.newYearText} mode={fieldMode} />
           </ThemeLayerBoundary>
         )}
 
@@ -213,6 +236,18 @@ export function DecemberTVWorld({
       </div>
     </div>
   );
+}
+
+interface SceneState {
+  scene: BlockScene;
+  /** The moment the scene was built for. */
+  moment: TVMoment;
+  error: unknown;
+}
+
+/** A quiet, safe scene for when building the real one throws. */
+function calmScene(tree: number): BlockScene {
+  return { phase: "calm", moods: {}, showNames: true, sky: "dusk", leader: null, winner: null, tree, newYear: false, newYearText: "" };
 }
 
 // ── The field ─────────────────────────────────────────────────────────────
@@ -267,19 +302,26 @@ const FIELD_CSS = `
 // changes on every mood change), so memo skips the re-render on game updates.
 const BlockField = memo(function BlockField({
   sky: sceneSky,
+  live,
   newYear,
   newYearText,
   mode,
 }: {
   sky: BlockSky;
+  /** False until a screen has announced its moment: a sky shown before
+   *  then is a placeholder and is swapped, never crossfaded from. */
+  live: boolean;
   newYear: boolean;
   newYearText: string;
   mode: FieldMode;
 }) {
   const calm = mode !== "full";
   // The sky on screen now, and the one fading out under it (full only).
-  const [sky, setSky] = useState<{ cur: BlockSky; prev: BlockSky | null }>({ cur: sceneSky, prev: null });
-  if (sky.cur !== sceneSky) setSky({ cur: sceneSky, prev: calm ? null : sky.cur });
+  const [sky, setSky] = useState<{ cur: BlockSky; prev: BlockSky | null; live: boolean }>({ cur: sceneSky, prev: null, live });
+  if (sky.cur !== sceneSky || sky.live !== live) {
+    const fade = sky.cur !== sceneSky && !calm && sky.live;
+    setSky({ cur: sceneSky, prev: fade ? sky.cur : sky.cur !== sceneSky ? null : sky.prev, live });
+  }
   useEffect(() => {
     if (!sky.prev) return;
     const id = window.setTimeout(() => setSky((s) => ({ ...s, prev: null })), FADE_MS + 200);

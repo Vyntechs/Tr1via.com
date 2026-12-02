@@ -12,7 +12,17 @@ import { tvWorldFor } from "@/lib/experience/packs";
 import type { TVGame, TVQuestion, TVSnapshot } from "@/lib/hooks/useTVRoom";
 import type { ThemeKey } from "@/lib/theme/tokens";
 
-const crash = { row: false };
+const crash = { row: false, scene: false };
+vi.mock("@/lib/experience/december/lights", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/experience/december/lights")>();
+  return {
+    ...real,
+    blockScene: (input: Parameters<typeof real.blockScene>[0]) => {
+      if (crash.scene) throw new Error("block scene exploded");
+      return real.blockScene(input);
+    },
+  };
+});
 vi.mock("@/components/experience/shared/PlayerRowCanvas", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/components/experience/shared/PlayerRowCanvas")>();
   return {
@@ -29,6 +39,7 @@ HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasEl
 
 afterEach(() => {
   crash.row = false;
+  crash.scene = false;
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -106,6 +117,35 @@ describe("December world on the venue TV", () => {
       await waitFor(() => expect(world()).toHaveAttribute("data-world-sky", sky));
       unmount();
     }
+  });
+
+  it("first paint uses the live moment's sky, with no crossfade from a wrong one", () => {
+    // Asserted straight after render(): no timer has run yet.
+    for (const [moment, sky] of [
+      ["question", "night"],
+      ["between-games", "deep"],
+    ] as const) {
+      const { unmount } = renderTV(moment, "december");
+      expect(world()).toHaveAttribute("data-world-moment", moment);
+      expect(world()).toHaveAttribute("data-world-sky", sky);
+      const skies = screen.getByTestId("december-field").querySelectorAll('[data-layer^="sky-"]');
+      expect([...skies].map((el) => el.getAttribute("data-layer"))).toEqual([`sky-${sky}`]);
+      unmount();
+    }
+  });
+
+  it("a scene that throws at mount reports and switches the world off; the screens carry on", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    crash.scene = true;
+    renderTV("question", "december");
+    await waitFor(() => expect(world()).toHaveAttribute("data-world-off", "true"));
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('"december:world" switched off'),
+      expect.objectContaining({ message: "block scene exploded" }),
+    );
+    expect(screen.getByTestId("tv-question")).toBeInTheDocument();
+    expect(screen.getByText("New York City")).toBeInTheDocument();
   });
 
   it("off switch keeps screens mounted: the question carries on without remounting", async () => {
