@@ -84,4 +84,40 @@ describe("PlayerRowCanvas layout hook", () => {
     await waitFor(() => expect(drawn.length).toBeGreaterThanOrEqual(3));
     expect(new Set(drawn)).toEqual(new Set(rowLayout(3).map((s) => s.cx)));
   });
+
+  it("tells drawBack and drawFront the row count it laid out, including right after a join", async () => {
+    const counts: { back: number; front: number; slots: number }[] = [];
+    let slotsThisFrame = 0;
+    const art: RowArt<RowScene, unknown> = {
+      name: "test:row",
+      testId: "test-row",
+      geometry: ROW_GEOMETRY,
+      sprites: {},
+      newFx: () => ({}),
+      create: (): RowRenderer<RowScene, unknown> => {
+        let back = -1;
+        return {
+          drawBack: (_now, _scene, rowCount) => {
+            back = rowCount;
+            slotsThisFrame = 0;
+          },
+          drawSlot: () => {
+            slotsThisFrame++;
+          },
+          drawLabel: () => {},
+          drawFront: (_now, _scene, rowCount) => {
+            counts.push({ back, front: rowCount, slots: slotsThisFrame });
+          },
+        };
+      },
+    };
+    const view = render(createElement(PlayerRowCanvas, { art, inputs: inputsFor(3), tier: "still", onFail: vi.fn() }));
+    await waitFor(() => expect(counts.length).toBeGreaterThanOrEqual(1));
+    expect(counts.at(-1)).toEqual({ back: 3, front: 3, slots: 3 });
+    counts.length = 0;
+    view.rerender(createElement(PlayerRowCanvas, { art, inputs: inputsFor(4), tier: "still", onFail: vi.fn() }));
+    await waitFor(() => expect(counts.length).toBeGreaterThanOrEqual(1));
+    // The very first frame after the join already carries the new count.
+    expect(counts[0]).toEqual({ back: 4, front: 4, slots: 4 });
+  });
 });

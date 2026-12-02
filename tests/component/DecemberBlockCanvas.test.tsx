@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { PlayerRowCanvas } from "@/components/experience/shared/PlayerRowCanvas";
 import { BLOCK_ROW_ART } from "@/components/experience/december/blockRowArt";
-import { BULB_COLORS } from "@/components/experience/december/art";
-import type { RowKit } from "@/components/experience/shared/rowArt";
+import { BULB_COLORS, TREE_TIERS } from "@/components/experience/december/art";
+import type { RowKit, RowSlotState } from "@/components/experience/shared/rowArt";
 import { blockLayout, type BlockSlot } from "@/lib/experience/december/block";
 import type { BlockScene } from "@/lib/experience/december/lights";
 import type { RowMood, RowPhase, RowPlayer } from "@/lib/experience/shared/playerRow";
@@ -554,6 +554,93 @@ describe("December block canvas", () => {
     }
     expect(sprites.some((d) => isBulb(d.key))).toBe(false);
     expect(onFail).not.toHaveBeenCalled();
+  });
+
+  it("draws the layout the row laid out, even when the scene's moods lag a join (49 players, 48 moods)", async () => {
+    const players = playersOf(49);
+    const layout = blockLayout(49);
+    expect(layout.houses).toHaveLength(7); // 49 players -> 7 houses (48 would be 6)
+    const { onFail } = mount(players, sceneOf(players.slice(0, 48), "calm"), { tier: "still" });
+    await waitFor(() => expect(sprites.some((d) => isBulb(d.key))).toBe(true));
+    const houses = sprites.filter((d) => d.key.startsWith("house-"));
+    expect(houses.length).toBeGreaterThan(0);
+    expect(houses.every((d) => d.key.endsWith("-7"))).toBe(true);
+    for (const h of layout.houses) {
+      expect(sprites.some((d) => d.key === "sign-7" && d.cx === h.sign.x + h.sign.w / 2)).toBe(true);
+    }
+    const points = new Set(layout.slots.flatMap((sl) => sl.path.map((p) => `${p.x}|${p.y}`)));
+    for (const b of sprites.filter((d) => isBulb(d.key))) expect(points.has(`${b.cx}|${b.top}`)).toBe(true);
+    expect(onFail).not.toHaveBeenCalled();
+  });
+
+  it("every tree light sits inside the tree's drawn tiers", async () => {
+    const players = playersOf(6);
+    const treeX = blockLayout(6).treeX;
+    mount(players, sceneOf(players, "winner", { moodOf: () => "blaze", winner: "p0" }), { tier: "still" });
+    await waitFor(() => expect(sprites.some((d) => d.key === "tree")).toBe(true));
+    const lights = sprites.filter((d) => d.key.startsWith("glow-") && d.w === 9);
+    expect(lights.length).toBeGreaterThanOrEqual(36);
+    // A tier's side is a quadratic from (0, top) via (0.35*hw, 0.55*H) to (hw, bot):
+    // at parameter s, y = H(1.1s - 0.1s^2) and half-width = hw(0.7s + 0.3s^2).
+    const inside = (x: number, y: number) =>
+      TREE_TIERS.some(([top, bot, hw]) => {
+        const H = bot - top;
+        const f = (y - top) / H;
+        if (f < 0 || f > 1) return false;
+        const s = (1.1 - Math.sqrt(1.21 - 0.4 * f)) / 0.2;
+        return Math.abs(x) <= hw * (0.7 * s + 0.3 * s * s);
+      });
+    for (const d of lights) {
+      const x = d.cx - treeX;
+      const y = d.top + d.h / 2 - 662;
+      expect(inside(x, y), `${x},${y}`).toBe(true);
+    }
+  });
+
+  it("a new strand's label dot is in its own colour even before the strand has shown", () => {
+    logSeq = true;
+    const ctx = recordingContext() as unknown as CanvasRenderingContext2D;
+    const id = (v: number) => v;
+    const kit: RowKit = {
+      ctx,
+      still: false,
+      isLite: () => false,
+      toX: id,
+      toY: id,
+      toS: id,
+      drawSprite: () => {},
+      drawSpriteFrame: () => {},
+      fitLabel: (name) => name,
+      fontFamily: () => "sans-serif",
+      secondsLeftNow: () => null,
+      colorFor: paletteColor,
+    };
+    const renderer = BLOCK_ROW_ART.create(kit);
+    const players = playersOf(4);
+    const scene = sceneOf(players, "calm");
+    const slot = blockLayout(4).slots[3];
+    const rt: RowSlotState<ReturnType<typeof BLOCK_ROW_ART.newFx>> = {
+      key: "p3",
+      name: "Name3",
+      x: slot.cx,
+      top: slot.top,
+      w: slot.w,
+      h: slot.h,
+      slot,
+      mood: "lit",
+      prevMood: "waiting",
+      changedAt: 0,
+      delay: 0,
+      appearedAt: 0,
+      seed: 1,
+      fx: BLOCK_ROW_ART.newFx(0),
+    };
+    renderer.drawBack?.(0, scene, 4);
+    renderer.drawSlot(rt, { now: 0, p: 0, e: 0, top: slot.top, born: 0 }, scene);
+    renderer.drawLabel(rt, 1);
+    const dots = seq.filter((e) => e.op === "arc");
+    expect(dots).toHaveLength(1);
+    expect(dots[0].fillStyle).toBe(PLAYER_PALETTE[3]);
   });
 
   for (const op of ["drawImage", "quadraticCurveTo"]) {

@@ -569,6 +569,19 @@ export function signArt(width: number): BlockArt {
 
 // ─── Town tree ───────────────────────────────────────────────────────────
 
+/** The tree's tiers in art units (x from the centre line, y from the art's
+ *  top): [top, bottom, half width], bottom tier first so each upper skirt
+ *  lies over the tier below. Each side runs as a quadratic from the tip
+ *  (0, top) via (0.35·hw, top + 0.55·H) to (hw, bottom). The canvas hangs
+ *  the tree's garland on these. */
+export const TREE_TIERS: readonly (readonly [number, number, number])[] = [
+  [80, 122, 38],
+  [62, 104, 32],
+  [44, 85, 26],
+  [27, 65, 19],
+  [11, 44, 12],
+];
+
 /** The town-square tree, unlit (branches only; its lights and star glow are
  *  drawn on the canvas), at the TREE_BOX size. */
 export const TREE_ART: BlockArt = (() => {
@@ -590,16 +603,8 @@ export const TREE_ART: BlockArt = (() => {
       [0.6, "#3D3245"],
       [1, "#56485F"],
     ]);
-  // Tiers, bottom first so each upper skirt lies over the tier below.
-  const tiers = [
-    [80, 122, 38],
-    [62, 104, 32],
-    [44, 85, 26],
-    [27, 65, 19],
-    [11, 44, 12],
-  ];
   let body = "";
-  for (const [top, bot, hw] of tiers) {
+  for (const [top, bot, hw] of TREE_TIERS) {
     const n = Math.max(3, Math.round(hw / 6));
     const step = (2 * hw) / n;
     let d = `M${f(cx)} ${f(top)}Q${f(cx - hw * 0.35)} ${f(top + (bot - top) * 0.55)} ${f(cx - hw)} ${f(bot)}`;

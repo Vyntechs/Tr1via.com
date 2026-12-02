@@ -27,6 +27,7 @@ import {
   STREET_ART,
   STREET_TOP,
   TREE_ART,
+  TREE_TIERS,
   type BlockArt,
 } from "./art";
 import {
@@ -191,26 +192,30 @@ function parseHex(hex: string): [number, number, number] | null {
 
 // ─── Fixed patterns (made once) ──────────────────────────────────────────
 
+/** Garland bulbs per tree tier, bottom tier first (36 in all). */
+const TIER_BULBS = [10, 9, 7, 6, 4] as const;
+
 /** The tree's garland: 36 points (from its tree-relative centre x and stage
- *  y), bottom tier first so the tree fills upward. Tiers match TREE_ART's
- *  (art top, art bottom, half width, bulbs). */
-const TREE_POINTS: readonly { x: number; y: number }[] = (
-  [
-    [80, 122, 38, 10],
-    [62, 104, 32, 9],
-    [44, 85, 26, 7],
-    [27, 65, 19, 6],
-    [11, 44, 12, 4],
-  ] as const
-).flatMap(([top, bot, hw, count]) =>
-  Array.from({ length: count }, (_, k) => {
+ *  y), bottom tier first so the tree fills upward, laid along TREE_ART's own
+ *  tiers. */
+const TREE_POINTS: readonly { x: number; y: number }[] = TREE_TIERS.flatMap(([top, bot, hw], tier) =>
+  Array.from({ length: TIER_BULBS[tier] ?? 0 }, (_, k) => {
+    const count = TIER_BULBS[tier] ?? 1;
     const s = (k + 0.5) / count;
-    return {
-      x: (2 * s - 1) * hw * 0.62,
-      y: TREE_BOX.top + top + (bot - top) * (0.5 + 0.22 * s) + 2.5 * Math.sin(Math.PI * s),
-    };
+    const y = top + (bot - top) * (0.5 + 0.22 * s) + 2.5 * Math.sin(Math.PI * s);
+    // Within 85% of the tier's own width at that height, so every light
+    // hangs on the branches.
+    return { x: (2 * s - 1) * tierHalfWidth(top, bot, hw, y) * 0.85, y: TREE_BOX.top + y };
   }),
 );
+
+/** Half the width of a tree tier at art height y (its sides are quadratics
+ *  from the tip via (0.35·hw, 0.55·H) to (hw, H), as TREE_TIERS describes). */
+function tierHalfWidth(top: number, bot: number, hw: number, y: number): number {
+  const f = clamp01((y - top) / (bot - top));
+  const s = (1.1 - Math.sqrt(1.21 - 0.4 * f)) / 0.2; // y = H(1.1s − 0.1s²)
+  return hw * (0.7 * s + 0.3 * s * s);
+}
 const TREE_GLOWS: readonly string[] = TREE_POINTS.map(
   (_, i) => keysFor(PLAYER_PALETTE[i % PLAYER_PALETTE.length]).glow,
 );
@@ -266,8 +271,10 @@ export const BLOCK_ROW_ART: RowArt<BlockScene, StrandFx> = {
 function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
   const { ctx, still, toX, toY, toS, drawSprite } = kit;
 
-  // What this frame's scene means for the block (refreshed when it changes).
+  // The scene and the layout the row laid out this frame (the layout is
+  // refreshed only when the row's count changes).
   let sceneSeen: BlockScene | null = null;
+  let layoutCount = -1;
   let layout: BlockLayout = blockLayout(0);
   let plusTexts: string[] = [];
   let treeText = "";
@@ -280,12 +287,13 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
   let plaquePct = -1;
   let cone: { y0: number; y1: number; fill: CanvasGradient } | null = null;
 
-  const sync = (scene: BlockScene) => {
-    if (scene === sceneSeen) return;
+  const sync = (scene: BlockScene, rowCount: number) => {
     sceneSeen = scene;
-    // The row lays out one slot per player and the scene holds one mood per
-    // player, so the mood count is the player count.
-    layout = blockLayout(Object.keys(scene.moods ?? {}).length);
+    if (rowCount === layoutCount) return;
+    // The row's own count (what it passed to `layout`), never the scene's:
+    // the houses, signs and tree must match the slots the strands sit on.
+    layoutCount = rowCount;
+    layout = blockLayout(rowCount);
     plusTexts = layout.signOverflow.map((c) => (c > 0 ? `+${c}` : ""));
     treeText = layout.onTree > 0 ? `+${layout.onTree} on the tree` : "";
   };
@@ -370,8 +378,8 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
     ctx.restore();
   };
 
-  const drawBack = (now: number, scene: BlockScene) => {
-    sync(scene);
+  const drawBack = (now: number, scene: BlockScene, rowCount: number) => {
+    sync(scene, rowCount);
     sparksLeft = MAX_SPARKS;
     winnerHouse = -1;
     const count = layout.houses.length;
@@ -388,14 +396,7 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
   const drawStrand: RowRenderer<BlockScene, StrandFx>["drawSlot"] = (rt: Strand, frame, scene) => {
     const slot = rt.slot as BlockSlot;
     const path = slot.path;
-    const n = path.length;
-    if (!n) return;
-    const alpha = frame.born;
-    if (alpha <= 0.01) return;
-    const dx = rt.x - slot.cx;
-    const dy = rt.top - slot.top;
-    const lite = kit.isLite();
-
+    // The colour first: the sign's dot uses it even before the strand shows.
     const color = kit.colorFor(rt.key);
     if (color !== rt.fx.color) {
       rt.fx.color = color;
@@ -403,8 +404,16 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
     }
     const isWinner = scene.winner === rt.key;
     const isLeader = !isWinner && scene.leader === rt.key;
-    const keys = isWinner ? WARM_KEYS : isLeader ? GOLD_KEYS : rt.fx.keys;
     if (isWinner) winnerHouse = slot.house;
+
+    const n = path.length;
+    if (!n) return;
+    const alpha = frame.born;
+    if (alpha <= 0.01) return;
+    const dx = rt.x - slot.cx;
+    const dy = rt.top - slot.top;
+    const lite = kit.isLite();
+    const keys = isWinner ? WARM_KEYS : isLeader ? GOLD_KEYS : rt.fx.keys;
 
     const t = (frame.now - rt.changedAt - rt.delay) / 1000;
     const levels = bulbLevels(rt.mood, scene.phase, t, n, { still, seed: rt.seed });
@@ -681,8 +690,8 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
     drawBack,
     drawSlot: drawStrand,
     drawLabel: drawName,
-    drawFront: (now, scene) => {
-      sync(scene);
+    drawFront: (now, scene, rowCount) => {
+      sync(scene, rowCount);
       if (scene.phase === "winner") drawWinner(now, scene);
       drawOverflow(scene);
     },
