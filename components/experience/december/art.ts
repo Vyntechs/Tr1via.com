@@ -744,8 +744,12 @@ export const STREET_ART: BlockArt = lazyArt(1600, 900 - STREET_TOP, () => {
 
 // ─── Sky ─────────────────────────────────────────────────────────────────
 
-/** Where the moon sits on every sky (stage units): low over the far side. */
-export const MOON = { x: 1392, y: 214, r: 34 } as const;
+/** Where the moon sits on every sky (stage units): high in the gap of sky
+ *  the lobby and between-games screens leave open (between their panels and
+ *  the QR), and above the winner's name, left of its cards. Behind the shared
+ *  panel (question, reveal, standings, board) it is fully covered, never
+ *  half: its disc starts below the panel's top edge (y 36). */
+export const MOON = { x: 950, y: 76, r: 34 } as const;
 
 interface Star {
   x: number;

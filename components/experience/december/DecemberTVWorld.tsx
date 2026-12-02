@@ -259,14 +259,34 @@ const FADE_MS = 2000;
 /** The skyline's place on the stage: its bottom edge meets y 680. */
 const SKYLINE_TOP = 680 - SKYLINE_ART.height;
 /** The New Year sign stands on the far skyline on the right: its posts meet
- *  the rooftops (stage y 640), right of the water tower and well under the
- *  moon. Drawn at 85% so it sits in the far town's scale; its right edge
- *  stays inside the stage through the 3% zoom and the drift. */
-const SIGN_SCALE = 0.85;
+ *  the rooftops (stage y 640), right of the water tower. Drawn at 78% so it
+ *  sits in the far town's scale and, through the 3% zoom and the drift, its
+ *  right edge stays under the between-games panel's edge (x 1536) and its top
+ *  below the lobby's QR plate: it is always whole, never a sliver. */
+const SIGN_SCALE = 0.78;
 const SIGN_POS = {
-  x: 1232,
+  x: 1224,
   y: 640 - NEW_YEAR_SIGN_ART.height * SIGN_SCALE,
 } as const;
+
+/** The stage area the New Year sign can cover (stage px) through the far
+ *  skyline's drift: 3% zoom about (800, 680) and ±8 px. The December screens
+ *  keep it whole: fully under a panel or fully in open sky. */
+export const NEW_YEAR_SIGN_REACH = (() => {
+  const zoom = 1.03;
+  const shift = 8;
+  const ox = 800;
+  const oy = SKYLINE_TOP + SKYLINE_ART.height;
+  const left = SIGN_POS.x;
+  const right = SIGN_POS.x + NEW_YEAR_SIGN_ART.width * SIGN_SCALE;
+  const top = SIGN_POS.y;
+  const bottom = SIGN_POS.y + NEW_YEAR_SIGN_ART.height * SIGN_SCALE;
+  const x0 = ox + (left - ox) * zoom - shift;
+  const x1 = ox + (right - ox) * zoom + shift;
+  const y0 = oy + (top - oy) * zoom;
+  const y1 = oy + (bottom - oy) * zoom;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+})();
 
 // The art's data: URLs, built once on first use (the SVGs are large).
 const urls = new Map<BlockArt, string>();

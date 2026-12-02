@@ -64,20 +64,22 @@ export interface Box {
 /** The lowest stage y any December screen draws to (the shared panel's end). */
 export const DEC_FLOOR_Y = 656;
 
-/** Lobby. Text rows stack down the left; the QR stands on the right. */
+/** Lobby. Text rows stack down the left on their panel; the QR plate stands
+ *  on its own on the right, so the sky between them (and the moon) shows. */
 export const DEC_LOBBY_LAYOUT = {
-  panel: { x: 56, y: 36, w: 1488, h: 620 },
-  header: { x: 112, y: 80, w: 880, h: 24 },
-  title: { x: 112, y: 116, w: 880, h: 92 },
+  panel: { x: 56, y: 36, w: 844, h: 620 },
+  header: { x: 112, y: 80, w: 756, h: 24 },
+  title: { x: 112, y: 116, w: 756, h: 92 },
   /** The sub line wraps to two lines at most. */
-  sub: { x: 112, y: 220, w: 860, h: 68 },
+  sub: { x: 112, y: 220, w: 756, h: 68 },
   /** The New Year marquee (Dec 26-31); the row stays empty otherwise. */
   badge: { x: 112, y: 304, w: 380, h: 56 },
   /** Players joined · just joined · room code. */
-  stats: { x: 112, y: 384, w: 880, h: 76 },
+  stats: { x: 112, y: 384, w: 756, h: 76 },
   /** Label plus the topics, two lines at most. */
-  topics: { x: 112, y: 488, w: 880, h: 96 },
-  qr: { x: 1040, y: 92, w: 472, h: 472 },
+  topics: { x: 112, y: 488, w: 756, h: 96 },
+  /** Ends above the New Year sign's reach (y ~544), so the sign shows whole. */
+  qr: { x: 1040, y: 56, w: 472, h: 472 },
 } as const satisfies Record<string, Box>;
 
 /** Board. The grid on the left, standings on the right. */
@@ -101,6 +103,17 @@ export const DEC_BETWEEN_LAYOUT = {
   stats: { x: 104, y: 512, w: 592, h: 56 },
   footer: { x: 104, y: 604, w: 592, h: 20 },
   qr: { x: 1134, y: 312, w: 332, h: 332 },
+} as const satisfies Record<string, Box>;
+
+/** The winner screen (the everyday TVFinaleWinner on the sky): its header
+ *  row, the name column's name zone (November's, which December shares) and
+ *  the side cards (padding 56, columns 1.6fr / 1fr with a 56 gap, so the
+ *  cards start at x 993). The moon must stay clear of all of them. */
+export const DEC_WINNER_LAYOUT = {
+  headerLeft: { x: 56, y: 32, w: 800, h: 40 },
+  headerRight: { x: 1300, y: 32, w: 244, h: 40 },
+  name: { x: 40, y: 140, w: 960, h: 300 },
+  cards: { x: 993, y: 100, w: 551, h: 520 },
 } as const satisfies Record<string, Box>;
 
 /** The winner's gold rays: centred behind the winner's name (November's name

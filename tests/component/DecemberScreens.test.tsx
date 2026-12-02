@@ -43,7 +43,14 @@ import { TVIntermission } from "@/components/tv/TVIntermission";
 import { TVFinaleWinner } from "@/components/tv/TVFinaleWinner";
 import { TVQuestion } from "@/components/tv/TVQuestion";
 import { TVReveal } from "@/components/tv/TVReveal";
-import { DEC, DEC_FLOOR_Y } from "@/lib/experience/december/tvLook";
+import {
+  DEC,
+  DEC_BETWEEN_LAYOUT,
+  DEC_BOARD_LAYOUT,
+  DEC_FLOOR_Y,
+  DEC_LOBBY_LAYOUT,
+  type Box,
+} from "@/lib/experience/december/tvLook";
 
 const DEC_2 = () => new Date("2026-12-02T20:00:00-06:00");
 const DEC_27 = () => new Date("2026-12-27T20:00:00-06:00");
@@ -69,8 +76,14 @@ const LONG_TOPICS = [
   "Subway stations of the world",
 ].map((label, i) => ({ position: i + 1, label, name: label, color: null }));
 
-/** Every absolutely placed box on the 1600×680 stage ends above the block. */
-function expectAboveBlock() {
+/**
+ * Every absolutely placed box on the 1600×680 stage ends above the block, and
+ * every one-line (nowrap) text carries a width cap that keeps it inside the
+ * panel it starts on (or the stage, off the panels). jsdom has no layout, so
+ * the cap is what the test can check: text longer than it is cut, never
+ * spilled past the panel edge.
+ */
+function expectAboveBlock(panels: readonly Box[] = []) {
   const stage = screen.getByTestId("december-fit-stage").firstElementChild as HTMLElement;
   const boxes = Array.from(stage.querySelectorAll<HTMLElement>("[style*='position: absolute']"));
   expect(boxes.length).toBeGreaterThan(5);
@@ -79,8 +92,20 @@ function expectAboveBlock() {
     if (Number.isFinite(top)) expect(top).toBeLessThan(DEC_FLOOR_Y);
     const h = parseFloat(el.style.height);
     if (Number.isFinite(top) && Number.isFinite(h)) expect(top + h).toBeLessThanOrEqual(DEC_FLOOR_Y);
+    const left = parseFloat(el.style.left);
+    if (el.style.whiteSpace === "nowrap" && Number.isFinite(left) && Number.isFinite(top)) {
+      const cap = parseFloat(el.style.width || el.style.maxWidth);
+      expect(cap, `"${el.textContent}" has no width cap`).toBeGreaterThan(0);
+      const home = panels.find((b) => left >= b.x && left < b.x + b.w && top >= b.y && top < b.y + b.h);
+      const right = home ? home.x + home.w : 1600;
+      expect(left + cap, `"${el.textContent}" runs past its panel`).toBeLessThanOrEqual(right);
+    }
   }
 }
+
+/** True when any text in the stage is painted in the leader's gold. */
+const goldShown = () =>
+  Array.from(document.querySelectorAll<HTMLElement>("[style]")).some((el) => el.style.color === "rgb(255, 217, 138)");
 
 afterEach(() => {
   boom.lobby = boom.board = boom.between = boom.burst = false;
@@ -134,7 +159,7 @@ describe("December lobby", () => {
         now={DEC_27}
       />,
     );
-    expectAboveBlock();
+    expectAboveBlock([DEC_LOBBY_LAYOUT.panel]);
     // The topics wrap to at most two lines instead of running off the panel.
     const list = screen.getByTestId("december-lobby-topic-list");
     expect(list.style.webkitLineClamp || list.style.getPropertyValue("-webkit-line-clamp")).toBe("2");
@@ -192,7 +217,7 @@ describe("December board", () => {
     expect(screen.getByTestId("december-board-left").textContent).toBe("21 left");
     expect(screen.getByTestId("december-board-leader")).toBeTruthy();
     expect(document.body.innerHTML.toLowerCase()).not.toMatch(/#(5ee0ff|22d3ee|00e5ff|4dd0e1)/);
-    expectAboveBlock();
+    expectAboveBlock([DEC_BOARD_LAYOUT.panel]);
   });
 
   it("a tie at the top gets no leader line", () => {
@@ -207,6 +232,22 @@ describe("December board", () => {
       />,
     );
     expect(screen.queryByTestId("december-board-leader")).toBeNull();
+    // Gold means "the leader" on the block; a tie has none, so no gold row.
+    expect(goldShown()).toBe(false);
+  });
+
+  it("one clear leader: the top standing is gold", () => {
+    inDecember(
+      <DecemberBoard
+        categories={["Rodents"]}
+        values={[100]}
+        leaders={[
+          { rank: 1, name: "Coach K", score: 1450 },
+          { rank: 2, name: "Ricky Bobby", score: 1210 },
+        ]}
+      />,
+    );
+    expect(goldShown()).toBe(true);
   });
 
   it("throwing override falls back to the everyday board", () => {
@@ -257,7 +298,46 @@ describe("December between games", () => {
       />,
     );
     expect(screen.getByTestId("december-newyear-badge").textContent).toBe("Countdown to 2027");
-    expectAboveBlock();
+    expectAboveBlock([DEC_BETWEEN_LAYOUT.left, DEC_BETWEEN_LAYOUT.right]);
+  });
+
+  it("a tie at rank 1 gets no gold row (gold means one leader)", () => {
+    inDecember(
+      <DecemberBetweenGames
+        podium={[
+          { rank: 1, name: "Coach K", score: 4820 },
+          { rank: 1, name: "Ricky Bobby", score: 4820 },
+          { rank: 3, name: "Hot Sauce", score: 3990 },
+        ]}
+        roomCode="K9P·R4M"
+        joinUrl={JOIN}
+        now={DEC_2}
+      />,
+    );
+    expect(goldShown()).toBe(false);
+  });
+
+  it("one clear leader: their row is gold", () => {
+    inDecember(
+      <DecemberBetweenGames
+        podium={[
+          { rank: 1, name: "Coach K", score: 4820 },
+          { rank: 2, name: "Ricky Bobby", score: 4310 },
+        ]}
+        roomCode="K9P·R4M"
+        joinUrl={JOIN}
+        now={DEC_2}
+      />,
+    );
+    expect(goldShown()).toBe(true);
+  });
+
+  it("the Game 2 title is capped to its 392 px column", () => {
+    inDecember(<DecemberBetweenGames roomCode="K9P·R4M" joinUrl={JOIN} now={DEC_2} />);
+    const title = screen.getByText("Game 2 lights up soon.");
+    expect(parseFloat(title.style.maxWidth || title.style.width)).toBeLessThanOrEqual(392);
+    expect(title.style.overflow).toBe("hidden");
+    expectAboveBlock([DEC_BETWEEN_LAYOUT.left, DEC_BETWEEN_LAYOUT.right]);
   });
 
   it("throwing override falls back to the everyday screen", () => {

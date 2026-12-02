@@ -86,6 +86,14 @@ const clamp = (lines: number): CSSProperties => ({
   WebkitBoxOrient: "vertical",
 });
 
+/** The row index of the one clear leader (same rule as the block's gold
+ *  strand: a single top score above 0), or -1 on a tie or no scores. Rows
+ *  carry no player key, so the position stands in for it. */
+const leaderIndex = (rows: readonly { score: number }[], moment: "board" | "between-games"): number => {
+  const key = leaderKey(moment, rows.map((r, i) => ({ player_key: String(i), score: r.score })));
+  return key === null ? -1 : Number(key);
+};
+
 /** A board category name short enough for one 21 px line in its column. */
 const fitsOneLine = (name: string): boolean => [...name].length <= 13;
 
@@ -257,15 +265,15 @@ export function DecemberLobby({
 
       {newYear ? <NewYearBadge box={L.badge} fontSize={26} text={newYearLabel(clock)} /> : null}
 
-      <span style={abs(L.stats.x, statsY, label(15, DEC.cream(0.6)))}>Players joined</span>
-      <span data-testid="december-lobby-count" style={abs(L.stats.x, statsY + 24, mono(48))}>
+      <span style={abs(L.stats.x, statsY, label(15, DEC.cream(0.6), { maxWidth: 170, ...ellipsis }))}>Players joined</span>
+      <span data-testid="december-lobby-count" style={abs(L.stats.x, statsY + 24, mono(48, { maxWidth: 170, ...ellipsis }))}>
         {inRoomCount}
       </span>
 
-      <span style={abs(330, statsY, label(15, DEC.cream(0.6)))}>Just joined</span>
+      <span style={abs(300, statsY, label(15, DEC.cream(0.6), { maxWidth: 250, ...ellipsis }))}>Just joined</span>
       <div
         data-testid="tv-lobby-roster"
-        style={abs(330, statsY + 28, { width: 290, height: 42, display: "flex", alignItems: "center", gap: 12 })}
+        style={abs(300, statsY + 28, { width: 250, height: 42, display: "flex", alignItems: "center", gap: 12 })}
       >
         {newest ? (
           <>
@@ -295,8 +303,8 @@ export function DecemberLobby({
         )}
       </div>
 
-      <span style={abs(640, statsY, label(15, DEC.cream(0.6)))}>Room code · tr1via.com</span>
-      <span data-testid="tv-lobby-room-code" style={abs(640, statsY + 28, mono(40, { maxWidth: 352, ...ellipsis }))}>
+      <span style={abs(580, statsY, label(15, DEC.cream(0.6), { maxWidth: 288, ...ellipsis }))}>Room code · tr1via.com</span>
+      <span data-testid="tv-lobby-room-code" style={abs(580, statsY + 28, mono(40, { maxWidth: 288, ...ellipsis }))}>
         {roomCode}
       </span>
 
@@ -354,7 +362,8 @@ export function DecemberBoard({
   // One clear leader only (a tie at the top gets none): the same rule the
   // block uses for the gold strand. Rows carry no player key, so the
   // position stands in for it (names can repeat).
-  const oneLeader = leaderKey("board", leaders.map((r, i) => ({ player_key: String(i), score: r.score }))) !== null;
+  const leaderAt = leaderIndex(leaders, "board");
+  const oneLeader = leaderAt !== -1;
 
   return (
     <Screen page="board" testId="tv-grid">
@@ -474,7 +483,8 @@ export function DecemberBoard({
           <span style={label(15, DEC.cream(0.6))}>Standings</span>
           <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 22 }}>
             {leaders.slice(0, 5).map((r, i) => {
-              const top = r.rank === 1;
+              // Gold and the bigger type mark the one clear leader only.
+              const top = i === leaderAt;
               return (
                 <div
                   // Ties share a rank and can share a name; the index keeps it unique.
@@ -554,6 +564,7 @@ export function DecemberBetweenGames({
   const G = DEC_BETWEEN_LAYOUT;
   const clock = now();
   const newYear = isNewYearWeek(clock);
+  const leaderAt = leaderIndex(podium.slice(0, 6), "between-games");
   const stats = nightStats
     .slice(0, 3)
     .map((s) => `${s.v} ${s.l.toLowerCase()}`)
@@ -570,7 +581,7 @@ export function DecemberBetweenGames({
         {headerLeft}
       </div>
       {newYear ? <NewYearBadge box={G.badge} fontSize={19} text={newYearLabel(clock)} /> : null}
-      <div style={abs(104, 108, display(60, { whiteSpace: "nowrap" }))}>Game 1. Standings.</div>
+      <div style={abs(104, 108, display(60, { whiteSpace: "nowrap", maxWidth: 592, ...ellipsis }))}>Game 1. Standings.</div>
       {podium.slice(0, 6).map((p, i) => {
         const big = i < 3;
         const y = big ? G.rows.y + i * 62 : G.rows.y + 196 + (i - 3) * 38;
@@ -587,11 +598,11 @@ export function DecemberBetweenGames({
               gap: 8,
             })}
           >
-            <span style={mono(big ? 26 : 21, { color: i === 0 ? DEC.gold : DEC.cream(0.6) })}>{p.rank}</span>
+            <span style={mono(big ? 26 : 21, { color: i === leaderAt ? DEC.gold : DEC.cream(0.6) })}>{p.rank}</span>
             <span style={display(big ? 38 : 26, { fontWeight: big ? 800 : 600, lineHeight: 1.2, minWidth: 0, ...ellipsis })}>
               {p.name}
             </span>
-            <span style={mono(big ? 40 : 26, { fontWeight: 700, color: i === 0 ? DEC.gold : DEC.ink })}>
+            <span style={mono(big ? 40 : 26, { fontWeight: 700, color: i === leaderAt ? DEC.gold : DEC.ink })}>
               {points(p.score)}
             </span>
           </div>
@@ -599,7 +610,9 @@ export function DecemberBetweenGames({
       })}
       {stats ? (
         <>
-          <span style={abs(G.stats.x, G.stats.y, label(15, DEC.cream(0.6)))}>Game 1 in numbers</span>
+          <span style={abs(G.stats.x, G.stats.y, label(15, DEC.cream(0.6), { maxWidth: G.stats.w, ...ellipsis }))}>
+            Game 1 in numbers
+          </span>
           <div
             data-testid="december-intermission-stats"
             style={abs(G.stats.x, G.stats.y + 24, { width: G.stats.w, fontSize: 24, color: DEC.ink, ...ellipsis })}
@@ -613,14 +626,16 @@ export function DecemberBetweenGames({
       </span>
 
       {/* Right: game 2 + scan in */}
-      <div style={abs(1104, 64, label(18, DEC.warm))}>Ready for Game 2</div>
-      <div style={abs(1104, 90, display(40, { whiteSpace: "nowrap" }))}>Game 2 lights up soon.</div>
+      <div style={abs(1104, 64, label(18, DEC.warm, { maxWidth: 392, ...ellipsis }))}>Ready for Game 2</div>
+      {/* 36 px fits the line in the 392 px column (about 372 px set in the
+          display face); the cap cuts it rather than let it reach the edge. */}
+      <div style={abs(1104, 92, display(36, { maxWidth: 392, ...ellipsis }))}>Game 2 lights up soon.</div>
       <div style={abs(1104, 140, { width: 392, fontSize: 20, lineHeight: 1.3, color: DEC.cream(0.8) })}>
         Open your phone and tap <span style={{ fontWeight: 700, color: DEC.ink }}>Join Game 2</span>. Your name is
         already in. Everyone starts back at zero.
       </div>
       {readyCount != null ? (
-        <div data-testid="december-intermission-ready" style={abs(1104, 224, label(14, DEC.cream(0.7)))}>
+        <div data-testid="december-intermission-ready" style={abs(1104, 224, label(14, DEC.cream(0.7), { maxWidth: 392, ...ellipsis }))}>
           {totalCount ? `${readyCount} of ${totalCount} back in` : `${readyCount} back in`}
         </div>
       ) : null}
