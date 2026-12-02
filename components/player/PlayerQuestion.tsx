@@ -34,6 +34,9 @@ import { YourPumpkin } from "@/components/experience/october/YourPumpkin";
 import { YourTurkey } from "@/components/experience/november/YourTurkey";
 import { isNovemberPhone, phoneCategoryBar, phoneTurkeyMood } from "@/lib/experience/november/phone";
 import { useNovemberGameSky } from "@/components/experience/november/phoneContext";
+import { YourStrand } from "@/components/experience/december/YourStrand";
+import { useDecemberGameSky } from "@/components/experience/december/phoneContext";
+import { STRAND_SIZES, decemberCategoryBar, isDecemberPhone, phoneStrandMood } from "@/lib/experience/december/phone";
 import type { StandingRow } from "@/lib/player/betweenGames";
 import {
   PlayerSendStatus,
@@ -131,9 +134,13 @@ export function PlayerQuestion({
   const { t, themeKey } = useTheme();
   // November: dusk in game 1, night in game 2 (the TV's light). Other months ignore it.
   const harvestSky = useNovemberGameSky();
+  // December: night in game 1, deep in game 2 (the TV's sky).
+  const blockSky = useDecemberGameSky();
   const reducedMotion = usePrefersReducedMotion();
   const catColor = categoryColor(category, t.accent);
-  const bar = phoneCategoryBar(isNovemberPhone(themeKey), catColor);
+  // December: your strand waits in the timer strip and lights on lock-in.
+  const yourStrand = isDecemberPhone(themeKey);
+  const bar = yourStrand ? decemberCategoryBar() : phoneCategoryBar(isNovemberPhone(themeKey), catColor);
   const septemberQuestion = themeKey === "september";
   // October: the player's own unlit pumpkin waits in the timer strip, right
   // above the answers, using space the strip already has.
@@ -254,6 +261,7 @@ export function PlayerQuestion({
       scroll={pick ? "auto" : "locked"}
       weatherPage="question"
       harvestSky={harvestSky}
+      blockSky={blockSky}
       screenRef={screenRef}
       style={{ ["--player-question-decoration-level" as string]: decorationLevel }}
     >
@@ -377,6 +385,9 @@ export function PlayerQuestion({
             {yourTurkey && pick.sendState !== "rejected" ? (
               <YourTurkey mood={phoneTurkeyMood(pick.sendState)} size={60} style={{ margin: "-20px 0 -10px" }} />
             ) : null}
+            {yourStrand && pick.sendState !== "rejected" ? (
+              <YourStrand mood={phoneStrandMood(pick.sendState)} width={STRAND_SIZES.lockedStrip.width} style={{ margin: "-8px 0" }} />
+            ) : null}
           </>
         ) : (
           <>
@@ -392,6 +403,10 @@ export function PlayerQuestion({
             ) : yourTurkey ? (
               <span style={{ flex: 1, display: "flex", justifyContent: "center" }}>
                 <YourTurkey mood="waiting" size={60} style={{ margin: "-20px 0 -10px" }} />
+              </span>
+            ) : yourStrand ? (
+              <span style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center" }}>
+                <YourStrand mood="waiting" width={STRAND_SIZES.questionStrip.width} style={{ margin: "-8px 0" }} />
               </span>
             ) : (
               <span style={{ flex: 1 }} />

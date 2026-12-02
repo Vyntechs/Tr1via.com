@@ -16,6 +16,8 @@ import { useTheme } from "./ThemeProvider";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { useNovemberPhone } from "@/components/experience/november/phoneContext";
 import { NOVEMBER_PHONE_PICKED } from "@/lib/experience/november/phone";
+import { useDecemberPhone } from "@/components/experience/december/phoneContext";
+import { DEC_PHONE } from "@/lib/experience/december/phone";
 import { Numeric } from "./Numeric";
 
 export type AnswerCardState =
@@ -79,6 +81,8 @@ export function AnswerCard({
   const reducedMotion = usePrefersReducedMotion();
   // November phone: the cards sit on the Harvest Field as dark panels.
   const field = useNovemberPhone();
+  // December phone: the cards sit on the night street as dark panels.
+  const street = useDecemberPhone();
   const a = accent ?? t.accent;
   const isLockedSelf = state === "locked-self";
   const isLockedOther = state === "locked-other";
@@ -98,6 +102,11 @@ export function AnswerCard({
     cardBg = "rgba(30,18,8,.86)";
     cardBorder = "rgba(242,222,174,.16)";
     barBg = "rgba(242,222,174,.08)";
+  }
+  if (street) {
+    cardBg = "rgba(22,15,34,.86)";
+    cardBorder = DEC_PHONE.line;
+    barBg = "rgba(247,237,223,.08)";
   }
 
   if (isLockedSelf) {
@@ -153,6 +162,25 @@ export function AnswerCard({
     if (isWrong) cardBg = "rgba(30,18,8,.9)";
     if (isMissed) cardBg = "rgba(30,18,8,.86)";
   }
+  if (street) {
+    // Chosen = a solid deep bulb red (cream reads at 6:1+), right = solid
+    // correct colour, wrong = a dark panel with the wrong edge.
+    if (isLockedSelf) {
+      cardBg = DEC_PHONE.picked;
+      cardBorder = "rgba(247,237,223,.3)";
+      barBg = "rgba(22,15,34,.5)";
+      barInk = DEC_PHONE.ink;
+      textColor = DEC_PHONE.ink;
+    }
+    if (isCorrect) {
+      cardBg = t.correct;
+      barBg = "rgba(22,15,34,.85)";
+      barInk = t.correct;
+      textColor = DEC_PHONE.paper;
+    }
+    if (isWrong) cardBg = "rgba(22,15,34,.9)";
+    if (isMissed) cardBg = "rgba(22,15,34,.86)";
+  }
 
   const isTappable = state === "idle" && !!onTap && !disabled;
 
@@ -184,7 +212,7 @@ export function AnswerCard({
         alignItems: "stretch",
         background: cardBg,
         border: `1.5px solid ${cardBorder}`,
-        borderRadius: field ? 18 : 14,
+        borderRadius: field || street ? 18 : 14,
         overflow: "hidden",
         minHeight: 64,
         opacity,

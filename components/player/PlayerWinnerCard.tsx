@@ -20,6 +20,8 @@ import { hasPhoneLayer } from "@/lib/experience/packs";
 import { FlamingHead } from "@/components/experience/october/FlamingHead";
 import { YourTurkey } from "@/components/experience/november/YourTurkey";
 import { PHONE_WISHBONE_URL, isNovemberPhone } from "@/lib/experience/november/phone";
+import { YourStrand } from "@/components/experience/december/YourStrand";
+import { STRAND_SIZES, isDecemberPhone, phoneStrandCopy } from "@/lib/experience/december/phone";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import type { ThemeKey } from "@/lib/theme/tokens";
 import { useCrescendo } from "@/lib/hooks/useCrescendo";
@@ -133,7 +135,7 @@ export function PlayerWinnerCard({
   }, [onSave, t.paper, t.accent, themeKey, venueName, nightDateLabel]);
 
   return (
-    <PhoneScreen data-testid="player-winner-card" harvestSky="night">
+    <PhoneScreen data-testid="player-winner-card" harvestSky="night" blockSky="deep">
       {/* Heightened weather behind the card for finale energy. PhoneScreen
           already renders weather at intensity 0.5; we add an extra layer that
           ramps up (build) to dial up the moment without rebuilding the shell. */}
@@ -205,6 +207,15 @@ export function PlayerWinnerCard({
                 <span style={{ fontSize: 15, fontWeight: 700, color: "#0E0805" }}>You got the wishbone.</span>
               </div>
             </ThemeLayerBoundary>
+          ) : isDecemberPhone(themeKey) ? (
+            // December: the winner's strand burns gold, with its star. Drawn
+            // inline, so the saved card needs no picture fetched.
+            <div data-testid="december-winner-strand" style={{ marginTop: 12, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
+              <YourStrand mood="blaze" winner width={STRAND_SIZES.winnerCard.width} />
+              <span style={{ fontSize: 15, fontWeight: 700, color: "#0E0805" }}>
+                {phoneStrandCopy("winner-card", "blaze", { won: true }).line}
+              </span>
+            </div>
           ) : null}
 
           <div style={{ marginTop: 18, display: "flex", alignItems: "baseline", gap: 10 }}>

@@ -22,6 +22,8 @@ import {
   isNovemberPhone,
 } from "@/lib/experience/november/phone";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
+import { YourStrand } from "@/components/experience/december/YourStrand";
+import { STRAND_SIZES, isDecemberPhone, phoneStrandCopy } from "@/lib/experience/december/phone";
 
 export function PlayerFinaleView({
   won,
@@ -70,7 +72,7 @@ export function PlayerFinaleView({
 
 
   const plain = (
-    <PhoneScreen data-testid="player-finale" harvestSky="night">
+    <PhoneScreen data-testid="player-finale" harvestSky="night" blockSky="deep">
       <PhoneHeader eyebrow="FINAL RESULTS" />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", paddingTop: 18 }}>
         <Display size="clamp(44px, 15vw, 64px)" color={t.ink} weight={700}>
@@ -96,6 +98,17 @@ export function PlayerFinaleView({
               <span style={{ fontSize: 16, fontWeight: 700, color: t.pop }}>You got the wishbone.</span>
             </div>
           </ThemeLayerBoundary>
+        ) : isDecemberPhone(themeKey) ? (
+          // December: the champion's strand burns gold; everyone else's stays lit.
+          // (The strand guards itself: if it fails, only it disappears.)
+          <div data-testid="player-finale-strand" style={{ marginTop: 14, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
+            <YourStrand mood={won ? "blaze" : "lit"} winner={won} width={STRAND_SIZES.finale.width} />
+            {won ? (
+              <span style={{ fontSize: 16, fontWeight: 700, color: t.pop }}>
+                {phoneStrandCopy("finale", "blaze", { won: true }).line}
+              </span>
+            ) : null}
+          </div>
         ) : null}
 
         <section

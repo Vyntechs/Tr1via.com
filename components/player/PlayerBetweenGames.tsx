@@ -11,6 +11,8 @@ import { PhoneScreen, PhoneHeader } from "@/components/shells";
 import { hasPhoneLayer } from "@/lib/experience/packs";
 import { YourTurkey } from "@/components/experience/november/YourTurkey";
 import { PHONE_PIE_URL, isNovemberPhone } from "@/lib/experience/november/phone";
+import { YourStrand } from "@/components/experience/december/YourStrand";
+import { STRAND_SIZES, isDecemberPhone, phoneStrandCopy } from "@/lib/experience/december/phone";
 import { readableForeground } from "@/lib/theme/contrast";
 import { categoryColor } from "@/lib/theme/categories";
 import type { StandingRow } from "@/lib/player/betweenGames";
@@ -90,7 +92,7 @@ export function PlayerBetweenGames({
   }
 
   return (
-    <PhoneScreen data-testid="player-between-games" harvestSky="night">
+    <PhoneScreen data-testid="player-between-games" harvestSky="night" blockSky="deep">
       <PhoneHeader eyebrow="HALFTIME · GAME 2 NEXT" />
       {isNovemberPhone(themeKey) ? (
         // November: the pie cools on the harvest table while your turkey waits.
@@ -99,11 +101,20 @@ export function PlayerBetweenGames({
           <img src={PHONE_PIE_URL} alt="" width={96} height={96} style={{ width: 96, height: 96, marginBottom: -8 }} />
           <YourTurkey mood="waiting" size={84} style={{ marginBottom: -6 }} />
         </div>
+      ) : isDecemberPhone(themeKey) ? (
+        // December: your strand stays lit on the block through halftime.
+        <div style={{ marginTop: 10 }}>
+          <YourStrand mood="lit" width={STRAND_SIZES.betweenGames.width} />
+        </div>
       ) : null}
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", paddingTop: 14, position: "relative" }}>
         <Display size={44} color={t.ink}>
-          {hasPhoneLayer(themeKey) ? "Game 2 rides soon." : "Game 2 starts when your host is ready."}
+          {hasPhoneLayer(themeKey)
+            ? "Game 2 rides soon."
+            : isDecemberPhone(themeKey)
+              ? phoneStrandCopy("between-games", "lit", { won: false }).line
+              : "Game 2 starts when your host is ready."}
         </Display>
         <div style={{ marginTop: 6, fontSize: 14, color: t.inkMid }}>
           You&apos;re in Game 2.

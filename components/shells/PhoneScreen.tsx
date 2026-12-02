@@ -7,7 +7,7 @@
 
 "use client";
 
-import { type CSSProperties, type ReactNode, type Ref } from "react";
+import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useTheme } from "@/components/system/ThemeProvider";
 import { ThemeTokensOverride } from "@/components/system/ThemeProvider";
 import { Weather, type WeatherProps } from "@/components/system/Weather";
@@ -19,6 +19,10 @@ import {
   phoneWorldUrl,
   type HarvestSky,
 } from "@/lib/experience/november/phone";
+import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
+import { DecemberPhoneContext } from "@/components/experience/december/phoneContext";
+import { SKY_ART, SKYLINE_ART, artUrl } from "@/components/experience/december/art";
+import { DEC_PHONE, isDecemberPhone, phoneFieldCss, type BlockSky } from "@/lib/experience/december/phone";
 
 // November's field panels: cards that use the theme's surface tokens sit on
 // dark paper instead of a faint tint, so they read over the field picture.
@@ -28,6 +32,29 @@ const NOVEMBER_PANELS = { surface: NOVEMBER_PHONE_PANEL, surfaceH: NOVEMBER_PHON
 const NOVEMBER_VEIL =
   "linear-gradient(180deg, rgba(30,18,8,.86) 0%, rgba(30,18,8,.5) 34%, rgba(30,18,8,.42) 58%, rgba(30,18,8,.8) 100%)";
 // The golden lobby light is the brightest, so its veil is a little stronger.
+// December's street panels, the same idea on the plum-night paper.
+const DECEMBER_PANELS = { surface: DEC_PHONE.panel, surfaceH: DEC_PHONE.panelStrong };
+
+// December's night street is drawn in code (sky + far skyline as inline SVG),
+// so nothing is downloaded. Each picture is encoded once, on first use, never
+// per render (the question screen re-renders every second).
+const skyUrls: Partial<Record<BlockSky, string>> = {};
+let skylineUrl: string | null = null;
+function streetUrls(sky: BlockSky): { sky: string; skyline: string } {
+  skylineUrl ??= artUrl(SKYLINE_ART);
+  return { sky: (skyUrls[sky] ??= artUrl(SKY_ART[sky])), skyline: skylineUrl };
+}
+
+/** Emits the rule that paints the screen carrying data-block-sky. It sits in
+ *  its own crash guard: if it fails, the screen keeps the everyday paper. */
+function DecemberPhoneField({ sky }: { sky: BlockSky }) {
+  return (
+    <style href={`tr1via-dec-field-${sky}`} precedence="default">
+      {phoneFieldCss(sky, streetUrls(sky))}
+    </style>
+  );
+}
+
 const NOVEMBER_VEIL_GOLDEN =
   "linear-gradient(180deg, rgba(30,18,8,.9) 0%, rgba(30,18,8,.64) 34%, rgba(30,18,8,.56) 58%, rgba(30,18,8,.84) 100%)";
 
@@ -55,6 +82,10 @@ export interface PhoneScreenProps {
    *  (golden lobby, dusk game 1, night between games and the finale). Ignored
    *  on every other month and on fill screens. */
   harvestSky?: HarvestSky;
+  /** December only: which sky of the night street shows behind the screen
+   *  (dusk lobby, night game 1, deep game 2 and after). Ignored on every
+   *  other month and on fill screens. */
+  blockSky?: BlockSky;
 }
 
 export function PhoneScreen({
@@ -69,9 +100,13 @@ export function PhoneScreen({
   screenRef,
   "data-testid": dataTestId,
   harvestSky,
+  blockSky,
 }: PhoneScreenProps) {
   const { t, themeKey } = useTheme();
   const field = !fill && !!harvestSky && isNovemberPhone(themeKey) ? harvestSky : null;
+  // A December street that failed once stays off: the everyday screen shows.
+  const [streetFailed, setStreetFailed] = useState(false);
+  const street = !fill && !!blockSky && isDecemberPhone(themeKey) && !streetFailed ? blockSky : null;
   const bg = fill ? fillColor ?? t.accent : t.paper;
   const fg = fill ? (t.dark ? "#0E0805" : t.paper) : t.ink;
   return (
@@ -79,6 +114,7 @@ export function PhoneScreen({
       ref={screenRef}
       data-testid={dataTestId}
       data-harvest-sky={field ?? undefined}
+      data-block-sky={street ?? undefined}
       style={{
         width: "100%",
         height: "100%",
@@ -88,7 +124,9 @@ export function PhoneScreen({
         // size embeds (dev gallery / host-phone), where it's simply ignored.
         flexGrow: 1,
         minHeight: 0,
-        background: bg,
+        // December: the street rule paints background-image, which the inline
+        // shorthand would reset, so only the colour is set inline there.
+        ...(street ? { backgroundColor: bg } : { background: bg }),
         // The field stays put while a long screen scrolls over it.
         ...(field
           ? {
@@ -118,6 +156,11 @@ export function PhoneScreen({
         ...style,
       }}
     >
+      {street ? (
+        <ThemeLayerBoundary name="december:phone-field" onFail={() => setStreetFailed(true)}>
+          <DecemberPhoneField sky={street} />
+        </ThemeLayerBoundary>
+      ) : null}
       {weather && !fill && (
         <Weather themeKey={themeKey} intensity={weatherIntensity} compact page={weatherPage} />
       )}
@@ -126,6 +169,10 @@ export function PhoneScreen({
           <NovemberPhoneContext.Provider value>
             <ThemeTokensOverride patch={NOVEMBER_PANELS}>{children}</ThemeTokensOverride>
           </NovemberPhoneContext.Provider>
+        ) : street ? (
+          <DecemberPhoneContext.Provider value>
+            <ThemeTokensOverride patch={DECEMBER_PANELS}>{children}</ThemeTokensOverride>
+          </DecemberPhoneContext.Provider>
         ) : (
           children
         )}

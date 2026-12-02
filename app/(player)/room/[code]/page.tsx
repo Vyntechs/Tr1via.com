@@ -73,6 +73,7 @@ import { awardPoints } from "@/lib/game/score";
 import { rankScores } from "@/lib/game/rankScores";
 import { scheduleNovemberPhonePreload } from "@/components/experience/november/preloadPhoneArt";
 import { NovemberGameNoContext } from "@/components/experience/november/phoneContext";
+import { DecemberGameNoContext } from "@/components/experience/december/phoneContext";
 import { playerColorHex } from "@/lib/player/playerColor";
 import {
   selectBetweenGamesView,
@@ -663,7 +664,10 @@ function RoomStateMachine({
       )}
       {/* November: lets the question, locked and wrong-answer screens show
           the TV's light for this game (night in game 2). Read-only. */}
-      <NovemberGameNoContext.Provider value={currentGame?.game_no ?? null}>{inner}</NovemberGameNoContext.Provider>
+      <NovemberGameNoContext.Provider value={currentGame?.game_no ?? null}>
+        {/* December: the same, for the night street's sky (deep in game 2). */}
+        <DecemberGameNoContext.Provider value={currentGame?.game_no ?? null}>{inner}</DecemberGameNoContext.Provider>
+      </NovemberGameNoContext.Provider>
       {/* July: schedule the synchronized firework beat for THIS phone. A finale
           (game end) fires for everyone; a per-question salvo fires only when I
           got it right (gateBeatForPlayer). Render-less; no-op on non-July. */}
