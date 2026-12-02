@@ -4,6 +4,7 @@ export { Clover } from "./Clover";
 export { Leaf } from "./Leaf";
 export { Pumpkin } from "./Pumpkin";
 export { Firework } from "./Firework";
+export { Bulb } from "./Bulb";
 export { Pine } from "./Pine";
 export { Rain } from "./Rain";
 export { Wheat } from "./Wheat";

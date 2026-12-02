@@ -22,7 +22,7 @@ export const ROOM_MAGIC_PREVIEWS: Record<MonthlyThemeKey, RoomMagicPreview> = {
   september: { effect: "Cool-front kickoff", reaction: "relief", cue: "teal air, clay heat, and field chalk" },
   october: { effect: "Lantern blink", reaction: "spooky", cue: "shadow flicker" },
   november: { effect: "Table glow", reaction: "yes", cue: "harvest warmth" },
-  december: { effect: "Pine sparkle", reaction: "cheer", cue: "winter twinkle" },
+  december: { effect: "Light the block", reaction: "cheer", cue: "string-light twinkle" },
 };
 
 function isMonthlyThemeKey(themeKey: ThemeKey): themeKey is MonthlyThemeKey {

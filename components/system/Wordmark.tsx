@@ -262,9 +262,12 @@ function SeasonalLogoMotif({
     case "december":
       return (
         <g {...data}>
-          <path d="M55 9v36M45 22h20M42 33h26" stroke={accent} strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M55 9 46 22h18L42 54h26L55 9Z" fill={accent} fillOpacity="0.16" stroke={pop} strokeWidth="2.1" strokeLinejoin="round" />
-          <circle cx="55" cy="9" r="2.6" fill={pop} />
+          <path d="M44 8c8 4 15 4 22 0" stroke={pop} strokeWidth="2" strokeLinecap="round" fill="none" />
+          <g data-glyph="bulb">
+            <rect x="51" y="9" width="8" height="6" rx="1.6" fill={pop} />
+            <path d="M55 15c6 0 9 5 9 11 0 7-4 14-9 14s-9-7-9-14c0-6 3-11 9-11Z" fill={accent} fillOpacity="0.32" stroke={accent} strokeWidth="2.2" strokeLinejoin="round" />
+            <path d="M50 24c.6-3 2.4-5 5-5.5" stroke={pop} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+          </g>
         </g>
       );
     default:

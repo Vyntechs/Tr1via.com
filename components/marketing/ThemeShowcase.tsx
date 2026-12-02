@@ -196,7 +196,7 @@ function Teaser() {
         </Link>
       </div>
       <p className="mt-3 max-w-[600px] text-[15px] leading-relaxed" style={{ color: "var(--ink-mid)" }}>
-        From January ice to October pumpkin glow to December pine — the whole room
+        From January ice to October pumpkin glow to December lights — the whole room
         changes character with the calendar. Same game, twelve moods.
       </p>
 
