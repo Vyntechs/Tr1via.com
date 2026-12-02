@@ -210,12 +210,12 @@
 }
 
 :root[data-theme="december"] {
-  --paper: #0E1F14;
-  --ink: #F4E6C4;
-  --accent: #E63946;
-  --pop: #F2C94C;
+  --paper: #160F22;
+  --ink: #F7EDDF;
+  --accent: #FF5B4A;
+  --pop: #FFC857;
   --correct: #C8E25E;
-  --wrong: #FFB3B3;
+  --wrong: #FF9A8A;
   --surface: rgba(255,255,255,.04);
   --surface-h: rgba(255,255,255,.08);
   --ink-mid: rgba(244,230,196,.62);
