@@ -276,7 +276,7 @@ describe("December world on the venue TV", () => {
     expect(spec?.contentHeight).toBeCloseTo(680 / 900);
     expect(spec?.panel?.testId).toBe("december-panel");
     expect(spec?.panel?.inset).toEqual({ top: 36, side: 56, bottom: 24 });
-    expect(spec?.panel?.style).toMatchObject({ background: "rgba(22,15,34,0.86)", borderRadius: 32 });
+    expect(spec?.panel?.style).toMatchObject({ background: "rgba(22,15,34,0.98)", borderRadius: 32 });
     expect(String(spec?.panel?.style.border)).toContain("rgba(247,237,223,0.10)");
     expect(spec?.panel?.style).not.toHaveProperty("backdropFilter");
   });

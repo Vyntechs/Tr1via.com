@@ -22,6 +22,7 @@ import type { ThemeKey } from "@/lib/theme/tokens";
 import { useStageWorld } from "@/components/experience/StageWorld";
 import { OctoberBetweenGames } from "@/components/experience/october/tv/OctoberScreens";
 import { NovemberBetweenGames } from "@/components/experience/november/tv/NovemberScreens";
+import { DecemberBetweenGames } from "@/components/experience/december/tv/DecemberScreens";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import { readableForeground } from "@/lib/theme/contrast";
 
@@ -105,6 +106,13 @@ function TVIntermissionBody(props: Omit<TVIntermissionProps, "themeKey">) {
     return (
       <ThemeLayerBoundary name="november:NovemberBetweenGames" fallback={<TVIntermissionInner {...props} />}>
         <NovemberBetweenGames {...props} />
+      </ThemeLayerBoundary>
+    );
+  }
+  if (world?.pack === "december") {
+    return (
+      <ThemeLayerBoundary name="december:between-games" fallback={<TVIntermissionInner {...props} />}>
+        <DecemberBetweenGames {...props} />
       </ThemeLayerBoundary>
     );
   }

@@ -12,6 +12,7 @@ import { TVStage, TVHeader, TVFooter } from "@/components/shells";
 import { useStageWorld } from "@/components/experience/StageWorld";
 import { FlamingHead } from "@/components/experience/october/FlamingHead";
 import { NovemberBoard } from "@/components/experience/november/tv/NovemberScreens";
+import { DecemberBoard } from "@/components/experience/december/tv/DecemberScreens";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import {
   Eyebrow,
@@ -102,15 +103,22 @@ export function TVGrid({ themeKey, ...rest }: TVGridProps) {
   return <TVGridBody {...rest} />;
 }
 
-// November (Harvest Field) lays the board out anew on its own panel. Any
-// other night renders the everyday board, untouched. If the November version
-// ever fails, the everyday one takes its place.
+// November (Harvest Field) and December (Light the Block) lay the board out
+// anew on their own panels. Any other night renders the everyday board,
+// untouched. If a month's version ever fails, the everyday one takes its place.
 function TVGridBody(props: Omit<TVGridProps, "themeKey">) {
   const world = useStageWorld();
   if (world?.pack === "november") {
     return (
       <ThemeLayerBoundary name="november:NovemberBoard" fallback={<TVGridInner {...props} />}>
         <NovemberBoard {...props} />
+      </ThemeLayerBoundary>
+    );
+  }
+  if (world?.pack === "december") {
+    return (
+      <ThemeLayerBoundary name="december:board" fallback={<TVGridInner {...props} />}>
+        <DecemberBoard {...props} />
       </ThemeLayerBoundary>
     );
   }

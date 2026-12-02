@@ -22,6 +22,7 @@ import type { ThemeKey } from "@/lib/theme/tokens";
 import { useStageWorld } from "@/components/experience/StageWorld";
 import { OctoberLobby } from "@/components/experience/october/tv/OctoberScreens";
 import { NovemberLobby } from "@/components/experience/november/tv/NovemberScreens";
+import { DecemberLobby } from "@/components/experience/december/tv/DecemberScreens";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import { TVLobbyTopics } from "./TVLobbyTopics";
 import type { LobbyTopic } from "@/lib/tv/lobbyTopics";
@@ -110,6 +111,13 @@ function TVLobbyBody(props: Omit<TVLobbyProps, "themeKey">) {
     return (
       <ThemeLayerBoundary name="november:NovemberLobby" fallback={<TVLobbyInner {...props} />}>
         <NovemberLobby {...props} />
+      </ThemeLayerBoundary>
+    );
+  }
+  if (world?.pack === "december") {
+    return (
+      <ThemeLayerBoundary name="december:lobby" fallback={<TVLobbyInner {...props} />}>
+        <DecemberLobby {...props} />
       </ThemeLayerBoundary>
     );
   }
