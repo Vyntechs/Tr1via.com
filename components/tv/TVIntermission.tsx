@@ -157,12 +157,13 @@ function TVIntermissionInner({
           </Display>
 
           <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 10 }}>
-            {rows.map((p) => {
+            {rows.map((p, i) => {
               const color = p.color ?? (p.rank === 1 ? t.accent : p.rank === 2 ? t.pop : t.correct);
               const rowForeground = readableForeground(color);
               return (
                 <div
-                  key={p.rank}
+                  // A tie shares a rank, so the rank alone isn't a unique key.
+                  key={`${p.rank}-${i}`}
                   style={{
                     display: "grid",
                     gridTemplateColumns: "80px 1fr auto",

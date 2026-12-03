@@ -307,9 +307,10 @@ function TVFinaleWinnerInner({
           {/* Podium / runner-up rail */}
           <div style={{ display: "flex", flexDirection: "column", gap: 18, paddingTop: 14 }}>
             <Eyebrow color={t.inkMute} size={11}>SECOND AND THIRD</Eyebrow>
-            {podium.map((p) => (
+            {podium.map((p, i) => (
               <div
-                key={p.rank}
+                // A tie shares a rank, so the rank alone isn't a unique key.
+                key={`${p.rank}-${i}`}
                 style={{
                   padding: "20px 22px",
                   borderRadius: 14,
