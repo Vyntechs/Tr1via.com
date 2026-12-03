@@ -14,7 +14,10 @@
 //
 // The venue TV is a weak laptop: every glow is a pre-drawn sprite (no
 // gradient per frame), and nothing is allocated per bulb per frame beyond
-// bulbLevels' one array per strand.
+// bulbLevels' one array per strand. And the block is drawn once and kept
+// (strandLayers.ts): everything behind the names, in the order it always
+// was, redrawn only where a strand changes, so a steady frame is one picture
+// (plus the tree's lights, redrawn 20 times a second while they twinkle).
 
 import {
   artUrl,
@@ -45,6 +48,22 @@ import {
   type BlockSlot,
 } from "@/lib/experience/december/block";
 import { bulbLevels, smokePopAt, type BlockScene } from "@/lib/experience/december/lights";
+import {
+  BULB_W,
+  createBand,
+  createLightPainter,
+  fitLayer,
+  GLASS_Y,
+  GLOW_D,
+  newLayer,
+  sampled,
+  traceStar,
+  type ColorKeys,
+  type Layer,
+  type PlacedStrand,
+  type Rect,
+  type StrandLights,
+} from "./strandLayers";
 import { PLAYER_PALETTE } from "@/lib/player/playerColor";
 import {
   clamp01,
@@ -58,14 +77,18 @@ import {
 
 // ─── Sizes and colours (stage units) ─────────────────────────────────────
 
-/** A C9 bulb, socket top on the wire (art is 14x20). */
-const BULB_W = 8;
-const BULB_H = (BULB_W * 20) / 14;
-/** Centre of the bulb's glass below the wire. */
-const GLASS_Y = BULB_H * 0.65;
-const GLOW_D = 26;
-const WIRE = "#1E2A22";
-const WIRE_SAG = 2;
+/** Moving brightness redraws a strand's layer at most this often a second
+ *  (a brightness wave, not a moving object: 30 is what lite always showed). */
+const LEVEL_HZ = 30;
+/** The calm twinkle is slow (±7% over ~6 s): 8 a second is under 1% a step. */
+const TWINKLE_HZ = 8;
+/** The tree's twinkle (±22% over ~5 s) redraws every 50 ms: under 1.5% a step. */
+const TREE_TWINKLE_MS = 50;
+/** A strand this close to its slot (stage units) is at rest on its house. */
+const AT_REST = 0.02;
+/** The kept block starts here (stage y): above the house art (650), the
+ *  tree's star glow (657) and every strand's glow and star. */
+const BAND_TOP = 640;
 
 const GOLD = "#FFD98A"; // the leader's strand
 const WARM = "#FFE9B8"; // the winner's strand
@@ -84,6 +107,7 @@ const TREE_BULBS = 36;
 const TREE_BULB_D = 9;
 /** The tree art's star centre (art y) and points. */
 const STAR_Y = 7.4;
+const TREE_STAR_R = 6.4;
 
 /** The dot sits in the 12-unit gutter left of each name. */
 const DOT_R = 2.5;
@@ -117,13 +141,6 @@ const LAYOUT_BY_HOUSES: ReadonlyMap<number, BlockLayout> = (() => {
 
 const houseKey = (style: number, houses: number) => `house-${style}-${houses}`;
 const signKey = (houses: number) => `sign-${houses}`;
-
-interface ColorKeys {
-  hex: string;
-  on: string;
-  off: string;
-  glow: string;
-}
 
 const keysOf = (hex: string): ColorKeys => ({ hex, on: `bulb-on-${hex}`, off: `bulb-off-${hex}`, glow: `glow-${hex}` });
 const REGISTERED = new Map<string, ColorKeys>(BULB_COLORS.map((hex) => [hex.toUpperCase(), keysOf(hex)]));
@@ -247,10 +264,17 @@ const CONFETTI = Array.from({ length: MAX_CONFETTI }, (_, i) => ({
 
 // ─── The art ─────────────────────────────────────────────────────────────
 
-/** A strand's own state: its resolved bulb colour (looked up once). */
+/** A strand's own state: its resolved bulb colour (looked up once), its
+ *  lights' layers, and what this frame drew it with. */
 export interface StrandFx {
   color: string;
   keys: ColorKeys;
+  lights: StrandLights | null;
+  /** This frame: its bulbs' (sampled) levels, seconds into its mood, and
+   *  where it sits on the band. */
+  levels: number[];
+  t: number;
+  placed: PlacedStrand | null;
 }
 
 type Strand = RowSlotState<StrandFx>;
@@ -264,7 +288,7 @@ export const BLOCK_ROW_ART: RowArt<BlockScene, StrandFx> = {
   // pictures arrive while the room grows.
   startWith: START_WITH,
   layout: (n) => blockLayout(n).slots,
-  newFx: () => ({ color: "", keys: WARM_KEYS }),
+  newFx: () => ({ color: "", keys: WARM_KEYS, lights: null, levels: [], t: 0, placed: null }),
   create: createBlockRenderer,
 };
 
@@ -285,7 +309,21 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
   let winnerHouse = -1;
   let plaqueText = "";
   let plaquePct = -1;
+  let treeLit = 0;
+  let treeStarred = false;
+  let frameAt = 0;
   let cone: { y0: number; y1: number; fill: CanvasGradient } | null = null;
+
+  // The block, kept (strandLayers.ts). `gen` changes with the TV's size,
+  // which redraws everything.
+  const painter = createLightPainter(kit);
+  const band = createBand(kit);
+  let gen = 0;
+  let genAt = [NaN, NaN, NaN];
+  /** This frame's strands, in drawing order, and where each sits on the band. */
+  const placed: Strand[] = [];
+  const onBand: PlacedStrand[] = [];
+  const twinkling: { layer: Layer | null; stamp: string } = { layer: null, stamp: "" };
 
   const sync = (scene: BlockScene, rowCount: number) => {
     sceneSeen = scene;
@@ -300,17 +338,14 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
 
   const font = (size: number) => `600 ${toS(size).toFixed(1)}px ${kit.fontFamily()}`;
 
-  const starPath = (cx: number, cy: number, r: number) => {
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const rr = i % 2 ? r * 0.42 : r;
-      const a = -Math.PI / 2 + (i * Math.PI) / 5;
-      const x = toX(cx + rr * Math.cos(a));
-      const y = toY(cy + rr * Math.sin(a));
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
+  /** The star alone, onto `c` (canvas pixels). */
+  const drawStarShape = (c: CanvasRenderingContext2D, cx: number, cy: number, r: number, alpha: number, ink: string) => {
+    c.save();
+    c.globalAlpha = alpha;
+    c.fillStyle = ink;
+    traceStar(c, toX, toY, cx, cy, r);
+    c.fill();
+    c.restore();
   };
 
   /** A star with its glow, `cx, cy` its centre. */
@@ -319,76 +354,163 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
     ctx.globalCompositeOperation = "lighter";
     drawSprite(GOLD_KEYS.glow, cx, cy - r * 2, r * 4, r * 4, 0.8 * alpha);
     ctx.restore();
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = ink;
-    starPath(cx, cy, r);
-    ctx.fill();
-    ctx.restore();
+    drawStarShape(ctx, cx, cy, r, alpha, ink);
   };
 
   /** Text centred on cx (drawn left-aligned so it never spills further). */
-  const centredText = (text: string, cx: number, cy: number, size: number, maxW: number) => {
-    ctx.font = font(size);
-    let w = ctx.measureText(text).width;
+  const centredText = (c: CanvasRenderingContext2D, text: string, cx: number, cy: number, size: number, maxW: number) => {
+    c.font = font(size);
+    let w = c.measureText(text).width;
     if (w > toS(maxW)) {
-      ctx.font = font((size * toS(maxW)) / w);
-      w = ctx.measureText(text).width;
+      c.font = font((size * toS(maxW)) / w);
+      w = c.measureText(text).width;
     }
-    ctx.fillText(text, toX(cx) - w / 2, toY(cy));
+    c.fillText(text, toX(cx) - w / 2, toY(cy));
   };
 
   // ── behind ─────────────────────────────────────────────────────────────
 
-  const drawTree = (now: number, scene: BlockScene) => {
-    const tx = layout.treeX;
-    drawSprite("tree", tx, TREE_BOX.top, TREE_BOX.w, TREE_H, 1);
-    const winner = scene.phase === "winner";
-    const share = Number.isFinite(scene.tree) ? clamp01(scene.tree) : 0;
-    const lit = winner ? TREE_BULBS : Math.round(share * TREE_BULBS);
-    const calm = still || kit.isLite();
-    const t = now / 1000;
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    for (let i = 0; i < lit; i++) {
+  /** A sprite onto `c` (canvas pixels), as drawSprite puts it on the row,
+   *  unless it lies wholly outside `r`. */
+  const backdrop = (c: CanvasRenderingContext2D, r: Rect, key: string, cx: number, top: number, w: number, h: number) => {
+    const bmp = kit.sprite(key);
+    if (!bmp) return;
+    const x = toX(cx) - toS(w) / 2;
+    const y = toY(top);
+    if (x >= r.x1 || y >= r.y1 || x + toS(w) <= r.x0 || y + toS(h) <= r.y0) return;
+    painter.put(c, bmp, cx, top, w, h);
+  };
+
+  /** The tree's lit garland and its star's glow, added onto `c`. */
+  const drawTreeLights = (c: CanvasRenderingContext2D, tx: number, calm: boolean, t: number) => {
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < treeLit; i++) {
       const p = TREE_POINTS[i];
       const a = calm ? 0.9 : 0.72 + 0.22 * Math.sin(t * 1.3 + i * 2.4);
-      drawSprite(TREE_GLOWS[i], tx + p.x, p.y - TREE_BULB_D / 2, TREE_BULB_D, TREE_BULB_D, a);
+      const bmp = kit.sprite(TREE_GLOWS[i]);
+      if (!bmp || a <= 0.01) continue;
+      c.globalAlpha = Math.min(1, a);
+      painter.put(c, bmp, tx + p.x, p.y - TREE_BULB_D / 2, TREE_BULB_D, TREE_BULB_D);
     }
-    ctx.restore();
-    if (share >= 0.5 || winner) drawStar(tx, TREE_BOX.top + STAR_Y, 6.4, 1, GOLD);
+    const gold = kit.sprite(GOLD_KEYS.glow);
+    if (treeStarred && gold) {
+      c.globalAlpha = 0.8;
+      painter.put(c, gold, tx, TREE_BOX.top + STAR_Y - TREE_STAR_R * 2, TREE_STAR_R * 4, TREE_STAR_R * 4);
+    }
+    c.restore();
+  };
 
-    // The plaque on the sign line under the tree.
-    const pct = winner ? 100 : Math.round(share * 100);
-    if (pct !== plaquePct) {
-      plaquePct = pct;
-      plaqueText = `The block · ${pct}% lit`;
-    }
+  /** The plaque on the sign line under the tree (its words: plaqueWords). */
+  const drawPlaque = (c: CanvasRenderingContext2D) => {
+    const tx = layout.treeX;
+    c.save();
+    c.fillStyle = "#1B1327";
+    c.strokeStyle = "#6E5C80";
+    c.lineWidth = toS(1);
+    roundRect(c, toX(tx - PLAQUE.w / 2), toY(PLAQUE.top), toS(PLAQUE.w), toS(PLAQUE.h), toS(4));
+    c.fill();
+    c.stroke();
+    c.restore();
+  };
+
+  /** The plaque's words, straight onto the row: text drawn offscreen can
+   *  land a pixel apart from text drawn on the row. */
+  const plaqueWords = () => {
     ctx.save();
-    ctx.fillStyle = "#1B1327";
-    ctx.strokeStyle = "#6E5C80";
-    ctx.lineWidth = toS(1);
-    roundRect(ctx, toX(tx - PLAQUE.w / 2), toY(PLAQUE.top), toS(PLAQUE.w), toS(PLAQUE.h), toS(4));
-    ctx.fill();
-    ctx.stroke();
     ctx.fillStyle = NAME_INK;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    centredText(plaqueText, tx, PLAQUE.top + PLAQUE.h / 2, PLAQUE.font, PLAQUE.maxText);
+    centredText(ctx, plaqueText, layout.treeX, PLAQUE.top + PLAQUE.h / 2, PLAQUE.font, PLAQUE.maxText);
     ctx.restore();
+  };
+
+  /** Everything behind the strands, in the order the row always drew it:
+   *  the street, each house and its sign, the tree (its lights and star too
+   *  when they hold still) and the plaque. */
+  const drawBackground = (c: CanvasRenderingContext2D, r: Rect) => {
+    const count = layout.houses.length;
+    backdrop(c, r, "street", 800, STREET_TOP, STREET_ART.width, STREET_ART.height);
+    for (const h of layout.houses) {
+      backdrop(c, r, houseKey(h.style, count), h.x + h.w / 2, HOUSE_TOP - HOUSE_ART_TOP, h.w, HOUSE_H + HOUSE_ART_TOP);
+      backdrop(c, r, signKey(count), h.sign.x + h.sign.w / 2, h.sign.y, h.sign.w, h.sign.h);
+    }
+    const tx = layout.treeX;
+    backdrop(c, r, "tree", tx, TREE_BOX.top, TREE_BOX.w, TREE_H);
+    if (still || kit.isLite()) {
+      drawTreeLights(c, tx, true, 0);
+      if (treeStarred) drawStarShape(c, tx, TREE_BOX.top + STAR_Y, TREE_STAR_R, 1, GOLD);
+    }
+    drawPlaque(c);
+  };
+
+  /** What the band's background shows: when it changes, the band is drawn afresh. */
+  const backgroundNow = (calm: boolean) => {
+    const count = layout.houses.length;
+    let ready = 0;
+    if (kit.sprite("street")) ready++;
+    if (kit.sprite("tree")) ready++;
+    if (kit.sprite(signKey(count))) ready++;
+    for (const h of layout.houses) if (kit.sprite(houseKey(h.style, count))) ready++;
+    if (calm) {
+      if (kit.sprite(GOLD_KEYS.glow)) ready++;
+      for (let i = 0; i < treeLit; i++) if (kit.sprite(TREE_GLOWS[i])) ready++;
+    }
+    const tree = calm ? `${treeLit}|${treeStarred}` : "-";
+    return `${layoutCount}|${gen}|${ready}|${tree}`;
+  };
+
+  /** While the tree twinkles (full tier) its lights and star sit on a layer
+   *  of their own over the band, redrawn every TREE_TWINKLE_MS. */
+  const drawTwinklingTree = () => {
+    if (!treeLit && !treeStarred) return;
+    const tx = layout.treeX;
+    const beat = Math.floor(frameAt / TREE_TWINKLE_MS);
+    let ready = kit.sprite(GOLD_KEYS.glow) ? 1 : 0;
+    for (let i = 0; i < treeLit; i++) if (kit.sprite(TREE_GLOWS[i])) ready++;
+    const stamp = `${treeLit}|${treeStarred}|${tx}|${beat}|${gen}|${ready}`;
+    if (stamp !== twinkling.stamp) {
+      twinkling.stamp = stamp;
+      const layer = (twinkling.layer ??= newLayer());
+      const x0 = Math.floor(toX(tx - TREE_BOX.w / 2 - TREE_BULB_D));
+      const y0 = Math.floor(toY(TREE_BOX.top + STAR_Y - TREE_STAR_R * 2 - 2));
+      fitLayer(layer, x0, y0, Math.ceil(toX(tx + TREE_BOX.w / 2 + TREE_BULB_D)) - x0, Math.ceil(toY(TREE_BOX.bottom + TREE_BULB_D)) - y0);
+      layer.ctx.translate(-x0, -y0);
+      drawTreeLights(layer.ctx, tx, false, (beat * TREE_TWINKLE_MS) / 1000);
+      layer.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    const layer = twinkling.layer;
+    if (layer) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(layer.canvas, layer.x, layer.y);
+      ctx.restore();
+    }
+    if (treeStarred) drawStarShape(ctx, tx, TREE_BOX.top + STAR_Y, TREE_STAR_R, 1, GOLD);
   };
 
   const drawBack = (now: number, scene: BlockScene, rowCount: number) => {
     sync(scene, rowCount);
     sparksLeft = MAX_SPARKS;
     winnerHouse = -1;
-    const count = layout.houses.length;
-    drawSprite("street", 800, STREET_TOP, STREET_ART.width, STREET_ART.height, 1);
-    for (const h of layout.houses) {
-      drawSprite(houseKey(h.style, count), h.x + h.w / 2, HOUSE_TOP - HOUSE_ART_TOP, h.w, HOUSE_H + HOUSE_ART_TOP, 1);
-      drawSprite(signKey(count), h.sign.x + h.sign.w / 2, h.sign.y, h.sign.w, h.sign.h, 1);
+    placed.length = 0;
+    frameAt = now;
+    // A new TV size (or lite's smaller canvas) redraws everything.
+    const at = [toS(1), toX(0), toY(0)];
+    if (at.some((v, i) => v !== genAt[i])) {
+      genAt = at;
+      gen++;
     }
-    drawTree(now, scene);
+    const winner = scene.phase === "winner";
+    const share = Number.isFinite(scene.tree) ? clamp01(scene.tree) : 0;
+    treeLit = winner ? TREE_BULBS : Math.round(share * TREE_BULBS);
+    treeStarred = share >= 0.5 || winner;
+    const pct = winner ? 100 : Math.round(share * 100);
+    if (pct !== plaquePct) {
+      plaquePct = pct;
+      plaqueText = `The block · ${pct}% lit`;
+    }
+    // (The block itself is drawn once the strands are in: drawStrands.)
   };
 
   // ── a strand ───────────────────────────────────────────────────────────
@@ -396,11 +518,12 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
   const drawStrand: RowRenderer<BlockScene, StrandFx>["drawSlot"] = (rt: Strand, frame, scene) => {
     const slot = rt.slot as BlockSlot;
     const path = slot.path;
+    const fx = rt.fx;
     // The colour first: the sign's dot uses it even before the strand shows.
     const color = kit.colorFor(rt.key);
-    if (color !== rt.fx.color) {
-      rt.fx.color = color;
-      rt.fx.keys = keysFor(color);
+    if (color !== fx.color) {
+      fx.color = color;
+      fx.keys = keysFor(color);
     }
     const isWinner = scene.winner === rt.key;
     const isLeader = !isWinner && scene.leader === rt.key;
@@ -410,141 +533,96 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
     if (!n) return;
     const alpha = frame.born;
     if (alpha <= 0.01) return;
-    const dx = rt.x - slot.cx;
-    const dy = rt.top - slot.top;
     const lite = kit.isLite();
-    const keys = isWinner ? WARM_KEYS : isLeader ? GOLD_KEYS : rt.fx.keys;
+    const keys = isWinner ? WARM_KEYS : isLeader ? GOLD_KEYS : fx.keys;
 
+    // Moving brightness is sampled on the strand's own beat, so its layer is
+    // redrawn at most LEVEL_HZ times a second and never with every strand's.
+    const beat = rt.seed / (Math.PI * 2);
     const t = (frame.now - rt.changedAt - rt.delay) / 1000;
-    const levels = bulbLevels(rt.mood, scene.phase, t, n, { still, seed: rt.seed });
+    const levels = bulbLevels(rt.mood, scene.phase, still ? t : sampled(t, LEVEL_HZ, beat), n, { still, seed: rt.seed });
     if (scene.phase === "calm" && rt.mood === "lit" && !still && !lite) {
       // A gentle twinkle while nothing is being asked.
-      const s = frame.now / 1000;
+      const s = sampled(frame.now / 1000, TWINKLE_HZ, beat);
       for (let j = 0; j < n; j++) levels[j] *= 0.93 + 0.07 * Math.sin(s * 1.1 + j * 2.1 + rt.seed * 3);
     }
-
-    // Glows, under the wire.
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    for (let j = 0; j < n; j++) {
-      const g = Math.min(1, levels[j] * 0.85) * alpha;
-      if (g > 0.04) {
-        const p = path[j];
-        drawSprite(keys.glow, p.x + dx, p.y + dy + GLASS_Y - GLOW_D / 2, GLOW_D, GLOW_D, g);
-      }
-    }
-    ctx.restore();
-
-    // The wire, sagging a little between bulbs (windows loop round).
-    const closed = slot.spot === "window-left" || slot.spot === "window-right";
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = WIRE;
-    ctx.lineWidth = toS(1.3);
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(toX(path[0].x + dx), toY(path[0].y + dy));
-    const segments = closed ? n : n - 1;
-    for (let i = 0; i < segments; i++) {
-      const a = path[i];
-      const b = path[(i + 1) % n];
-      ctx.quadraticCurveTo(
-        toX((a.x + b.x) / 2 + dx),
-        toY((a.y + b.y) / 2 + dy + WIRE_SAG),
-        toX(b.x + dx),
-        toY(b.y + dy),
-      );
-    }
-    ctx.stroke();
-
     // Toppled: the strand's plug has come out and hangs loose.
     const unplug = rt.mood === "toppled" ? frame.e : rt.prevMood === "toppled" ? 1 - frame.e : 0;
-    if (unplug > 0.01) {
-      const end = closed ? path[0] : path[n - 1];
-      const ex = end.x + dx;
-      const ey = end.y + dy;
-      const drop = 14 * unplug;
-      ctx.beginPath();
-      ctx.moveTo(toX(ex), toY(ey));
-      ctx.quadraticCurveTo(toX(ex + 6), toY(ey + drop * 0.3), toX(ex + 5), toY(ey + drop));
-      ctx.stroke();
-      ctx.fillStyle = "#3A3F38";
-      ctx.fillRect(toX(ex + 2.5), toY(ey + drop), toS(5), toS(5));
-      ctx.fillStyle = "#B9B09A";
-      ctx.fillRect(toX(ex + 3.2), toY(ey + drop + 5), toS(1), toS(2.5));
-      ctx.fillRect(toX(ex + 5.8), toY(ey + drop + 5), toS(1), toS(2.5));
-    }
-    ctx.restore();
 
-    // Bulbs: dark glass, with the lit bulb over it as bright as its level.
-    for (let j = 0; j < n; j++) {
-      const p = path[j];
-      const on = Math.min(1, levels[j]);
-      if (on < 0.95) drawSprite(keys.off, p.x + dx, p.y + dy, BULB_W, BULB_H, alpha);
-      if (on > 0.05) drawSprite(keys.on, p.x + dx, p.y + dy, BULB_W, BULB_H, on * alpha);
-    }
+    const lights = painter.strandLights(fx.lights, {
+      slot,
+      keys,
+      mood: rt.mood,
+      levels,
+      unplug: Math.round(unplug * 32) / 32,
+      leader: isLeader,
+      starGlow: GOLD_KEYS.glow,
+      lite,
+      gen,
+    });
+    fx.lights = lights;
+    fx.levels = levels;
+    fx.t = t;
+    // On its slot, or gliding to a new one (canvas pixels from it).
+    const dx = rt.x - slot.cx;
+    const dy = rt.top - slot.top;
+    const atRest = Math.abs(dx) < AT_REST && Math.abs(dy) < AT_REST;
+    const p = (fx.placed ??= { id: rt, lights, alpha: 1, dx: 0, dy: 0 });
+    p.lights = lights;
+    p.alpha = alpha > 0.99 ? 1 : Math.round(alpha * 64) / 64;
+    p.dx = atRest ? 0 : toS(dx);
+    p.dy = atRest ? 0 : toS(dy);
+    placed.push(rt);
+  };
 
-    if (rt.mood === "smoke") drawSmoke(rt, path, levels, t, dx, dy, alpha);
-    else if (rt.mood === "blaze" && !still && !lite) drawSparkle(path, levels, dx, dy, alpha);
-
-    if (isLeader) {
-      const mid = path[Math.floor(n / 2)];
-      drawStar(mid.x + dx, mid.y + dy - 7, 4.5, alpha, GOLD);
+  /** The block with every strand gathered this frame (see strandLayers.ts),
+   *  the twinkling tree, then what moves every frame: popping sparks and the
+   *  blaze's sparkle. */
+  const drawStrands = () => {
+    const lite = kit.isLite();
+    onBand.length = 0;
+    for (const rt of placed) if (rt.fx.placed) onBand.push(rt.fx.placed);
+    band.draw(onBand, toY(BAND_TOP), backgroundNow(still || lite), drawBackground);
+    plaqueWords();
+    if (!still && !lite) drawTwinklingTree();
+    for (const rt of placed) {
+      const slot = rt.slot as BlockSlot;
+      const dx = rt.x - slot.cx;
+      const dy = rt.top - slot.top;
+      const alpha = rt.fx.placed?.alpha ?? 1;
+      if (rt.mood === "smoke") drawSparks(rt, slot.path, rt.fx.t, dx, dy, alpha);
+      else if (rt.mood === "blaze" && !still && !lite) drawSparkle(slot.path, rt.fx.levels, dx, dy, alpha);
     }
   };
 
-  /** Popped bulbs show cracked glass; each pop throws 6 short sparks for
-   *  0.18 s (at most MAX_SPARKS lines a frame across the block). */
-  const drawSmoke = (
-    rt: Strand,
-    path: BlockSlot["path"],
-    levels: number[],
-    t: number,
-    dx: number,
-    dy: number,
-    alpha: number,
-  ) => {
+  /** Each pop throws 6 short sparks for 0.18 s (at most MAX_SPARKS lines a
+   *  frame across the block). The cracked glass is on the strand's layer. */
+  const drawSparks = (rt: Strand, path: BlockSlot["path"], t: number, dx: number, dy: number, alpha: number) => {
+    if (still || sparksLeft < SPARK_LINES) return;
     const n = path.length;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.strokeStyle = "rgba(255,255,255,0.4)";
-    ctx.lineWidth = toS(0.6);
+    let bursts = 0;
     ctx.beginPath();
-    let cracks = 0;
-    for (let j = 0; j < n; j++) {
-      if (levels[j] > 0.1) continue;
+    for (let j = 0; j < n && sparksLeft >= SPARK_LINES; j++) {
+      const u = (t - smokePopAt(j)) / SPARK_S;
+      if (u < 0 || u >= 1) continue;
       const x = path[j].x + dx;
       const y = path[j].y + dy + GLASS_Y;
-      ctx.moveTo(toX(x - 1.6), toY(y - 2));
-      ctx.lineTo(toX(x + 0.6), toY(y));
-      ctx.lineTo(toX(x - 0.4), toY(y + 2.6));
-      cracks++;
+      for (let k = 0; k < SPARK_LINES; k++) {
+        const a = (k * Math.PI * 2) / SPARK_LINES + rt.seed;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        ctx.moveTo(toX(x + c * (2 + 3 * u)), toY(y + s * (2 + 3 * u)));
+        ctx.lineTo(toX(x + c * (4 + 7 * u)), toY(y + s * (4 + 7 * u)));
+      }
+      sparksLeft -= SPARK_LINES;
+      bursts++;
     }
-    if (cracks) ctx.stroke();
-
-    if (!still && sparksLeft >= SPARK_LINES) {
-      let bursts = 0;
-      ctx.beginPath();
-      for (let j = 0; j < n && sparksLeft >= SPARK_LINES; j++) {
-        const u = (t - smokePopAt(j)) / SPARK_S;
-        if (u < 0 || u >= 1) continue;
-        const x = path[j].x + dx;
-        const y = path[j].y + dy + GLASS_Y;
-        for (let k = 0; k < SPARK_LINES; k++) {
-          const a = (k * Math.PI * 2) / SPARK_LINES + rt.seed;
-          const c = Math.cos(a);
-          const s = Math.sin(a);
-          ctx.moveTo(toX(x + c * (2 + 3 * u)), toY(y + s * (2 + 3 * u)));
-          ctx.lineTo(toX(x + c * (4 + 7 * u)), toY(y + s * (4 + 7 * u)));
-        }
-        sparksLeft -= SPARK_LINES;
-        bursts++;
-      }
-      if (bursts) {
-        ctx.strokeStyle = SPARK;
-        ctx.lineWidth = toS(1);
-        ctx.stroke();
-      }
+    if (bursts) {
+      ctx.strokeStyle = SPARK;
+      ctx.lineWidth = toS(1);
+      ctx.stroke();
     }
     ctx.restore();
   };
@@ -679,7 +757,7 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
       const w = ctx.measureText(text).width;
       ctx.fillText(text, toX(h.sign.x + h.sign.w - 4) - w, toY(cy));
     }
-    if (treeText) centredText(treeText, layout.treeX, PLAQUE.top + PLAQUE.h + 11, SIGN_FONT - 2, TREE_BOX.w + 40);
+    if (treeText) centredText(ctx, treeText, layout.treeX, PLAQUE.top + PLAQUE.h + 11, SIGN_FONT - 2, TREE_BOX.w + 40);
     ctx.restore();
   };
 
@@ -689,6 +767,7 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
     },
     drawBack,
     drawSlot: drawStrand,
+    drawAfterSlots: drawStrands,
     drawLabel: drawName,
     drawFront: (now, scene, rowCount) => {
       sync(scene, rowCount);

@@ -264,6 +264,7 @@ export function PlayerRowCanvas<S extends RowScene, F>({
       toS,
       drawSprite,
       drawSpriteFrame,
+      sprite: (key) => bitmaps[key],
       fitLabel: (name, maxW) => {
         const cacheKey = `${name}|${ctx.font}|${Math.round(maxW)}`;
         let label = labelCache.get(cacheKey);
@@ -390,6 +391,7 @@ export function PlayerRowCanvas<S extends RowScene, F>({
 
       const ordered = [...slots.values()].sort((a, b) => a.slot.row - b.slot.row);
       for (const rt of ordered) drawSlot(rt, now, scene);
+      renderer.drawAfterSlots?.(now, scene);
 
       // The reveal starts the figures blazing, smoking and toppling at once.
       // Names normally fade at time's up, but an early reveal (everyone locked
