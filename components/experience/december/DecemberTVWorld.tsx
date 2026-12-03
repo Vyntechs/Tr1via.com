@@ -22,7 +22,7 @@
 
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import { StageWorldContext, TVMomentPublisherContext } from "@/components/experience/StageWorld";
 import { PlayerRowCanvas, type PlayerRowInputs } from "@/components/experience/shared/PlayerRowCanvas";
@@ -39,6 +39,7 @@ import { questionDurationFor } from "@/lib/theme/lockInCeremony";
 import { playerColorHex } from "@/lib/player/playerColor";
 import { artUrl, MOON, NEW_YEAR_SIGN_ART, NEW_YEAR_SIGN_TEXT, SKY_ART, SKYLINE_ART, type BlockArt } from "./art";
 import { BLOCK_ROW_ART } from "./blockRowArt";
+import { DecemberClockContext } from "./clockContext";
 
 export interface DecemberTVWorldProps {
   spec: TVWorldSpec;
@@ -47,7 +48,8 @@ export interface DecemberTVWorldProps {
   off?: boolean;
   onFail: (error: unknown) => void;
   /** The wall clock, sampled on the scene tick (only the New Year week reads
-   *  it). Tests pass a fixed one. */
+   *  it). Tests pass a fixed one; else a dev preview's pinned clock
+   *  (DecemberClockContext); else the wall clock. */
   now?: () => Date;
   children: ReactNode;
 }
@@ -67,9 +69,11 @@ export function DecemberTVWorld({
   tier: requestedTier,
   off = false,
   onFail,
-  now = WALL_CLOCK,
+  now: nowProp,
   children,
 }: DecemberTVWorldProps) {
+  const pinnedClock = useContext(DecemberClockContext);
+  const now = nowProp ?? pinnedClock ?? WALL_CLOCK;
   const reducedMotion = usePrefersReducedMotion();
   const tier = reducedMotion ? "still" : requestedTier;
   const feed = useTVWorldFeed({ snapshot, off, onFail, name: "december:world", durationS: QUESTION_CLOCK_S });

@@ -15,6 +15,10 @@
 // base-game crash and reported, not blamed on October. If house renders it,
 // October must too, with zero guard fires.
 //
+// December (Light the Block) plays every TV night and every October phone
+// case too, held to October's rule: no guard fires, its world never
+// switches off, nothing throws.
+//
 // Repeatable: a seeded generator. FUZZ_SEED picks the nights, FUZZ_SCALE
 // multiplies how many (1 = the quick everyday run; 25+ for the big proof).
 // FUZZ_REPORT=<file.json> writes the tallies out.
@@ -42,6 +46,9 @@ import {
   PlayerWinnerCard,
 } from "@/components/player";
 import { YourPumpkin } from "@/components/experience/october/YourPumpkin";
+import { YourStrand } from "@/components/experience/december/YourStrand";
+import { DecemberGameNoContext } from "@/components/experience/december/phoneContext";
+import type { StrandMood } from "@/lib/experience/december/phone";
 import { FlamingHead } from "@/components/experience/october/FlamingHead";
 import { OctoberPatchCanvas, type OctoberPatchInputs } from "@/components/experience/october/OctoberPatchCanvas";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
@@ -83,6 +90,9 @@ const COUNTS = {
   host: n(10),
 };
 const OTHER_THEMES = THEME_KEYS.filter((k) => k !== "october" && k !== "house");
+/** Months held to October's rule: every TV night and every October phone
+ *  case also plays on each of them. */
+const WORLD_MONTHS = ["october", "december"] as const satisfies readonly ThemeKey[];
 const T0 = Date.parse("2026-10-07T23:50:00Z");
 const TIMEOUT = 60 * 60_000;
 
@@ -1056,7 +1066,7 @@ describe("October crash fuzz", () => {
 
   // ── 3 · the venue TV, whole nights ──────────────────────────────────────
 
-  it(`venue TV: ${COUNTS.tv} random nights on October, each also on house (control) and a slice on the other 12 themes`, async () => {
+  it(`venue TV: ${COUNTS.tv} random nights on October and December, each also on house (control) and a slice on the other 12 themes`, async () => {
     const rng = new Rng(SEED + 2);
     const found = mark();
     for (let i = 0; i < COUNTS.tv; i++) {
@@ -1066,19 +1076,21 @@ describe("October crash fuzz", () => {
       if (script.junk) tally.junkNights++;
       if (script.world.hard) tally.hardJunkNights++;
       const control = await playNight(script, "house", `tv#${i}/house`);
-      const october = await playNight(script, "october", `tv#${i}/october`);
-      if (control.crash) {
-        tally.baseCrashNights++;
-        tally.guardFiresOnBaseCrashNights += october.guard.length;
-        if (tally.baseCrashSamples.length < 25) tally.baseCrashSamples.push(`tv#${i}: ${control.crash}`);
-      } else {
-        if (october.crash) tally.thrown.push(`tv#${i}/october: ${october.crash}`);
-        tally.guardFires.push(...october.guard.map((g) => `tv#${i}/october: ${g}`));
-        tally.worldOff.push(...october.off.map((o) => `tv#${i}/october: ${o}`));
-        // Once the TV screen closes, October may leave nothing running that
-        // the everyday screens don't (timers, animation frames).
-        if (october.leftover > control.leftover) {
-          tally.timerLeaks.push(`tv#${i}/october: ${october.leftover} pending after unmount vs ${control.leftover} on house`);
+      for (const month of WORLD_MONTHS) {
+        const night = await playNight(script, month, `tv#${i}/${month}`);
+        if (control.crash) {
+          if (month === "october") tally.baseCrashNights++;
+          tally.guardFiresOnBaseCrashNights += night.guard.length;
+          if (month === "october" && tally.baseCrashSamples.length < 25) tally.baseCrashSamples.push(`tv#${i}: ${control.crash}`);
+        } else {
+          if (night.crash) tally.thrown.push(`tv#${i}/${month}: ${night.crash}`);
+          tally.guardFires.push(...night.guard.map((g) => `tv#${i}/${month}: ${g}`));
+          tally.worldOff.push(...night.off.map((o) => `tv#${i}/${month}: ${o}`));
+          // Once the TV screen closes, the month may leave nothing running
+          // that the everyday screens don't (timers, animation frames).
+          if (night.leftover > control.leftover) {
+            tally.timerLeaks.push(`tv#${i}/${month}: ${night.leftover} pending after unmount vs ${control.leftover} on house`);
+          }
         }
       }
       if (i % 3 === 0) {
@@ -1104,10 +1116,11 @@ describe("October crash fuzz", () => {
 
   // ── 4 · phones ──────────────────────────────────────────────────────────
 
-  it(`phones: ${COUNTS.phone} random phone screens with your pumpkin, on October and every other theme`, async () => {
+  it(`phones: ${COUNTS.phone} random phone screens with your pumpkin (and your strand on December), on October, December and every other theme`, async () => {
     const rng = new Rng(SEED + 3);
     const SECONDS = [25, 12, 5, 4.99, 1, 0.01, 0, -1, -100, 1e9, Number.NaN, Infinity, undefined];
     const MOODS: PumpkinMood[] = ["waiting", "lit", "blaze", "smoke", "toppled"];
+    const STRAND: StrandMood[] = ["arrive", "waiting", "lit", "blaze", "smoke", "toppled"];
     const found = mark();
     for (let i = 0; i < COUNTS.phone; i++) {
       const theme: ThemeKey = i % 4 === 3 ? THEME_KEYS[(i >> 2) % THEME_KEYS.length] : "october";
@@ -1138,6 +1151,20 @@ describe("October crash fuzz", () => {
       const second = make.shuffle([...screens]).slice(0, make.int(1, 3));
       const extras = make.chance(0.5) ? octoberOnly : [];
       const waits = [make.int(0, 3000), make.int(0, 3000)];
+      // December's own pieces, from a stream of their own so October's
+      // cases (and the seed's nights) stay exactly as they were.
+      const dec = new Rng(caseSeed ^ 0x0dec2026);
+      const decemberOnly: ReactNode[] = [
+        <YourStrand
+          key="ys"
+          mood={dec.chance(0.95) ? dec.pick(STRAND) : (dec.pick(["", "exploded", undefined]) as unknown as StrandMood)}
+          width={dec.pick([150, 280, 0, 1, 900, -20, Number.NaN, Infinity])}
+          variant={dec.pick(["strand", "house", undefined, "igloo" as unknown as "strand"])}
+          winner={dec.chance(0.3)}
+        />,
+      ];
+      const decExtras = dec.chance(0.5) ? decemberOnly : [];
+      const decGame = dec.pick([1, 2, null, 0, 3, Number.NaN]);
 
       const runPhone = async (on: ThemeKey) => {
         caseLabel = `phone#${i}/${on}`;
@@ -1145,12 +1172,19 @@ describe("October crash fuzz", () => {
         startClock();
         const started = process.hrtime.bigint();
         let crash: string | null = null;
-        const withExtras = (nodes: ReactNode[]) => (on === "october" ? [...nodes, ...extras] : nodes);
+        const withExtras = (nodes: ReactNode[]) =>
+          on === "october" ? [...nodes, ...extras] : on === "december" ? [...nodes, ...decExtras] : nodes;
         try {
           const ui = (nodes: ReactNode[]) => (
             <StrictMode>
               <OuterCatch onCrash={(e) => (crash = errorText(e))}>
-                <ThemeProvider themeKey={on}>{nodes}</ThemeProvider>
+                <ThemeProvider themeKey={on}>
+                  {on === "december" ? (
+                    <DecemberGameNoContext.Provider value={decGame}>{nodes}</DecemberGameNoContext.Provider>
+                  ) : (
+                    nodes
+                  )}
+                </ThemeProvider>
               </OuterCatch>
             </StrictMode>
           );
@@ -1173,38 +1207,46 @@ describe("October crash fuzz", () => {
 
       const control = await runPhone("house");
       const result = theme === "house" ? control : await runPhone(theme);
+      // Every October case plays on December too, held to the same rule.
+      const december = theme === "october" ? await runPhone("december") : null;
       if (control.crash) {
         tally.basePhoneCrashes++;
         if (tally.baseCrashSamples.length < 40) tally.baseCrashSamples.push(`phone#${i}: ${control.crash}`);
-        // October's own pieces must still hold up on their own.
+        // October's (and December's) own pieces must still hold up on their own.
         if (theme === "october") {
-          const alone = await (async () => {
-            caseLabel = `phone#${i}/october-pieces`;
-            setupCase(new Rng(caseSeed));
-            startClock();
-            let crash: string | null = null;
-            try {
-              const view = await renderAsync(
-                <StrictMode>
-                  <OuterCatch onCrash={(e) => (crash = errorText(e))}>
-                    <ThemeProvider themeKey="october">{octoberOnly}</ThemeProvider>
-                  </OuterCatch>
-                </StrictMode>,
-              );
-              await advance(waits[0]);
-              await unmountAsync(view);
-            } catch (error) {
-              crash = errorText(error);
-            } finally {
-              vi.useRealTimers();
-              cleanup();
-            }
-            return { crash: crash as string | null, guard: [...themeWarnings] };
-          })();
-          if (alone.crash) tally.thrown.push(`${caseLabel}: ${alone.crash}`);
-          tally.guardFires.push(...alone.guard.map((g) => `${caseLabel}: ${g}`));
+          for (const [month, pieces] of [["october", octoberOnly], ["december", decemberOnly]] as const) {
+            const alone = await (async () => {
+              caseLabel = `phone#${i}/${month}-pieces`;
+              setupCase(new Rng(caseSeed));
+              startClock();
+              let crash: string | null = null;
+              try {
+                const view = await renderAsync(
+                  <StrictMode>
+                    <OuterCatch onCrash={(e) => (crash = errorText(e))}>
+                      <ThemeProvider themeKey={month}>{pieces}</ThemeProvider>
+                    </OuterCatch>
+                  </StrictMode>,
+                );
+                await advance(waits[0]);
+                await unmountAsync(view);
+              } catch (error) {
+                crash = errorText(error);
+              } finally {
+                vi.useRealTimers();
+                cleanup();
+              }
+              return { crash: crash as string | null, guard: [...themeWarnings] };
+            })();
+            if (alone.crash) tally.thrown.push(`${caseLabel}: ${alone.crash}`);
+            tally.guardFires.push(...alone.guard.map((g) => `${caseLabel}: ${g}`));
+          }
         }
         continue;
+      }
+      if (december) {
+        if (december.crash) tally.thrown.push(`phone#${i}/december: ${december.crash}`);
+        tally.guardFires.push(...december.guard.map((g) => `phone#${i}/december: ${g}`));
       }
       if (result.crash) tally.thrown.push(`phone#${i}/${theme}: ${result.crash}`);
       tally.guardFires.push(...result.guard.map((g) => `phone#${i}/${theme}: ${g}`));
