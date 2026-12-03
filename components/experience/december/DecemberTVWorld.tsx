@@ -213,7 +213,7 @@ export function DecemberTVWorld({
       >
         {off ? null : (
           <ThemeLayerBoundary name="december:field" onFail={onFail}>
-            <BlockField sky={scene.sky} live={live} newYear={scene.newYear} newYearText={scene.newYearText} mode={fieldMode} />
+            <BlockField sky={scene.sky} live={live} newYear={scene.newYear && moment.kind !== "winner"} newYearText={scene.newYearText} mode={fieldMode} />
           </ThemeLayerBoundary>
         )}
 
