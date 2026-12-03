@@ -10,7 +10,7 @@
 // locked: how many players have locked in (question / reveal)
 // tier:   still → the host phone preview's no-animation version
 // long:   1 → worst-case content (long question + photo + long answers + fact)
-// wide:   1 → worst-case names and numbers: every team name ~24 characters,
+// wide:   1 → worst-case names and numbers: every player name ~24 characters,
 //         the top score 12,840, a long category name
 //         (tests/e2e/november-fit.spec.ts)
 // play:   9 s left → lock-ins arrive → last five seconds → time's up →
@@ -22,6 +22,11 @@
 //         that run out, early reveals, rapid screen flips, between games and
 //         the winner, with 0-150 players and long content in turn. For long
 //         stress runs (tests/e2e/october-soak.spec.ts).
+// clock:  <ISO time | epoch ms> → the demo night is built at that instant
+//         (play/tour run on from it), so screenshots repeat. Absent → now.
+// now:    YYYY-MM-DD → December's wall date (noon in Chicago), e.g.
+//         theme=december&now=2026-12-28 for the New Year look. Absent →
+//         the clock= instant if given, else the real date.
 
 "use client";
 
@@ -33,6 +38,8 @@ import { ThemeProvider } from "@/components/system";
 import { demoNight, type DemoMoment } from "@/lib/experience/demoNight";
 import type { TVSnapshot } from "@/lib/hooks/useTVRoom";
 import { isThemeKey, type ThemeKey } from "@/lib/theme/tokens";
+import { DecemberClockContext } from "@/components/experience/december/clockContext";
+import { previewClockMs, previewDateMs } from "./previewClock";
 
 const MOMENTS: DemoMoment[] = ["lobby", "board", "question", "reveal", "between-games", "winner"];
 const PLAY_START_SECONDS = 9;
@@ -56,14 +63,20 @@ function TVWorldPreview() {
   const tour = params.get("tour") === "1";
   let players = Number(params.get("players") ?? 29);
 
-  // Build once per page load so the clock runs from the moment it opened.
-  const [startMs] = useState(() => Date.now());
+  // Build once per page load so the clock runs from the moment it opened
+  // (or from clock=, then on at real speed: offsetMs is 0 without it).
+  const pinnedMs = previewClockMs(params.get("clock"));
+  const [{ startMs, offsetMs }] = useState(() => {
+    const realMs = Date.now();
+    return { startMs: pinnedMs ?? realMs, offsetMs: pinnedMs === null ? 0 : pinnedMs - realMs };
+  });
   const [nowMs, setNowMs] = useState(startMs);
   useEffect(() => {
     if (!play && !tour) return;
-    const id = window.setInterval(() => setNowMs(Date.now()), 250);
+    const id = window.setInterval(() => setNowMs(Date.now() + offsetMs), 250);
     return () => window.clearInterval(id);
-  }, [play, tour]);
+  }, [play, tour, offsetMs]);
+  const decemberClock = useDecemberPreviewClock(previewDateMs(params.get("now")), pinnedMs === null ? null : offsetMs);
 
   const revealedAtMs = startMs - (25 - PLAY_START_SECONDS) * 1000;
   const elapsed = (nowMs - startMs) / 1000;
@@ -99,41 +112,52 @@ function TVWorldPreview() {
 
   const night = useDemoNight(moment, players, secondsLeft, locked, builtAtMs, questionRevealedAtMs, long, questionNo);
   const wide = params.get("wide") === "1";
+  // With clock= the night is built at the pinned instant, but the worlds
+  // judge who is still in the room (seen in the last 10 min) by the TV's
+  // own clock outside a question. So the players were last seen when the
+  // page really opened: a pin months in the past still seats everyone.
+  const seenAtIso = offsetMs === 0 ? null : new Date(startMs - offsetMs).toISOString();
   const snapshot = useMemo(() => {
-    const base = { ...night.snapshot, night: { ...night.snapshot.night, themeKey } };
+    const players =
+      seenAtIso === null ? night.snapshot.players : night.snapshot.players.map((p) => ({ ...p, lastSeenAt: seenAtIso }));
+    const base = { ...night.snapshot, players, night: { ...night.snapshot.night, themeKey } };
     return wide ? widen(base) : base;
-  }, [night, themeKey, wide]);
+  }, [night, themeKey, wide, seenAtIso]);
 
   if (params.get("host") === "1") {
     return (
       <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column" }}>
-        <ThemeProvider themeKey={themeKey}>
-          <HostLiveConsole
-            themeKey={themeKey}
-            roomCode={snapshot.night.roomCode}
-            tvSnapshot={snapshot}
-            tvLastBroadcastRevealedAt={night.revealedAt}
-            tvLastBroadcastServerNow={new Date(serverNowMs).toISOString()}
-            playersTotal={snapshot.players.length}
-          />
-        </ThemeProvider>
+        <DecemberClockContext.Provider value={decemberClock}>
+          <ThemeProvider themeKey={themeKey}>
+            <HostLiveConsole
+              themeKey={themeKey}
+              roomCode={snapshot.night.roomCode}
+              tvSnapshot={snapshot}
+              tvLastBroadcastRevealedAt={night.revealedAt}
+              tvLastBroadcastServerNow={new Date(serverNowMs).toISOString()}
+              playersTotal={snapshot.players.length}
+            />
+          </ThemeProvider>
+        </DecemberClockContext.Provider>
       </div>
     );
   }
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "#000" }}>
-      <ThemeProvider themeKey={themeKey}>
-        <ScaledTVCanvas ariaLabel="Venue TV preview" style={{ width: "100vw", height: "100vh" }}>
-          <TVStateMachine
-            snapshot={snapshot}
-            lastBroadcastRevealedAt={night.revealedAt}
-            lastBroadcastServerNow={new Date(serverNowMs).toISOString()}
-            themeKey={themeKey}
-            worldTier={tier}
-          />
-        </ScaledTVCanvas>
-      </ThemeProvider>
+      <DecemberClockContext.Provider value={decemberClock}>
+        <ThemeProvider themeKey={themeKey}>
+          <ScaledTVCanvas ariaLabel="Venue TV preview" style={{ width: "100vw", height: "100vh" }}>
+            <TVStateMachine
+              snapshot={snapshot}
+              lastBroadcastRevealedAt={night.revealedAt}
+              lastBroadcastServerNow={new Date(serverNowMs).toISOString()}
+              themeKey={themeKey}
+              worldTier={tier}
+            />
+          </ScaledTVCanvas>
+        </ThemeProvider>
+      </DecemberClockContext.Provider>
     </div>
   );
 }
@@ -272,6 +296,17 @@ function tourFrame(elapsedMs: number, startMs: number): TourFrame {
     }
   }
   return { players, long, locked: 0, revealedAtMs: undefined, questionNo: 0, serverNowMs: stepStartMs, moment: "board" };
+}
+
+// December's wall clock for the preview: now= (a fixed date), else the
+// clock= instant running on at real speed, else null (the real clock). One
+// function per input, so the world's tick doesn't restart every render.
+function useDecemberPreviewClock(dateMs: number | null, clockOffsetMs: number | null): (() => Date) | null {
+  return useMemo(() => {
+    if (dateMs !== null) return () => new Date(dateMs);
+    if (clockOffsetMs !== null) return () => new Date(Date.now() + clockOffsetMs);
+    return null;
+  }, [dateMs, clockOffsetMs]);
 }
 
 // The demo night, rebuilt only when one of its inputs changes. (A hook of its
