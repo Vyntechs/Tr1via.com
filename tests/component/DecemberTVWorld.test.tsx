@@ -226,6 +226,12 @@ describe("December world on the venue TV", () => {
     expect(sign.querySelector("img")?.getAttribute("src") ?? "").not.toContain("Countdown");
   });
 
+  it("hangs no New Year sign behind the winner cards, even on Dec 28", async () => {
+    renderTV("winner", "december", { nowMs: DEC_28 });
+    await waitFor(() => expect(world()).toHaveAttribute("data-world-moment", "winner"));
+    expect(screen.queryByTestId("december-newyear")).toBeNull();
+  });
+
   // ── the town tree ─────────────────────────────────────────────────────
 
   /** Two games of a 2 × 5 board (20 questions); the first `done` finished. */

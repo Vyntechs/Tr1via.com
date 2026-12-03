@@ -3,7 +3,7 @@
 // never a download, and a throw in either layer never blanks a phone.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 // Throw seams: the strand's drawing and the field's rule each call one pure
@@ -38,6 +38,8 @@ import {
   PlayerRevealWrong,
   PlayerWinnerCard,
 } from "@/components/player";
+import { PhoneScreen } from "@/components/shells/PhoneScreen";
+import { useEffect, useRef } from "react";
 import { YourStrand } from "@/components/experience/december/YourStrand";
 import type { ThemeKey } from "@/lib/theme/tokens";
 
@@ -271,5 +273,37 @@ describe("December phone crash guards", () => {
     expect(screen.getByTestId("player-reveal-wrong")).toBeInTheDocument();
     expect(screen.getByText("THE ANSWER WAS")).toBeInTheDocument();
     expect(warn.mock.calls.some((c) => String(c[0]).includes('[theme] "december:phone-field"'))).toBe(true);
+  });
+
+  it("a failed phone field never remounts the screen: mounts stay at 1 and the input keeps focus and value", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    boom.field = true;
+    let mounts = 0;
+    function Probe() {
+      const seen = useRef(false);
+      useEffect(() => {
+        if (!seen.current) {
+          seen.current = true;
+          mounts += 1;
+        }
+      }, []);
+      return <input data-testid="name-input" defaultValue="" />;
+    }
+    wrap(
+      "december",
+      <PhoneScreen blockSky="night" data-testid="probe-screen">
+        <Probe />
+      </PhoneScreen>,
+    );
+    const input = screen.getByTestId("name-input") as HTMLInputElement;
+    input.focus();
+    fireEvent.change(input, { target: { value: "Ada" } });
+    await waitFor(() => expect(screen.getByTestId("probe-screen").getAttribute("data-block-sky")).toBeNull());
+    expect(mounts).toBe(1);
+    const after = screen.getByTestId("name-input") as HTMLInputElement;
+    expect(after).toBe(input);
+    expect(document.activeElement).toBe(input);
+    expect(after.value).toBe("Ada");
   });
 });

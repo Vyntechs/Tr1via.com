@@ -918,7 +918,6 @@ export const SKYLINE_ART: BlockArt = lazyArt(1600, 300, () => {
   const H = 300;
   const rnd = prng(77);
   const S = "#1A1227"; // near silhouette
-  const S2 = "#231934"; // far silhouette
   const LIT = "#3E3258"; // moonlit faces
   const EDGE = "#5C4C80"; // moonlit edges
   const defs =

@@ -88,9 +88,12 @@ export function PhoneScreen({
 }: PhoneScreenProps) {
   const { t, themeKey } = useTheme();
   const field = !fill && !!harvestSky && isNovemberPhone(themeKey) ? harvestSky : null;
-  // A December street that failed once stays off: the everyday screen shows.
+  // The December wrapper depends only on the theme, never on a background
+  // failure: switching it would remount the screen (a player typing loses
+  // focus). A street that failed once only stops being drawn.
   const [streetFailed, setStreetFailed] = useState(false);
-  const street = !fill && !!blockSky && isDecemberPhone(themeKey) && !streetFailed ? blockSky : null;
+  const december = !fill && !!blockSky && isDecemberPhone(themeKey);
+  const street = december && !streetFailed ? blockSky : null;
   const bg = fill ? fillColor ?? t.accent : t.paper;
   const fg = fill ? (t.dark ? "#0E0805" : t.paper) : t.ink;
   return (
@@ -110,7 +113,7 @@ export function PhoneScreen({
         minHeight: 0,
         // December: the street rule paints background-image, which the inline
         // shorthand would reset, so only the colour is set inline there.
-        ...(street ? { backgroundColor: bg } : { background: bg }),
+        ...(december ? { backgroundColor: bg } : { background: bg }),
         // The field stays put while a long screen scrolls over it.
         ...(field
           ? {
@@ -155,7 +158,7 @@ export function PhoneScreen({
           <NovemberPhoneContext.Provider value>
             <ThemeTokensOverride patch={NOVEMBER_PANELS}>{children}</ThemeTokensOverride>
           </NovemberPhoneContext.Provider>
-        ) : street ? (
+        ) : december ? (
           <DecemberPhoneContext.Provider value>
             <ThemeTokensOverride patch={DECEMBER_PANELS}>{children}</ThemeTokensOverride>
           </DecemberPhoneContext.Provider>
