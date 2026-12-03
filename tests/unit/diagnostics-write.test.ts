@@ -1173,6 +1173,11 @@ describe("review round: write slots across all servers, what counts as trouble, 
   });
 
   describe("S1: the database hands out only a few write slots for the whole fleet", () => {
+    // The seeded flood tests replace Math.random; put the real one back after each test.
+    afterEach(() => {
+      if (vi.isMockFunction(Math.random)) vi.mocked(Math.random).mockRestore();
+    });
+
     it("a 'busy' answer (-1) from diag_insert_rows is retried after a short back-off, and the rows go in when a slot frees up", async () => {
       let calls = 0;
       const stored: unknown[][] = [];
@@ -1280,6 +1285,10 @@ describe("review round: write slots across all servers, what counts as trouble, 
         expect(isLoggingPaused()).toBe(false);
       },
     );
+
+    it("the seeded flood tests leave the real Math.random behind them", () => {
+      expect(vi.isMockFunction(Math.random)).toBe(false);
+    });
 
     describe("once the budget has run dry the copy is braked", () => {
       /** Drains the budget with a few jobs that all hear "busy", and returns once the copy is braked. */

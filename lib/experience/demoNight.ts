@@ -103,8 +103,9 @@ export function demoNight(opts: DemoNightOptions): DemoNight {
     state: "live",
     startedAt: iso(NIGHT_START + 30 * 60_000),
     endedAt: null,
-    categoryCount: 6,
-    questionCount: 42,
+    categoryCount: CATEGORY_NAMES.length,
+    // Per category, like production's games.question_count.
+    questionCount: VALUES.length,
   };
   const game2: TVGame = {
     id: "game-2",
@@ -112,8 +113,9 @@ export function demoNight(opts: DemoNightOptions): DemoNight {
     state: "draft",
     startedAt: null,
     endedAt: null,
-    categoryCount: 6,
-    questionCount: 42,
+    categoryCount: CATEGORY_NAMES.length,
+    // Per category, like production's games.question_count.
+    questionCount: VALUES.length,
   };
 
   const categories: TVCategory[] = [];

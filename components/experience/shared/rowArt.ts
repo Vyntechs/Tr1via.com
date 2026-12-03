@@ -81,6 +81,10 @@ export interface RowKit {
   /** A name cut to fit maxW canvas pixels in the current ctx.font (cached). */
   /** One frame of a strip sprite, its box's top-left at (cx - w/2, top). */
   drawSpriteFrame: (key: string, frame: number, cx: number, top: number, w: number, h: number, alpha: number) => void;
+  /** A sprite's pre-drawn bitmap at the TV's size (undefined until its
+   *  picture has loaded; replaced when the TV's size changes), for art that
+   *  composes its own offscreen layers (December). */
+  sprite: (key: string) => HTMLCanvasElement | undefined;
   fitLabel: (name: string, maxW: number) => string;
   fontFamily: () => string;
   secondsLeftNow: () => number | null;
@@ -98,6 +102,9 @@ export interface RowRenderer<S extends RowScene, F> {
   drawBack?: (now: number, scene: S, rowCount: number) => void;
   /** One figure, called back row first. */
   drawSlot: (rt: RowSlotState<F>, frame: RowSlotFrame, scene: S) => void;
+  /** After every figure and before the names (art that gathers its figures
+   *  in drawSlot and draws them together, e.g. from cached layers). */
+  drawAfterSlots?: (now: number, scene: S) => void;
   /** One figure's name (alpha > 0.01; one fillText per name). */
   drawLabel: (rt: RowSlotState<F>, alpha: number) => void;
   /** In front of the row and its names (`rowCount` as for drawBack). */

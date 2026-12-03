@@ -9,6 +9,7 @@ import { TVStateMachine } from "@/components/tv/TVStateMachine";
 import { ThemeProvider } from "@/components/system";
 import { demoNight, type DemoMoment } from "@/lib/experience/demoNight";
 import { tvWorldFor } from "@/lib/experience/packs";
+import { DecemberClockContext } from "@/components/experience/december/clockContext";
 import type { TVGame, TVQuestion, TVSnapshot } from "@/lib/hooks/useTVRoom";
 import type { ThemeKey } from "@/lib/theme/tokens";
 
@@ -193,6 +194,23 @@ describe("December world on the venue TV", () => {
     }
   });
 
+  it("a pinned clock (the dev preview's now=) drives the world and between games; without one, the wall clock", async () => {
+    freeze(DEC_20);
+    const night = nightAt("between-games", DEC_20);
+    const pinned = () => new Date(DEC_28);
+    const { unmount } = render(
+      <DecemberClockContext.Provider value={pinned}>{tvFor("december", night.snapshot, night.revealedAt)}</DecemberClockContext.Provider>,
+    );
+    await waitFor(() => expect(world()).toHaveAttribute("data-world-newyear", "true"));
+    expect(screen.getByTestId("december-newyear-badge")).toHaveTextContent("Countdown to 2027");
+    unmount();
+
+    render(tvFor("december", night.snapshot, night.revealedAt));
+    await waitFor(() => expect(world()).toHaveAttribute("data-world-moment", "between-games"));
+    expect(world()).toHaveAttribute("data-world-newyear", "false");
+    expect(screen.queryByTestId("december-newyear-badge")).toBeNull();
+  });
+
   it("hangs the New Year sign on Dec 28 (Chicago), not on Dec 20", async () => {
     const { unmount } = renderTV("lobby", "december", { nowMs: DEC_20 });
     await waitFor(() => expect(world()).toHaveAttribute("data-world-moment", "lobby"));
@@ -206,6 +224,12 @@ describe("December world on the venue TV", () => {
     expect(sign).toHaveTextContent("Countdown to 2027");
     // Real text over the art, never inside the SVG.
     expect(sign.querySelector("img")?.getAttribute("src") ?? "").not.toContain("Countdown");
+  });
+
+  it("hangs no New Year sign behind the winner cards, even on Dec 28", async () => {
+    renderTV("winner", "december", { nowMs: DEC_28 });
+    await waitFor(() => expect(world()).toHaveAttribute("data-world-moment", "winner"));
+    expect(screen.queryByTestId("december-newyear")).toBeNull();
   });
 
   // ── the town tree ─────────────────────────────────────────────────────

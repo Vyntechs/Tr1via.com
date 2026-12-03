@@ -11,7 +11,7 @@
 
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useContext, type CSSProperties, type ReactNode } from "react";
 import { TVStage } from "@/components/shells";
 import { QRBlock, useTheme } from "@/components/system";
 import type { TVLobbyProps } from "@/components/tv/TVLobby";
@@ -29,6 +29,7 @@ import {
 import { isNewYearWeek, newYearLabel } from "@/lib/experience/december/lights";
 import { leaderKey } from "@/lib/experience/shared/scene";
 import { FitStage } from "../../october/tv/FitStage";
+import { DecemberClockContext } from "../clockContext";
 
 const QR_PLATE = DEC.ink;
 
@@ -78,6 +79,11 @@ const mono = (size: number, extra: CSSProperties = {}): CSSProperties => ({
 });
 
 const ellipsis: CSSProperties = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+
+/** Room inside a big one-line clip box for the glyphs' ink: descenders (the
+ *  g in "Standings") and the last letter's edge overhang a line-height-1 box
+ *  by a pixel or two, which the clip would shave off. The text doesn't move. */
+const inkRoom: CSSProperties = { paddingBottom: "0.14em", paddingRight: "0.06em" };
 
 /** Clamp a block of text to `lines` lines (the rest is cut with an ellipsis). */
 const clamp = (lines: number): CSSProperties => ({
@@ -260,7 +266,7 @@ export function DecemberLobby({
       </div>
 
       <span style={abs(L.stats.x, statsY, label(15, DEC.cream(0.6), { maxWidth: 170, ...ellipsis }))}>Players joined</span>
-      <span data-testid="december-lobby-count" style={abs(L.stats.x, statsY + 24, mono(48, { maxWidth: 170, ...ellipsis }))}>
+      <span data-testid="december-lobby-count" style={abs(L.stats.x, statsY + 24, mono(48, { maxWidth: 170, ...ellipsis, ...inkRoom }))}>
         {inRoomCount}
       </span>
 
@@ -298,7 +304,7 @@ export function DecemberLobby({
       </div>
 
       <span style={abs(580, statsY, label(15, DEC.cream(0.6), { maxWidth: 288, ...ellipsis }))}>Room code · tr1via.com</span>
-      <span data-testid="tv-lobby-room-code" style={abs(580, statsY + 28, mono(40, { maxWidth: 288, ...ellipsis }))}>
+      <span data-testid="tv-lobby-room-code" style={abs(580, statsY + 28, mono(40, { maxWidth: 288, ...ellipsis, ...inkRoom }))}>
         {roomCode}
       </span>
 
@@ -553,10 +559,11 @@ export function DecemberBetweenGames({
   roomCode = "",
   joinUrl = "",
   nightStats = [],
-  now = WALL_CLOCK,
+  now: nowProp,
 }: Omit<TVIntermissionProps, "themeKey"> & DecemberClockProps) {
   const G = DEC_BETWEEN_LAYOUT;
-  const clock = now();
+  const pinnedClock = useContext(DecemberClockContext);
+  const clock = (nowProp ?? pinnedClock ?? WALL_CLOCK)();
   const newYear = isNewYearWeek(clock);
   const leaderAt = leaderIndex(podium.slice(0, 6), "between-games");
   const stats = nightStats
@@ -575,7 +582,7 @@ export function DecemberBetweenGames({
         {headerLeft}
       </div>
       {newYear ? <NewYearBadge box={G.badge} fontSize={19} text={newYearLabel(clock)} /> : null}
-      <div style={abs(104, 108, display(60, { whiteSpace: "nowrap", maxWidth: 592, ...ellipsis }))}>Game 1. Standings.</div>
+      <div style={abs(104, 108, display(60, { whiteSpace: "nowrap", maxWidth: 592, ...ellipsis, ...inkRoom }))}>Game 1. Standings.</div>
       {podium.slice(0, 6).map((p, i) => {
         const big = i < 3;
         const y = big ? G.rows.y + i * 62 : G.rows.y + 196 + (i - 3) * 38;
@@ -623,7 +630,7 @@ export function DecemberBetweenGames({
       <div style={abs(1104, 64, label(18, DEC.warm, { maxWidth: 392, ...ellipsis }))}>Ready for Game 2</div>
       {/* 36 px fits the line in the 392 px column (about 372 px set in the
           display face); the cap cuts it rather than let it reach the edge. */}
-      <div style={abs(1104, 92, display(36, { maxWidth: 392, ...ellipsis }))}>Game 2 lights up soon.</div>
+      <div style={abs(1104, 92, display(36, { maxWidth: 392, ...ellipsis, ...inkRoom }))}>Game 2 lights up soon.</div>
       <div style={abs(1104, 140, { width: 392, fontSize: 20, lineHeight: 1.3, color: DEC.cream(0.8) })}>
         Open your phone and tap <span style={{ fontWeight: 700, color: DEC.ink }}>Join Game 2</span>. Your name is
         already in. Everyone starts back at zero.
