@@ -2,20 +2,27 @@
 // December pixel guard: screenshots the same dev preview pages on two builds
 // (BEFORE / AFTER) and fails if any pixel differs for a non-December theme.
 //
-// Usage:
-//   node scripts/december-pixel-guard.mjs <beforeUrl> <afterUrl>
-//   BEFORE_URL=... AFTER_URL=... THEMES=october,november,house OUT_DIR=... \
-//   DEPS_FROM=/path/to/checkout/with/node_modules node scripts/december-pixel-guard.mjs
-// Starts nothing: both dev servers must already be running.
+// Needs two dev servers started under scripts/december-pixel-guard-fake-date.cjs
+// (dev/test only; no app code imports it). It pins the SERVER's Date from the
+// instant stored in FAKE_DATE_FILE, because non-seasonal themes (house) pick the
+// logo skin from the live calendar month during SSR. Run from the repo root;
+// BEFORE_DIR / AFTER_DIR are checkouts of the two builds (dependencies installed):
 //
-// Server date: non-seasonal themes (house) pick the logo skin from the live
-// calendar month during SSR, so both servers must see the same pinned date. Start
-// them with a Date preload that reads an instant from FAKE_DATE_FILE (re-read
-// live), e.g. `FAKE_DATE_FILE=f NODE_OPTIONS="--require fake-date.cjs" npm run dev`,
-// and give this script the same FAKE_DATE_FILE. The pinned-month shots are the
-// pass/fail set. One extra informational shot (house join dated December) is
-// printed but never counted: it is EXPECTED to differ, in the top-left logo band only.
-// Exit 0 = every shot identical, exit 1 = any difference or capture failure.
+//   export FAKE_DATE_FILE=/tmp/pixel-guard-date.txt
+//   (cd "$BEFORE_DIR" && NODE_OPTIONS="--require \"$REPO/scripts/december-pixel-guard-fake-date.cjs\"" npm run dev -- --port 3201 &)
+//   (cd "$AFTER_DIR"  && NODE_OPTIONS="--require \"$REPO/scripts/december-pixel-guard-fake-date.cjs\"" npm run dev -- --port 3202 &)
+//   DEPS_FROM="$AFTER_DIR" OUT_DIR=/tmp/pixel-guard-out \
+//     node scripts/december-pixel-guard.mjs http://localhost:3201 http://localhost:3202
+//
+// (URLs may instead come from BEFORE_URL / AFTER_URL; THEMES overrides the
+// default october,november,house; FAKE_DATE_FILE must be the same path for both
+// servers and the guard.) The guard writes the pinned November instant into
+// FAKE_DATE_FILE itself. It starts nothing.
+// The pinned-month shots are the pass/fail set. One extra informational shot
+// (house join dated December) is printed but never counted: it is EXPECTED to
+// differ, in the top-left logo band only.
+// Exit 0 = every shot identical, 1 = any difference or capture failure,
+// 2 = bad usage (missing URLs or FAKE_DATE_FILE).
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -24,6 +31,10 @@ const before = process.argv[2] ?? process.env.BEFORE_URL;
 const after = process.argv[3] ?? process.env.AFTER_URL;
 if (!before || !after) {
   console.error("usage: december-pixel-guard.mjs <beforeUrl> <afterUrl>");
+  process.exit(2);
+}
+if (!process.env.FAKE_DATE_FILE) {
+  console.error("december-pixel-guard: FAKE_DATE_FILE is not set. Start both dev servers under scripts/december-pixel-guard-fake-date.cjs with the same FAKE_DATE_FILE and export it here (see the header comment).");
   process.exit(2);
 }
 const depsFrom = process.env.DEPS_FROM ?? process.cwd();
@@ -53,6 +64,9 @@ async function shoot(browser, base, shot, fixed = FIXED) {
   const ctx = await browser.newContext({ viewport: shot.vp, deviceScaleFactor: 1, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.clock.install({ time: fixed });
+  // Freeze time from t=0 so the page's mount instant is identical in both builds,
+  // then advance it by an exact amount after load (no real-time dependence).
+  await page.clock.pauseAt(new Date(fixed.getTime() + 1));
   // Deterministic randomness: Math.random is seeded identically on both builds.
   await page.addInitScript(() => {
     let s = 123456789;
@@ -71,10 +85,9 @@ async function shoot(browser, base, shot, fixed = FIXED) {
   await page.waitForLoadState("networkidle");
   // Images must be fully decoded (a late <img> paint was the November finale race).
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  // Freeze JS time at a fixed instant so JS/rAF-driven motion (spinning logo,
-  // wobbling props) is sampled at the same phase in both builds.
-  await page.clock.pauseAt(new Date(fixed.getTime() + 120000));
+  // Advance the paused clock by an exact amount so JS/rAF-driven motion is sampled
+  // at the same phase in both builds.
+  await page.clock.runFor(5000);
   await page.waitForTimeout(300);
   // Settle: CSS background art (sprite strips) can land after "load". Re-shoot
   // until two consecutive frames of THIS page are byte-equal; no tolerance involved.
