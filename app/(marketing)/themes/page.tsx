@@ -22,7 +22,7 @@ import { ThemeShowcase } from "@/components/marketing/ThemeShowcase";
 const TITLE = "A new theme every month";
 const SOCIAL_TITLE = `${TITLE} · TR1VIA`;
 const DESCRIPTION =
-  "TR1VIA wears a different face every month — January ice, July fireworks, October pumpkin glow, December pine. Twelve seasonal themes, each its own palette and ambient motion, on the same free live-trivia game.";
+  "TR1VIA wears a different face every month — January ice, July fireworks, October pumpkin glow, December lights. Twelve seasonal themes, each its own palette and ambient motion, on the same free live-trivia game.";
 
 export const metadata: Metadata = {
   title: TITLE,

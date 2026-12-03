@@ -304,7 +304,7 @@ export function PlayerRowCanvas<S extends RowScene, F>({
     const syncSlots = (now: number) => {
       const { players, scene } = inputsRef.current;
       if (players.length !== lastLayoutCount) {
-        layout = rowLayout(players.length, art.geometry);
+        layout = art.layout ? art.layout(players.length) : rowLayout(players.length, art.geometry);
         lastLayoutCount = players.length;
         bitmapScale = 0;
       }
@@ -386,7 +386,7 @@ export function PlayerRowCanvas<S extends RowScene, F>({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      renderer.drawBack?.(now, scene);
+      renderer.drawBack?.(now, scene, lastLayoutCount);
 
       const ordered = [...slots.values()].sort((a, b) => a.slot.row - b.slot.row);
       for (const rt of ordered) drawSlot(rt, now, scene);
@@ -406,7 +406,7 @@ export function PlayerRowCanvas<S extends RowScene, F>({
         }
       }
 
-      renderer.drawFront?.(now, scene);
+      renderer.drawFront?.(now, scene, lastLayoutCount);
     };
     drawRef.current = () => {
       try {

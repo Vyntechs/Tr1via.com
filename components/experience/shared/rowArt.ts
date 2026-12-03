@@ -92,14 +92,16 @@ export interface RowRenderer<S extends RowScene, F> {
   /** A figure's mood changed; its change starts at `at`. */
   onMoodChange?: (rt: RowSlotState<F>, at: number) => void;
   onPhaseChange?: (phase: RowPhase, now: number) => void;
-  /** Behind the row. */
-  drawBack?: (now: number, scene: S) => void;
+  /** Behind the row. `rowCount` is the player count the row last laid out
+   *  (what `layout` was given), so art that draws its own layout matches the
+   *  slots exactly. */
+  drawBack?: (now: number, scene: S, rowCount: number) => void;
   /** One figure, called back row first. */
   drawSlot: (rt: RowSlotState<F>, frame: RowSlotFrame, scene: S) => void;
   /** One figure's name (alpha > 0.01; one fillText per name). */
   drawLabel: (rt: RowSlotState<F>, alpha: number) => void;
-  /** In front of the row and its names. */
-  drawFront?: (now: number, scene: S) => void;
+  /** In front of the row and its names (`rowCount` as for drawBack). */
+  drawFront?: (now: number, scene: S, rowCount: number) => void;
 }
 
 export interface RowArt<S extends RowScene, F = unknown> {
@@ -118,6 +120,9 @@ export interface RowArt<S extends RowScene, F = unknown> {
   /** In the still tier only these sprites are fetched (the poses a still
    *  frame can show). Leave out to fetch every sprite (October). */
   stillSprites?: readonly string[];
+  /** Where the slots sit for this many players. Leave out for the standard
+   *  row along the bottom (rowLayout over `geometry`). */
+  layout?: (count: number) => RowSlot[];
   newFx: (now: number) => F;
   create: (kit: RowKit) => RowRenderer<S, F>;
 }

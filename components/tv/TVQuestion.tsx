@@ -24,6 +24,7 @@ import type { MarqueeChip } from "@/components/tv/TVScoreboardMarquee";
 import { useAutoFitText } from "@/lib/hooks/useAutoFitText";
 import { questionDurationFor } from "@/lib/theme/lockInCeremony";
 import { NOV, NOV_QUESTION_SIZES, novTimerColor } from "@/lib/experience/november/tvLook";
+import { DEC, DEC_QUESTION_SIZES, decTimerColor } from "@/lib/experience/december/tvLook";
 import { categoryColor } from "@/lib/theme/categories";
 import type { ThemeKey } from "@/lib/theme/tokens";
 
@@ -38,6 +39,50 @@ const QUESTION_SIZES_WITH_IMAGE = [48, 54, 60, 66, 72] as const;
 // so a very long prompt may step down further rather than be cut off. Short
 // prompts still get the full hero size.
 const QUESTION_SIZES_IN_WORLD = [32, 36, 40, 44, 48, 54, 60, 66, 72] as const;
+
+/** A month that restyles this screen on its quiet panel (same content). */
+interface PanelLook {
+  /** Test-id prefix: "november-timer", "december-timer". */
+  id: "november" | "december";
+  paper: string;
+  ink: string;
+  /** The category label, point tag, progress bar and timer ring. */
+  accent: string;
+  red: string;
+  tile: string;
+  tileEdge: string;
+  cream: (a: number) => string;
+  sizes: readonly number[];
+  timerColor: (seconds: number) => string;
+}
+
+const PANEL_LOOKS: Record<PanelLook["id"], PanelLook> = {
+  november: {
+    id: "november",
+    paper: NOV.paper,
+    ink: NOV.ink,
+    accent: NOV.burnt,
+    red: NOV.red,
+    tile: NOV.tile,
+    tileEdge: NOV.tileEdge,
+    cream: NOV.cream,
+    sizes: NOV_QUESTION_SIZES,
+    timerColor: novTimerColor,
+  },
+  // December uses November's sizes and ring, in warm bulb amber.
+  december: {
+    id: "december",
+    paper: DEC.paper,
+    ink: DEC.ink,
+    accent: DEC.warm,
+    red: DEC.red,
+    tile: DEC.tile,
+    tileEdge: DEC.tileEdge,
+    cream: DEC.cream,
+    sizes: DEC_QUESTION_SIZES,
+    timerColor: decTimerColor,
+  },
+};
 
 export interface TVQuestionOption {
   n: number;
@@ -110,8 +155,10 @@ function TVQuestionInner({
   // is riding through the patch right then). The clock itself is unchanged.
   const pack = useStageWorld()?.pack;
   const octoberWorld = pack === "october";
-  // November restyles this same screen on its quiet panel (same content).
-  const nov = pack === "november";
+  // November and December restyle this same screen on their quiet panel
+  // (same content). `nov` is "a panel look is on" (the layout is shared).
+  const look = pack === "november" || pack === "december" ? PANEL_LOOKS[pack] : null;
+  const nov = look !== null;
   const cc = categoryColor(category, t.accent);
   const [imageFailed, setImageFailed] = useState(false);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -134,15 +181,15 @@ function TVQuestionInner({
   // pixel viewport varies night to night. Measurement (not media queries) is
   // what guarantees fit.
   const { frameRef, textRef, fontSize: questionFontSize } = useAutoFitText({
-    sizes: nov
-      ? NOV_QUESTION_SIZES
+    sizes: look
+      ? look.sizes
       : octoberWorld
       ? QUESTION_SIZES_IN_WORLD
       : showImage
         ? QUESTION_SIZES_WITH_IMAGE
         : QUESTION_SIZES_NO_IMAGE,
   });
-  // November only: a long question WITH a photo and long answers can leave
+  // Panel looks only: a long question WITH a photo and long answers can leave
   // the top row shorter than the timer ring + its label, and the row's
   // overflow: hidden cut the label off. When that happens the answers go
   // compact (smaller type, tighter cards) so the row gets its height back;
@@ -202,7 +249,7 @@ function TVQuestionInner({
           padding: nov ? "0" : "16px 24px",
           borderRadius: 14,
           background: nov ? "transparent" : cc,
-          color: nov ? NOV.ink : "#0E0805",
+          color: look ? look.ink : "#0E0805",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -211,12 +258,12 @@ function TVQuestionInner({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <Eyebrow color={nov ? NOV.burnt : "rgba(14,8,5,.65)"} size={11}>CATEGORY</Eyebrow>
+          <Eyebrow color={look ? look.accent : "rgba(14,8,5,.65)"} size={11}>CATEGORY</Eyebrow>
           <span style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.015em" }}>
             {category}
           </span>
         </div>
-        <PointTag value={value} color={nov ? NOV.burnt : "#0E0805"} ink={nov ? NOV.paper : cc} size="md" />
+        <PointTag value={value} color={look ? look.accent : "#0E0805"} ink={look ? look.paper : cc} size="md" />
       </div>
 
       <div
@@ -299,13 +346,13 @@ function TVQuestionInner({
             {question}
           </div>
         </div>
-        <div ref={novTimerRef} data-testid={nov ? "november-timer-column" : undefined} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, alignSelf: "flex-start" }}>
-          {nov ? (
-            <NovemberTimerRing seconds={seconds} />
+        <div ref={novTimerRef} data-testid={look ? `${look.id}-timer-column` : undefined} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, alignSelf: "flex-start" }}>
+          {look ? (
+            <PanelTimerRing seconds={seconds} look={look} />
           ) : (
             <TVTimerArc accent={cc} seconds={seconds} />
           )}
-          <Eyebrow color={nov ? novTimerColor(seconds) : seconds <= 5 ? t.wrong : cc} size={nov ? 12 : 10}>
+          <Eyebrow color={look ? look.timerColor(seconds) : seconds <= 5 ? t.wrong : cc} size={nov ? 12 : 10}>
             {(octoberWorld || nov) && seconds <= 0 ? "TIME'S UP" : seconds <= 5 ? "FINAL SECONDS" : "SPEED BONUS < 5s"}
           </Eyebrow>
         </div>
@@ -326,8 +373,8 @@ function TVQuestionInner({
           <div
             key={o.n}
             style={{
-              background: nov ? NOV.tile : t.dark ? "rgba(244,230,196,.06)" : "#FFF",
-              border: nov ? `1px solid ${NOV.tileEdge}` : `1.5px solid ${t.line}`,
+              background: look ? look.tile : t.dark ? "rgba(244,230,196,.06)" : "#FFF",
+              border: look ? `1px solid ${look.tileEdge}` : `1.5px solid ${t.line}`,
               borderRadius: nov ? 18 : 16,
               display: "flex",
               alignItems: "center",
@@ -336,21 +383,21 @@ function TVQuestionInner({
               minHeight: nov ? (novTight ? 72 : 88) : 110,
             }}
           >
-            {nov ? (
+            {look ? (
               <span
                 style={{
                   width: 52,
                   height: 52,
                   flexShrink: 0,
                   borderRadius: 99,
-                  border: `2px solid ${NOV.cream(0.55)}`,
+                  border: `2px solid ${look.cream(0.55)}`,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontFamily: "var(--font-mono)",
                   fontWeight: 700,
                   fontSize: 26,
-                  color: NOV.ink,
+                  color: look.ink,
                 }}
               >
                 {o.n}
@@ -413,13 +460,13 @@ function TVQuestionInner({
             >
               {lockedIn} OF {denominator} LOCKED IN
             </span>
-            <Eyebrow color={nov ? NOV.cream(0.7) : t.inkMute} size={nov ? 13 : 11}>READ HERE · TAP ON YOUR PHONE</Eyebrow>
+            <Eyebrow color={look ? look.cream(0.7) : t.inkMute} size={nov ? 13 : 11}>READ HERE · TAP ON YOUR PHONE</Eyebrow>
           </div>
           <div
             style={{
               width: "100%",
               height: nov ? 6 : 10,
-              background: nov ? NOV.cream(0.12) : t.line,
+              background: look ? look.cream(0.12) : t.line,
               borderRadius: 99,
               overflow: "hidden",
             }}
@@ -428,7 +475,7 @@ function TVQuestionInner({
               style={{
                 width: `${Math.round(progress * 100)}%`,
                 height: "100%",
-                background: nov ? NOV.burnt : cc,
+                background: look ? look.accent : cc,
                 borderRadius: 99,
                 transition: "width .25s ease",
               }}
@@ -448,24 +495,25 @@ function TVQuestionInner({
   );
 }
 
-/** November's timer: a thin burnt-orange ring that turns red at 5 s and under. */
-function NovemberTimerRing({ seconds }: { seconds: number }) {
-  const max = questionDurationFor("november");
+/** The panel looks' timer: a thin ring in the month's accent (November's
+ *  burnt orange, December's bulb amber) that turns red at 5 s and under. */
+function PanelTimerRing({ seconds, look }: { seconds: number; look: PanelLook }) {
+  const max = questionDurationFor(look.id);
   const size = 132;
   const stroke = 6;
   const r = (size - stroke) / 2;
   const C = 2 * Math.PI * r;
   const frac = Math.max(0, Math.min(1, seconds / max));
-  const color = novTimerColor(seconds);
+  const color = look.timerColor(seconds);
   return (
     <div
-      data-testid="november-timer"
+      data-testid={`${look.id}-timer`}
       style={{ position: "relative", width: size, height: size }}
       role="timer"
       aria-label={`${seconds} seconds remaining`}
     >
       <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={NOV.cream(0.14)} strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={look.cream(0.14)} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -490,7 +538,7 @@ function NovemberTimerRing({ seconds }: { seconds: number }) {
           fontSize: 56,
           fontWeight: 700,
           fontVariantNumeric: "tabular-nums",
-          color: seconds <= 5 ? NOV.red : NOV.ink,
+          color: seconds <= 5 ? look.red : look.ink,
         }}
       >
         {seconds}

@@ -1,5 +1,5 @@
 // Drifting particle field. Used by every weather pattern (snow, hearts,
-// clovers, leaves, pumpkins, pine, rain). Each particle gets stable
+// clovers, leaves, pumpkins, bulbs, rain). Each particle gets stable
 // per-particle randomness via a seed so positions don't jitter on theme
 // change. Pure visual decoration — pointer-events: none.
 //

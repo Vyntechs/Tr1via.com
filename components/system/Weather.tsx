@@ -3,7 +3,7 @@
 // for March, spring rain for April, distant lightning for May, endless
 // evening sky for June, firework bursts for July, a notebook page for August,
 // the first cool front for September, autumn drift for November, pumpkin glow
-// for October, and snow+pine for December.
+// for October, and lights+snow for December.
 //
 // Discipline: subtle, always under ~8% opacity for ambient particles.
 // Pointer-events: none — never competes with foreground interaction.
@@ -14,7 +14,7 @@ import { Lightning } from "./Lightning";
 import { JuneSky } from "./JuneSky";
 import { Pyrotechnics } from "./Pyrotechnics";
 import { SeptemberFront } from "./SeptemberFront";
-import { Snowflake, Heart, Clover, Leaf, Pine, Rain } from "./motifs";
+import { Snowflake, Heart, Clover, Leaf, Bulb, Rain } from "./motifs";
 import { ThemeLayerBoundary } from "./ThemeLayerBoundary";
 import { OctoberHollow } from "@/components/experience/october/OctoberHollow";
 import { TR1VIA_THEMES, type ThemeKey } from "@/lib/theme/tokens";
@@ -174,22 +174,22 @@ function WeatherLayer({
       return (
         <>
           <ParticleField
-            count={count(20)}
+            count={count(8)}
             Glyph={Snowflake}
             sizeRange={[5, 10]}
             durationRange={[14, 26]}
-            colors={["#FFFFFF", "#F4E6C4"]}
-            opacityRange={[0.22, 0.5]}
+            colors={["#FFFFFF", "#F7EDDF"]}
+            opacityRange={[0.2, 0.45]}
             seed={seed}
           />
           <ParticleField
-            count={count(4)}
-            Glyph={Pine}
-            sizeRange={[16, 24]}
-            durationRange={[26, 38]}
-            colors={["#1F5A36", "#3A7A4E"]}
-            opacityRange={[0.3, 0.55]}
-            spinRange={[-20, 20]}
+            count={count(10)}
+            Glyph={Bulb}
+            sizeRange={[14, 26]}
+            durationRange={[24, 40]}
+            colors={["#FF5B4A", "#FFC857", "#C8E25E", "#FF9A8A"]}
+            opacityRange={[0.15, 0.3]}
+            spinRange={[-12, 12]}
             seed={seed + 100}
           />
         </>
@@ -237,6 +237,6 @@ export function weatherLabel(themeKey: ThemeKey): string {
     september: "the heat breaks by kickoff",
     october: "sleepy hollow night",
     november: "autumn drift",
-    december: "snow + pine",
+    december: "lights + snow",
   } as Record<ThemeKey, string>)[themeKey] ?? "ambient";
 }

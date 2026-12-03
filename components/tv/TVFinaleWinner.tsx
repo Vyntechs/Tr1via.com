@@ -24,7 +24,9 @@ import { useStageWorld } from "@/components/experience/StageWorld";
 import { OctoberWinner } from "@/components/experience/october/tv/OctoberScreens";
 import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
 import { NovemberWinnerBurst } from "@/components/experience/november/tv/NovemberWinnerBurst";
+import { DecemberWinnerBurst } from "@/components/experience/december/tv/DecemberWinnerBurst";
 import { novWinnerNameSize } from "@/lib/experience/november/tvLook";
+import { DEC } from "@/lib/experience/december/tvLook";
 import { useCrescendo } from "@/lib/hooks/useCrescendo";
 
 export interface TVFinaleWinnerData {
@@ -129,6 +131,10 @@ function TVFinaleWinnerInner({
   const { t, themeKey } = useTheme();
   const world = useStageWorld();
   const nov = world?.pack === "november";
+  const dec = world?.pack === "december";
+  // November and December: the night shows through (no paper of its own),
+  // the screen keeps the top part, and the name shrinks to one line.
+  const skyShows = nov || dec;
 
   // Finale lightning: for the May "storm" theme, fire 2-3 close strikes in
   // quick succession once the winner paints. This is the "WHOA" moment — the
@@ -175,10 +181,9 @@ function TVFinaleWinnerInner({
       data-testid="tv-finale-winner"
       style={{
         width: "100%",
-        height: nov ? `${(world?.contentHeight ?? 1) * 100}%` : "100%",
-        ...(nov ? { flexShrink: 0 } : null),
-        // November: the night field shows through (no paper of its own).
-        background: nov ? "transparent" : t.paper,
+        height: skyShows ? `${(world?.contentHeight ?? 1) * 100}%` : "100%",
+        ...(skyShows ? { flexShrink: 0 } : null),
+        background: skyShows ? "transparent" : t.paper,
         color: t.ink,
         fontFamily: "var(--font-sans)",
         position: "relative",
@@ -192,6 +197,10 @@ function TVFinaleWinnerInner({
       {nov ? (
         <ThemeLayerBoundary name="november:winner-burst">
           <NovemberWinnerBurst />
+        </ThemeLayerBoundary>
+      ) : dec ? (
+        <ThemeLayerBoundary name="december:winner-burst">
+          <DecemberWinnerBurst />
         </ThemeLayerBoundary>
       ) : (
         <Weather
@@ -251,7 +260,7 @@ function TVFinaleWinnerInner({
             <Eyebrow color={t.accent} size={13}>WON THE NIGHT</Eyebrow>
             <span data-testid="tv-finale-winner-name" style={{ display: "block" }}>
               <Display
-                size={nov ? novWinnerNameSize(winner.name) : 220}
+                size={skyShows ? novWinnerNameSize(winner.name) : 220}
                 color={t.ink}
                 weight={700}
                 tracking={-0.05}
@@ -304,7 +313,7 @@ function TVFinaleWinnerInner({
                 style={{
                   padding: "20px 22px",
                   borderRadius: 14,
-                  background: t.surface,
+                  background: dec ? DEC.panel : t.surface,
                   border: `1px solid ${t.line}`,
                 }}
               >
@@ -333,7 +342,9 @@ function TVFinaleWinnerInner({
               style={{
                 padding: "18px 22px",
                 borderRadius: 14,
-                background: t.surface,
+                // December: the cards sit on the moon and the skyline, so they
+                // wear the near-solid panel (the sky stays a tint behind text).
+                background: dec ? DEC.panel : t.surface,
                 border: `1px solid ${t.line}`,
               }}
             >

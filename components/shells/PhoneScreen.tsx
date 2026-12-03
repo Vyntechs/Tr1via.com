@@ -7,7 +7,7 @@
 
 "use client";
 
-import { type CSSProperties, type ReactNode, type Ref } from "react";
+import { lazy, Suspense, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useTheme } from "@/components/system/ThemeProvider";
 import { ThemeTokensOverride } from "@/components/system/ThemeProvider";
 import { Weather, type WeatherProps } from "@/components/system/Weather";
@@ -19,10 +19,21 @@ import {
   phoneWorldUrl,
   type HarvestSky,
 } from "@/lib/experience/november/phone";
+import { ThemeLayerBoundary } from "@/components/system/ThemeLayerBoundary";
+import { DecemberPhoneContext } from "@/components/experience/december/phoneContext";
+import { DEC_PHONE, isDecemberPhone, type BlockSky } from "@/lib/experience/december/phone";
+
+// December's night street (sky + far skyline, drawn in code) is its own
+// chunk, loaded only when a December screen shows it, so phones of other
+// months never load the December art. Until it arrives the screen shows the
+// plain paper.
+const DecemberPhoneField = lazy(() => import("@/components/experience/december/PhoneField"));
 
 // November's field panels: cards that use the theme's surface tokens sit on
 // dark paper instead of a faint tint, so they read over the field picture.
 const NOVEMBER_PANELS = { surface: NOVEMBER_PHONE_PANEL, surfaceH: NOVEMBER_PHONE_PANEL_STRONG };
+// December's street panels, the same idea on the plum-night paper.
+const DECEMBER_PANELS = { surface: DEC_PHONE.panel, surfaceH: DEC_PHONE.panelStrong };
 // Darkens the field where the text sits: strong under the header, lighter
 // through the middle where the turkey stands, strong again at the bottom.
 const NOVEMBER_VEIL =
@@ -55,6 +66,10 @@ export interface PhoneScreenProps {
    *  (golden lobby, dusk game 1, night between games and the finale). Ignored
    *  on every other month and on fill screens. */
   harvestSky?: HarvestSky;
+  /** December only: which sky of the night street shows behind the screen
+   *  (dusk lobby, night game 1, deep game 2 and after). Ignored on every
+   *  other month and on fill screens. */
+  blockSky?: BlockSky;
 }
 
 export function PhoneScreen({
@@ -69,9 +84,13 @@ export function PhoneScreen({
   screenRef,
   "data-testid": dataTestId,
   harvestSky,
+  blockSky,
 }: PhoneScreenProps) {
   const { t, themeKey } = useTheme();
   const field = !fill && !!harvestSky && isNovemberPhone(themeKey) ? harvestSky : null;
+  // A December street that failed once stays off: the everyday screen shows.
+  const [streetFailed, setStreetFailed] = useState(false);
+  const street = !fill && !!blockSky && isDecemberPhone(themeKey) && !streetFailed ? blockSky : null;
   const bg = fill ? fillColor ?? t.accent : t.paper;
   const fg = fill ? (t.dark ? "#0E0805" : t.paper) : t.ink;
   return (
@@ -79,6 +98,7 @@ export function PhoneScreen({
       ref={screenRef}
       data-testid={dataTestId}
       data-harvest-sky={field ?? undefined}
+      data-block-sky={street ?? undefined}
       style={{
         width: "100%",
         height: "100%",
@@ -88,7 +108,9 @@ export function PhoneScreen({
         // size embeds (dev gallery / host-phone), where it's simply ignored.
         flexGrow: 1,
         minHeight: 0,
-        background: bg,
+        // December: the street rule paints background-image, which the inline
+        // shorthand would reset, so only the colour is set inline there.
+        ...(street ? { backgroundColor: bg } : { background: bg }),
         // The field stays put while a long screen scrolls over it.
         ...(field
           ? {
@@ -118,6 +140,13 @@ export function PhoneScreen({
         ...style,
       }}
     >
+      {street ? (
+        <ThemeLayerBoundary name="december:phone-field" onFail={() => setStreetFailed(true)}>
+          <Suspense fallback={null}>
+            <DecemberPhoneField sky={street} />
+          </Suspense>
+        </ThemeLayerBoundary>
+      ) : null}
       {weather && !fill && (
         <Weather themeKey={themeKey} intensity={weatherIntensity} compact page={weatherPage} />
       )}
@@ -126,6 +155,10 @@ export function PhoneScreen({
           <NovemberPhoneContext.Provider value>
             <ThemeTokensOverride patch={NOVEMBER_PANELS}>{children}</ThemeTokensOverride>
           </NovemberPhoneContext.Provider>
+        ) : street ? (
+          <DecemberPhoneContext.Provider value>
+            <ThemeTokensOverride patch={DECEMBER_PANELS}>{children}</ThemeTokensOverride>
+          </DecemberPhoneContext.Provider>
         ) : (
           children
         )}

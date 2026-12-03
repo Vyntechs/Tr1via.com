@@ -90,7 +90,9 @@ function TVRevealInner({
   // it sits on the world's dark scrim, and the answer column shrinks to fit
   // when a long question, answer and fact would otherwise be cut off.
   const world = useStageWorld();
-  const nov = world?.pack === "november";
+  // November and December put the reveal on their quiet panel, whose
+  // padding narrows the fastest column.
+  const nov = world?.pack === "november" || world?.pack === "december";
 
   return (
     <TVStage
@@ -276,7 +278,7 @@ function TVRevealInner({
                 key={`${p.name}-${i}`}
                 style={{
                   display: "grid",
-                  // November's panel padding narrows this column; a tighter
+                  // The month's panel padding narrows this column; a tighter
                   // row keeps ~24-character team names whole there.
                   gridTemplateColumns: nov ? "30px minmax(0, 1fr) auto" : "44px minmax(0, 1fr) auto",
                   alignItems: "center",

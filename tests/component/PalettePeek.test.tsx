@@ -40,7 +40,7 @@ describe("PalettePeek", () => {
     expect(within(dialog).getByText(/House · Pub Night/)).toBeInTheDocument();
     expect(within(dialog).getByText(/Daylight/)).toBeInTheDocument();
     expect(within(dialog).getByText(/January · Ice/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/December · Christmas/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/December · Light the Block/)).toBeInTheDocument();
     expect(within(dialog).getAllByRole("button", { name: /palette/i })).toHaveLength(14);
   });
 

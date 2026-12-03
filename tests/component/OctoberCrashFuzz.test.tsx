@@ -240,6 +240,7 @@ function strictContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
     strokeRect: plain("strokeRect"),
     moveTo: plain("moveTo"),
     lineTo: plain("lineTo"),
+    quadraticCurveTo: plain("quadraticCurveTo"),
     fillText: (text: unknown, ...rest: unknown[]) => {
       if (typeof text !== "string") throw new StrictCanvasError(`fillText: text is ${typeof text}`);
       noteNonFinite("fillText", rest);
