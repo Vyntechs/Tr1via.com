@@ -270,9 +270,7 @@ export interface StrandFx {
   color: string;
   keys: ColorKeys;
   lights: StrandLights | null;
-  /** This frame: its bulbs' (sampled) levels, seconds into its mood, and
-   *  where it sits on the band. */
-  levels: number[];
+  /** This frame: seconds into its mood, and where it sits on the band. */
   t: number;
   placed: PlacedStrand | null;
 }
@@ -288,7 +286,7 @@ export const BLOCK_ROW_ART: RowArt<BlockScene, StrandFx> = {
   // pictures arrive while the room grows.
   startWith: START_WITH,
   layout: (n) => blockLayout(n).slots,
-  newFx: () => ({ color: "", keys: WARM_KEYS, lights: null, levels: [], t: 0, placed: null }),
+  newFx: () => ({ color: "", keys: WARM_KEYS, lights: null, t: 0, placed: null }),
   create: createBlockRenderer,
 };
 
@@ -557,11 +555,11 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
       unplug: Math.round(unplug * 32) / 32,
       leader: isLeader,
       starGlow: GOLD_KEYS.glow,
+      sparkle: rt.mood === "blaze" && !still && !lite,
       lite,
       gen,
     });
     fx.lights = lights;
-    fx.levels = levels;
     fx.t = t;
     // On its slot, or gliding to a new one (canvas pixels from it).
     const dx = rt.x - slot.cx;
@@ -576,8 +574,8 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
   };
 
   /** The block with every strand gathered this frame (see strandLayers.ts),
-   *  the twinkling tree, then what moves every frame: popping sparks and the
-   *  blaze's sparkle. */
+   *  the twinkling tree, then the sparks of popping bulbs (each lasts 0.18 s
+   *  and the block shares one budget of them a frame, so they stay live). */
   const drawStrands = () => {
     const lite = kit.isLite();
     onBand.length = 0;
@@ -591,7 +589,6 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
       const dy = rt.top - slot.top;
       const alpha = rt.fx.placed?.alpha ?? 1;
       if (rt.mood === "smoke") drawSparks(rt, slot.path, rt.fx.t, dx, dy, alpha);
-      else if (rt.mood === "blaze" && !still && !lite) drawSparkle(slot.path, rt.fx.levels, dx, dy, alpha);
     }
   };
 
@@ -624,28 +621,6 @@ function createBlockRenderer(kit: RowKit): RowRenderer<BlockScene, StrandFx> {
       ctx.lineWidth = toS(1);
       ctx.stroke();
     }
-    ctx.restore();
-  };
-
-  /** A sparkle at the head of a blazing strand's chase. */
-  const drawSparkle = (path: BlockSlot["path"], levels: number[], dx: number, dy: number, alpha: number) => {
-    let head = 0;
-    for (let j = 1; j < levels.length; j++) if (levels[j] > levels[head]) head = j;
-    const bright = (levels[head] - 1.1) / 0.2;
-    if (bright <= 0) return;
-    const x = path[head].x + dx;
-    const y = path[head].y + dy + GLASS_Y;
-    const r = 6 * Math.min(1, bright);
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, bright) * alpha;
-    ctx.strokeStyle = "#FFFFFF";
-    ctx.lineWidth = toS(0.9);
-    ctx.beginPath();
-    ctx.moveTo(toX(x - r), toY(y));
-    ctx.lineTo(toX(x + r), toY(y));
-    ctx.moveTo(toX(x), toY(y - r));
-    ctx.lineTo(toX(x), toY(y + r));
-    ctx.stroke();
     ctx.restore();
   };
 

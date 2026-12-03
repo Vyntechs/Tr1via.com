@@ -929,3 +929,75 @@ describe("December block canvas: a steady frame stays cheap", () => {
     expect(lite.onFail).not.toHaveBeenCalled();
   }, 30000);
 });
+
+describe("December block canvas: a kept block shows every change", () => {
+  /** What the row shows at a slot's points now: each bulb and glow, by key,
+   *  place and brightness. */
+  const lookAt = (slot: BlockSlot, scale = 1) => {
+    const points = slot.path.flatMap((p) => [
+      { x: p.x * scale, y: p.y * scale },
+      { x: p.x * scale, y: (p.y + GLASS_Y - GLOW_D / 2) * scale },
+    ]);
+    return onRow()
+      .filter((d) => (isBulb(d.key) || d.key.startsWith("glow-")) && points.some((p) => atPoint(d, p)))
+      .map((d) => `${d.key}@${d.cx.toFixed(3)},${d.top.toFixed(3)}:${d.alpha.toFixed(3)}`)
+      .sort();
+  };
+  const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  it("on one warm canvas: a lock-in, a new leader and the drop to lite each show, and only where they should", async () => {
+    let step = 16;
+    let ts = 0;
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(
+      (cb: FrameRequestCallback) => window.setTimeout(() => cb((ts += step)), 0) as unknown as number,
+    );
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id: number) => window.clearTimeout(id));
+    const onLite = vi.fn();
+    const players = playersOf(12);
+    const slots = blockLayout(12).slots;
+    // p3 and p9 hang on the same house; p0 leads at first.
+    expect(slots[3].house).toBe(slots[9].house);
+    const lit = new Set([0]);
+    const scene = (leader: string) => sceneOf(players, "asking", { moodOf: (i) => (lit.has(i) ? "lit" : "waiting"), leader });
+    const { onFail, update } = mount(players, scene("p0"), { onLite });
+    await settle(1800); // past the lock-in flicker and swell: the block is kept
+    const before = slots.map((s) => lookAt(s));
+    expect(before[3].some((k) => k.startsWith("bulb-on-"))).toBe(false);
+
+    // (a) p3 locks in: its bulbs light, its neighbour on the same house doesn't change.
+    lit.add(3);
+    update(players, scene("p0"));
+    await settle(1800);
+    const afterLockIn = slots.map((s) => lookAt(s));
+    const hex3 = paletteColor("p3");
+    expect(afterLockIn[3]).not.toEqual(before[3]);
+    const ons = afterLockIn[3].filter((k) => k.startsWith(`bulb-on-${hex3}@`));
+    expect(ons).toHaveLength(slots[3].path.length);
+    for (const k of ons) expect(Number(k.split(":")[1])).toBeCloseTo(0.72, 2);
+    expect(afterLockIn[3].filter((k) => k.startsWith(`glow-${hex3}@`))).toHaveLength(slots[3].path.length);
+    expect(afterLockIn[9]).toEqual(before[9]);
+
+    // (b) The lead passes from p0 to p1: gold moves with it, p2 doesn't change.
+    update(players, scene("p1"));
+    await settle(300);
+    const afterLead = slots.map((s) => lookAt(s));
+    const bulbKeys = (look: string[]) => look.filter((k) => k.startsWith("bulb-")).map((k) => k.split("@")[0]);
+    expect(bulbKeys(afterLead[1]).length).toBeGreaterThan(0);
+    expect(bulbKeys(afterLead[1]).every((k) => k.endsWith(GOLD))).toBe(true);
+    expect(bulbKeys(afterLead[0]).every((k) => k.endsWith(paletteColor("p0")))).toBe(true);
+    expect(afterLead[2]).toEqual(afterLockIn[2]);
+
+    // (c) The TV turns out slow: lite redraws every strand at lite's smaller
+    // canvas (0.8 here), and nothing is left at the old size.
+    step = 40;
+    await waitFor(() => expect(onLite).toHaveBeenCalledTimes(1), { timeout: 8000 });
+    await settle(300);
+    const bulbs = onRow().filter((d) => isBulb(d.key));
+    slots.forEach((slot, i) => {
+      const here = bulbs.filter((d) => slot.path.some((p) => atPoint(d, { x: p.x * 0.8, y: p.y * 0.8 })));
+      expect(here.length, `p${i} at lite's size`).toBe(bulbKeys(afterLead[i]).length);
+    });
+    expect(bulbs.length).toBe(afterLead.reduce((n, l) => n + bulbKeys(l).length, 0));
+    expect(onFail).not.toHaveBeenCalled();
+  }, 20000);
+});

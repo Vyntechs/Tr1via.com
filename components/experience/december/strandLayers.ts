@@ -140,6 +140,8 @@ export interface StrandLook {
   /** The leader's gold star over its middle bulb (`starGlow` its glow sprite). */
   leader: boolean;
   starGlow: string;
+  /** A blazing strand's sparkle at the head of its chase (full tier only). */
+  sparkle: boolean;
   lite: boolean;
   /** Bumped when the TV's size (and so every bitmap and pixel) changes. */
   gen: number;
@@ -174,6 +176,7 @@ function sameLook(a: StrandLook | null, b: StrandLook): boolean {
     a.mood === b.mood &&
     a.unplug === b.unplug &&
     a.leader === b.leader &&
+    a.sparkle === b.sparkle &&
     a.lite === b.lite &&
     a.gen === b.gen &&
     sameLevels(a.levels, b.levels)
@@ -348,6 +351,29 @@ export function createLightPainter(kit: RowKit) {
         cracks++;
       }
       if (cracks) c.stroke();
+    }
+
+    // A sparkle at the head of a blazing strand's chase (here, so the
+    // strands after it cover it as they always did).
+    if (look.sparkle && n) {
+      let head = 0;
+      for (let j = 1; j < n; j++) if (levels[j] > levels[head]) head = j;
+      const bright = (levels[head] - 1.1) / 0.2;
+      if (bright > 0) {
+        const x = path[head].x;
+        const y = path[head].y + GLASS_Y;
+        const r = 6 * Math.min(1, bright);
+        c.globalAlpha = Math.min(1, bright);
+        c.strokeStyle = "#FFFFFF";
+        c.lineWidth = toS(0.9);
+        c.beginPath();
+        c.moveTo(X(x - r), Y(y));
+        c.lineTo(X(x + r), Y(y));
+        c.moveTo(X(x), Y(y - r));
+        c.lineTo(X(x), Y(y + r));
+        c.stroke();
+        c.globalAlpha = 1;
+      }
     }
 
     // The leader's gold star over the middle bulb.
