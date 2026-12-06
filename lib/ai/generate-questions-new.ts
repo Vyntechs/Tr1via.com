@@ -52,6 +52,7 @@ import {
   type GenerateQuestionsOptions,
   type GeneratedQuestion,
 } from "./generate-questions";
+import { WriterTimeCapError } from "./generation-failure";
 import { NEW_SYSTEM_PROMPT, newUserPromptFor } from "./prompts-new";
 import { shuffleChoices } from "./shuffle-choices";
 
@@ -246,7 +247,7 @@ export async function generateQuestionsNew(
   if (timeLeftMs < NEW_WRITER_MIN_START_MS) {
     // A refill round with no time left: stop here (no paid call) and let the
     // route pause the build so the host can resume it.
-    const err = new Error(
+    const err = new WriterTimeCapError(
       `generateQuestionsNew: out of writing time (${stopAfterMs}ms cap, ${Math.max(0, timeLeftMs)}ms left); paused before another round`,
     );
     console.log(`[generateQuestionsNew] ${err.message}`);
@@ -374,7 +375,7 @@ export async function generateQuestionsNew(
         : `${NEW_WRITER_MAX_TOKENS}-token output limit`;
     const { items, unfinished } = completeNewQuestions(text);
     if (items.length === 0) {
-      throw new Error(
+      throw new WriterTimeCapError(
         `generateQuestionsNew: hit the ${limitName} before any question finished`,
       );
     }

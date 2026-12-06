@@ -17,6 +17,7 @@ import {
   NEW_WRITER_MODEL,
   NEW_WRITER_STOP_AFTER_MS,
 } from "@/lib/ai/generate-questions-new";
+import { classifyGenerationFailure } from "@/lib/ai/generation-failure";
 import { collectVerifiedQuestions } from "@/lib/ai/collect-verified-questions";
 import type { GenerateQuestionsRejectedCandidate } from "@/lib/ai/generate-questions";
 
@@ -621,5 +622,22 @@ describe("new writer · total time cap (a safety net under the route's 800s)", (
     expect(await outcome).toMatch(/out of writing time/);
     expect(saved).toEqual([5]);
     expect(c.attempts.length).toBe(1);
+  });
+});
+
+describe("new writer · out of writing time classification", () => {
+  it("rejects with an error that classifies as ai_stopped", async () => {
+    const { client } = clientReplying(replySse(batchJson(twenty())));
+    const err = await generateQuestionsNew({
+      topic: "Pixar movies",
+      client,
+      now: NOW,
+      startedAtMs: Date.now() - 10_000_000,
+    }).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(err).toBeInstanceOf(Error);
+    expect(classifyGenerationFailure(err)).toBe("ai_stopped");
   });
 });

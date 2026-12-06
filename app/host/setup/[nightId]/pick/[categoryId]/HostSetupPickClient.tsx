@@ -46,9 +46,15 @@ import type {
 import type { HostGenProgress } from "@/components/host/gen/genProgress";
 import type { HostQuestionAuditSummary } from "@/lib/ai/question-generation-report";
 import {
-  deriveInitialGenerationMessage,
-  explainGenerationFailure,
+  deriveInitialGenerationCause,
+  generationFailureCopy,
+  hostFailureCause,
+  type HostFailureCause,
 } from "@/lib/host/generationFailureMessages";
+import {
+  parseGenerationFailureCause,
+  type HostServerCause,
+} from "@/lib/ai/generation-failure-cause";
 import {
   canonicalPickedAfterRefetch,
   mergePickedAfterRefetch,
@@ -73,6 +79,21 @@ import type { ThemeKey } from "@/lib/theme/tokens";
 // under GENERATION_STALL_TIMEOUT_MS so it only catches the cases that hook
 // cannot: a job row that vanished or cannot be read.
 const GENERATION_SILENCE_LIMIT_MS = 300_000;
+
+/** An exact server cause code, or null. Free text (legacy messages, raw
+ *  errors) is never a cause and is never shown to the host. */
+function parseHostServerCause(value: unknown): HostServerCause | null {
+  if (value === "new_set_failed") return "new_set_failed";
+  return typeof value === "string" ? parseGenerationFailureCause(value) : null;
+}
+
+/** The host looks offline: the browser says so, or the status checks keep failing. */
+function looksOffline(offlineRef: { current: boolean }): boolean {
+  return (
+    (typeof navigator !== "undefined" && navigator.onLine === false) ||
+    offlineRef.current
+  );
+}
 
 export interface HostSetupPickClientProps {
   nightId: string;
@@ -262,14 +283,21 @@ export function HostSetupPickClient({
   // into a rolled-back category surfaces the retry / manual-entry UI
   // instead of stranding on the loading spinner. Without this seed the
   // broadcast that fired before the browser subscribed is lost forever.
-  const [generationFailureMessage, setGenerationFailureMessage] = useState<
-    string | null
-  >(() =>
-    deriveInitialGenerationMessage({
-      initialState,
-      initialQuestionCount: initialQuestions.length,
-    }),
+  const [failureCause, setFailureCause] = useState<HostFailureCause | null>(
+    () =>
+      deriveInitialGenerationCause({
+        initialState,
+        initialQuestionCount: initialQuestions.length,
+      }),
   );
+  // Kept current by useGenerationStatus: true when the status checks keep
+  // failing. Read together with navigator.onLine when the page's own timers
+  // decide between "your internet dropped" and "the AI stopped".
+  const offlineRef = useRef(false);
+  // Latest topic name and saved-question count, for the reroll banner built
+  // inside the (category-scoped) broadcast subscription.
+  const categoryNameRef = useRef(initialCategoryName);
+  const certifiedRef = useRef(0);
   // Which build attempt the failure message above came from (0 = unknown or
   // seeded from the server render). A newer attempt that is alive supersedes
   // it, so an old "paused" message can never sit on top of a healthy build.
@@ -282,10 +310,10 @@ export function HostSetupPickClient({
   const currentGenerationAttemptRef = useRef(0);
 
   const raiseGenerationFailure = useCallback(
-    (message: string, attempt: number = currentGenerationAttemptRef.current) => {
+    (cause: HostFailureCause, attempt: number = currentGenerationAttemptRef.current) => {
       failureAttemptRef.current = attempt;
       setFailureAttempt(attempt);
-      setGenerationFailureMessage(message);
+      setFailureCause(cause);
     },
     [],
   );
@@ -293,7 +321,7 @@ export function HostSetupPickClient({
   // auto-restarts a stopped job) means the build is healthy again.
   const clearSupersededFailure = useCallback((aliveAttempt: number) => {
     if (aliveAttempt > failureAttemptRef.current) {
-      setGenerationFailureMessage(null);
+      setFailureCause(null);
     }
   }, []);
 
@@ -497,7 +525,14 @@ export function HostSetupPickClient({
       })
       .on("broadcast", { event: "error" }, async (msg) => {
         if (cancelled) return;
-        const payload = msg.payload as { attempt?: number; error?: string };
+        const payload = msg.payload as {
+          attempt?: number;
+          error?: unknown;
+          cause?: unknown;
+        };
+        // Only an exact cause code counts; any other text is ignored, never shown.
+        const serverCause =
+          parseHostServerCause(payload.cause) ?? parseHostServerCause(payload.error);
         if (
           typeof payload.attempt === "number" &&
           payload.attempt < currentGenerationAttemptRef.current
@@ -513,11 +548,12 @@ export function HostSetupPickClient({
           // previous run. Surface a transient toast and let the host
           // continue picking from what she already has — flipping to the
           // full failure UI would lose her workspace for no good reason.
-          setError(
-            payload.error
-              ? `Couldn't fetch another 20: ${payload.error}`
-              : "Couldn't fetch another 20. Try again or keep picking from what's here.",
-          );
+          const copy = generationFailureCopy({
+            cause: serverCause ?? "new_set_failed",
+            topic: categoryNameRef.current,
+            found: certifiedRef.current,
+          });
+          setError([copy.headline, ...copy.lines].join(" "));
           setRegenerating(false);
           // The server rolled the category back to 'review'; bump it back
           // locally so the pick view stays mounted. Refetch so any questions
@@ -529,9 +565,10 @@ export function HostSetupPickClient({
         }
         // First-time generation failed — show the persistent failure UI.
         raiseGenerationFailure(
-          explainGenerationFailure({
-            broadcastMessage: payload.error ?? null,
+          hostFailureCause({
+            serverCause,
             fromTimeout: false,
+            offline: false,
             fromRollback: true,
           }),
           typeof payload.attempt === "number"
@@ -599,6 +636,7 @@ export function HostSetupPickClient({
     lastActivityAt,
     timeoutMs: GENERATION_STALL_TIMEOUT_MS,
     pollIntervalMs: 5_000,
+    offlineRef,
   });
 
   // A fresh build (first load into 'generating', a retry, a regenerate from
@@ -646,7 +684,7 @@ export function HostSetupPickClient({
     }
     if (watchStatus.kind === "completed") {
       const id = window.setTimeout(() => {
-        setGenerationFailureMessage(null);
+        setFailureCause(null);
         setGenPhase(null);
         setLiveCounts(null);
         setState(watchStatus.state);
@@ -671,31 +709,35 @@ export function HostSetupPickClient({
         return () => window.clearTimeout(id);
       }
       const id = window.setTimeout(() => {
+        // The job row's recorded cause; an older row without one reads as
+        // "the AI stopped".
         raiseGenerationFailure(
-          watchStatus.progress.statusLine,
+          watchStatus.progress.failureCause ?? "ai_stopped",
           watchStatus.progress.attempt,
         );
         setGenPhase("needs_attention");
       }, 0);
       return () => window.clearTimeout(id);
     }
-    const nextMessage =
-      watchStatus.kind === "timeout" && !generationFailureMessage
-        ? explainGenerationFailure({
-            broadcastMessage: null,
+    const nextCause: HostFailureCause | null =
+      watchStatus.kind === "timeout" && !failureCause
+        ? hostFailureCause({
+            serverCause: null,
             fromTimeout: true,
+            offline: watchStatus.offline || looksOffline(offlineRef),
             fromRollback: false,
           })
-        : watchStatus.kind === "rolled-back" && !generationFailureMessage
-          ? explainGenerationFailure({
-              broadcastMessage: null,
+        : watchStatus.kind === "rolled-back" && !failureCause
+          ? hostFailureCause({
+              serverCause: null,
               fromTimeout: false,
+              offline: false,
               fromRollback: true,
             })
           : null;
-    if (!nextMessage) return;
+    if (!nextCause) return;
     const id = window.setTimeout(() => {
-      raiseGenerationFailure(nextMessage);
+      raiseGenerationFailure(nextCause);
       setState("draft");
     }, 0);
     return () => window.clearTimeout(id);
@@ -721,7 +763,7 @@ export function HostSetupPickClient({
     const wasSilent = silenceFailureRef.current;
     silenceFailureRef.current = false;
     const clearId = wasSilent
-      ? window.setTimeout(() => setGenerationFailureMessage(null), 0)
+      ? window.setTimeout(() => setFailureCause(null), 0)
       : null;
     if (watchStatus.progress.ready) {
       return () => {
@@ -731,10 +773,12 @@ export function HostSetupPickClient({
     const attempt = watchStatus.progress.attempt;
     const id = window.setTimeout(() => {
       silenceFailureRef.current = true;
+      // Offline is read when the alarm fires, not when it was armed.
       raiseGenerationFailure(
-        explainGenerationFailure({
-          broadcastMessage: null,
+        hostFailureCause({
+          serverCause: null,
           fromTimeout: true,
+          offline: looksOffline(offlineRef),
           fromRollback: false,
         }),
         attempt,
@@ -893,6 +937,22 @@ export function HostSetupPickClient({
       setAuditSummary(null);
       setRegenerating(true);
     }
+    // A start that failed. The route's error text (raw database messages)
+    // and the browser's network error are never shown: the host sees the
+    // approved copy for "your internet dropped" or "the AI stopped".
+    const startFailed = (cause: HostFailureCause) => {
+      if (isInPlaceRegenerate) {
+        const copy = generationFailureCopy({
+          cause,
+          topic: categoryName,
+          found: durableProgress?.certifiedCount ?? 0,
+        });
+        setError([copy.headline, ...copy.lines].join(" "));
+        setRegenerating(false);
+      } else {
+        raiseGenerationFailure(cause);
+      }
+    };
     try {
       const res = await fetch(`/api/categories/${categoryId}/generate`, {
         method: "POST",
@@ -906,8 +966,9 @@ export function HostSetupPickClient({
         }),
       });
       if (!res.ok && res.status !== 202 && res.status !== 409) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error ?? "could not regenerate");
+        // The server answered, so the internet is up: the build didn't start.
+        startFailed("ai_stopped");
+        return;
       }
       if (res.status === 202) {
         const body = (await res.json().catch(() => ({}))) as { attempt?: number };
@@ -923,9 +984,15 @@ export function HostSetupPickClient({
         // loading screen the way we did before.
         setState("generating");
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not regenerate.");
-      setRegenerating(false);
+    } catch {
+      startFailed(
+        hostFailureCause({
+          serverCause: null,
+          fromTimeout: true,
+          offline: looksOffline(offlineRef),
+          fromRollback: false,
+        }),
+      );
     }
   }
 
@@ -1340,7 +1407,7 @@ export function HostSetupPickClient({
     saved?: number;
   }) {
     setRetrying(true);
-    setGenerationFailureMessage(null);
+    setFailureCause(null);
     try {
       const res = await fetch(`/api/categories/${categoryId}/generate`, {
         method: "POST",
@@ -1351,18 +1418,17 @@ export function HostSetupPickClient({
         }),
       });
       if (res.status === 409) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        raiseGenerationFailure(
-          body.error ?? "Generation is still paused. Continue when you are ready.",
-        );
+        // Still paused on the server: the AI stopped, try again later.
+        raiseGenerationFailure("ai_stopped");
         return;
       }
       if (!res.ok && res.status !== 202) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        const body = (await res.json().catch(() => ({}))) as { error?: unknown };
         raiseGenerationFailure(
-          explainGenerationFailure({
-            broadcastMessage: body.error ?? null,
+          hostFailureCause({
+            serverCause: parseHostServerCause(body.error),
             fromTimeout: false,
+            offline: false,
             fromRollback: true,
           }),
         );
@@ -1382,13 +1448,15 @@ export function HostSetupPickClient({
         startFreshBuild({ keepClock: opts?.auto === true });
         setState("generating");
       }
-    } catch (err) {
+    } catch {
+      // The request never reached the server. Its error text is never shown;
+      // offline reads as "your internet dropped", otherwise "the AI stopped".
       raiseGenerationFailure(
-        explainGenerationFailure({
-          broadcastMessage:
-            err instanceof Error ? err.message : null,
-          fromTimeout: false,
-          fromRollback: true,
+        hostFailureCause({
+          serverCause: null,
+          fromTimeout: true,
+          offline: looksOffline(offlineRef),
+          fromRollback: false,
         }),
       );
     } finally {
@@ -1441,13 +1509,18 @@ export function HostSetupPickClient({
     watchStatus.kind === "progress" || watchStatus.kind === "needs-attention"
       ? watchStatus.progress
       : null;
+  const durableCertified = durableProgress?.certifiedCount ?? 0;
+  useEffect(() => {
+    categoryNameRef.current = categoryName;
+    certifiedRef.current = durableCertified;
+  }, [categoryName, durableCertified]);
   // Only a job that is truly stopped gets the "paused" screen. A newer attempt
   // that is alive (the server auto-restarts a stopped job) hides the old
   // attempt's message right away, without waiting for the next effect pass.
   const failureSuperseded =
     watchStatus.kind === "progress" && watchStatus.progress.attempt > failureAttempt;
   const showGenerationFailure =
-    generationFailureMessage !== null &&
+    failureCause !== null &&
     !failureSuperseded &&
     state !== "review" &&
     state !== "ready";
@@ -1455,7 +1528,7 @@ export function HostSetupPickClient({
     durableProgress !== null &&
     shouldAutoResumeGeneration(durableProgress) &&
     autoResumedAttemptsRef.current.has(durableProgress.attempt) &&
-    generationFailureMessage === null;
+    failureCause === null;
   // Same words as the tracker's headline once the new attempt reports, so
   // the line doesn't change its story at the handoff.
   const autoResumeStatusLine = autoResumeLoading
@@ -1628,9 +1701,13 @@ export function HostSetupPickClient({
       {showGenerationFailure && !autoResumeLoading ? (
         <HostGenError
           themeKey={themeKey as ThemeKey}
-          shellTitle={`generation paused · ${categoryName.toLowerCase()}`}
+          shellTitle={`questions · ${categoryName.toLowerCase()}`}
           topic={categoryName}
-          message={generationFailureMessage}
+          copy={generationFailureCopy({
+            cause: failureCause ?? "ai_stopped",
+            topic: categoryName,
+            found: durableProgress?.certifiedCount ?? 0,
+          })}
           onRetry={() =>
             void handleRetryGeneration({
               saved:

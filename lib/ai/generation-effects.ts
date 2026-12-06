@@ -4,6 +4,7 @@ import type { Json } from "@/lib/supabase/types";
 import type { GeneratedQuestion } from "./generate-questions";
 import type { QuestionGenerationJobRow } from "./generation-job";
 import type { QuestionGenerationReportInsert } from "./question-generation-report";
+import { GenerationSaveError } from "./generation-failure";
 import { shuffleChoices } from "./shuffle-choices";
 
 interface GenerationRpcError {
@@ -40,7 +41,7 @@ async function call(
   args: Record<string, unknown>,
 ): Promise<EffectEnvelope> {
   const { data, error } = await client.rpc(name, args);
-  if (error) throw new Error(`${name} failed: ${error.message}`);
+  if (error) throw new GenerationSaveError(`${name} failed: ${error.message}`);
   return envelope(data, name);
 }
 

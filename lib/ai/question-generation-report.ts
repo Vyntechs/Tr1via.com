@@ -3,6 +3,7 @@ import { riskFlagsForQuestion, type QuestionRiskFlag } from "./question-risk-fla
 import { costUsd, type TokenUsage } from "./usage-cost";
 import type { Json, QuestionGenerationReportRow } from "@/lib/supabase/types";
 import type { QuestionEngine } from "@/lib/ai/question-engine";
+import type { GenerationFailureCause } from "./generation-failure-cause";
 
 export type QuestionGenerationMode =
   | "initial"
@@ -48,6 +49,8 @@ export interface QuestionGenerationReportJson {
   rounds: GenerationRoundTrace[];
   invalidCandidates: RejectedCandidateTrace[];
   riskFlags: QuestionRiskTrace[];
+  /** Set only on a failed build: why it stopped (a code, never a message). */
+  failureCause?: GenerationFailureCause;
 }
 
 export interface QuestionGenerationReportSnapshot {

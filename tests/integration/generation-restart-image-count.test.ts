@@ -164,6 +164,8 @@ vi.mock("@/lib/api/broadcast", async (importOriginal) => ({
 }));
 vi.mock("@/lib/ai/generate-questions", () => ({
   generateQuestions: h.state.generateQuestions,
+  // The failure classifier checks for this error type.
+  StreamIdleTimeoutError: class StreamIdleTimeoutError extends Error {},
 }));
 vi.mock("@/lib/ai/verify-answers", () => ({
   verifyAnswers: h.state.verifyAnswers,
@@ -196,7 +198,9 @@ const MIGRATIONS = [
   "20260831135541_host_image_authority.sql",
 ];
 
-const PAUSED_TEXT = "The question builder paused before it finished.";
+// A failed job now stores its cause code, not a sentence. A build cut off
+// mid-photos stopped on the AI/time side: "ai_stopped".
+const PAUSED_TEXT = "ai_stopped";
 
 interface JobRow {
   phase: string;

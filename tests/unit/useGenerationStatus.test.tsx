@@ -10,6 +10,17 @@ import type { CategoryRow } from "@/lib/supabase/types";
 const supaMock = vi.hoisted(() => {
   let nextState: CategoryRow["state"] | null = "generating";
   let nextJob: Record<string, unknown> | null = null;
+  let failing: false | "throw" | "error" = false;
+  // Optional per-tick plan (tick = 2 queries): true -> that tick fails by error.
+  let plan: (boolean | "throw")[] | null = null;
+  let calls = 0;
+  const setFailing = (f: false | "throw" | "error") => {
+    failing = f;
+  };
+  const setPlan = (p: (boolean | "throw")[] | null) => {
+    plan = p;
+    calls = 0;
+  };
   const setNextState = (s: CategoryRow["state"] | null) => {
     nextState = s;
   };
@@ -20,7 +31,15 @@ const supaMock = vi.hoisted(() => {
     from: vi.fn((table: string) => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
-          maybeSingle: vi.fn(async () => ({
+          maybeSingle: vi.fn(async () => {
+            const tickIdx = Math.floor(calls++ / 2);
+            if (plan && tickIdx >= plan.length) return new Promise<never>(() => {}); // freeze after the planned ticks
+            if (plan && plan[tickIdx] === "throw")
+              throw new Error("network down");
+            if (failing === "throw") throw new Error("network down");
+            if (failing === "error" || (plan && (plan[tickIdx] ?? false)))
+              return { data: null, error: { message: "Failed to fetch" } };
+            return {
             data:
               table === "question_generation_jobs"
                 ? nextJob
@@ -28,7 +47,8 @@ const supaMock = vi.hoisted(() => {
                   ? { state: nextState }
                   : null,
             error: null,
-          })),
+            };
+          }),
         })),
       })),
     })),
@@ -37,6 +57,8 @@ const supaMock = vi.hoisted(() => {
     getSupabaseBrowser: () => client,
     setNextState,
     setNextJob,
+    setFailing,
+    setPlan,
   };
 });
 
@@ -54,9 +76,12 @@ describe("useGenerationStatus", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     supaMock.setNextState("generating");
     supaMock.setNextJob(null);
+    supaMock.setFailing(false);
+    supaMock.setPlan(null);
   });
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it("waits beyond the route's 300-second ceiling before declaring a silent worker dead", () => {
@@ -311,5 +336,104 @@ describe("useGenerationStatus", () => {
       await Promise.resolve();
     });
     expect(result.current.kind).toBe("ok");
+  });
+
+  describe("offline detection on timeout", () => {
+    const run = (offlineRef?: { current: boolean }) =>
+      renderHook(() =>
+        useGenerationStatus({
+          categoryId: "cat-1",
+          state: "generating",
+          loadedCount: 0,
+          timeoutMs: 900,
+          pollIntervalMs: 200,
+          offlineRef,
+        }),
+      );
+    // Step one poll interval at a time, letting each tick's queries settle,
+    // so ticks run sequentially like they do with a real network.
+    const advance = async () => {
+      for (let i = 0; i < 5; i++) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(200);
+        });
+      }
+    };
+
+    it("is offline after consecutive failed polls", async () => {
+      supaMock.setFailing("throw");
+      const ref = { current: false };
+      const { result } = run(ref);
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: true });
+      });
+      expect(ref.current).toBe(true);
+    });
+
+    it("is offline when the browser reports offline", async () => {
+      vi.stubGlobal("navigator", { onLine: false });
+      const { result } = run();
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: true });
+      });
+    });
+
+    it("is not offline when polls succeed", async () => {
+      const ref = { current: true };
+      const { result } = run(ref);
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: false });
+      });
+      expect(ref.current).toBe(false);
+    });
+
+    it("is offline when status checks return { error } without throwing", async () => {
+      supaMock.setFailing("error");
+      const { result } = run();
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: true });
+      });
+    });
+
+    // Ticks fire at 0,200,...,1000ms; with a 900ms window the timeout lands on tick index 5.
+    it("one failed tick then timeout -> not offline", async () => {
+      supaMock.setPlan([false, false, false, false, true, false]);
+      const { result } = run();
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: false });
+      });
+    });
+
+    it("one tick where both queries throw is still one failure -> not offline", async () => {
+      supaMock.setPlan([false, false, false, false, false, "throw"]);
+      const { result } = run();
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: false });
+      });
+    });
+
+    it("two consecutive failed ticks then timeout -> offline", async () => {
+      supaMock.setPlan([false, false, false, false, true, true]);
+      const { result } = run();
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: true });
+      });
+    });
+
+    it("failed, success, failed -> not offline", async () => {
+      supaMock.setPlan([false, false, false, true, false, true]);
+      const { result } = run();
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: false });
+      });
+    });
   });
 });

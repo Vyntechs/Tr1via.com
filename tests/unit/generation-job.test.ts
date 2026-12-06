@@ -107,7 +107,8 @@ describe("generationProgressFromRow", () => {
       90_000,
     );
     expect(progress.phase).toBe("needs_attention");
-    expect(progress.statusLine).toBe("Generation stopped updating. Your 9 certified choices are safe.");
+    expect(progress.statusLine).toBe("Paused");
+    expect(progress.failureCause).toBe("ai_stopped");
   });
 
   it("surfaces the safe server error without discarding certified work", () => {
@@ -119,8 +120,57 @@ describe("generationProgressFromRow", () => {
       }),
       NOW,
     );
-    expect(progress.statusLine).toBe("The question writer did not respond. Your 14 certified choices are safe.");
+    expect(progress.statusLine).toBe("Paused");
+    expect(progress.failureCause).toBe("ai_stopped");
     expect(progress.remainingCount).toBe(6);
+  });
+
+  it("keeps a stored cause code on reload", () => {
+    const progress = generationProgressFromRow(
+      row({ phase: "needs_attention", last_error: "ai_busy" }),
+      NOW,
+    );
+    expect(progress.failureCause).toBe("ai_busy");
+  });
+
+  it("passes new_set_failed through", () => {
+    const progress = generationProgressFromRow(
+      row({ phase: "needs_attention", last_error: "new_set_failed" }),
+      NOW,
+    );
+    expect(progress.failureCause).toBe("new_set_failed");
+  });
+
+  it("maps legacy free-text errors to ai_stopped", () => {
+    const progress = generationProgressFromRow(
+      row({
+        phase: "needs_attention",
+        last_error: "The question builder paused before it finished.",
+      }),
+      NOW,
+    );
+    expect(progress.failureCause).toBe("ai_stopped");
+  });
+
+  it("ignores a stored cause when the heartbeat is stale", () => {
+    const progress = generationProgressFromRow(
+      row({
+        phase: "writing",
+        last_error: "ai_busy",
+        heartbeat_at: "2026-07-18T11:55:00.000Z",
+      }),
+      NOW,
+      90_000,
+    );
+    expect(progress.failureCause).toBe("ai_stopped");
+  });
+
+  it("has no failure cause while a build is running", () => {
+    const progress = generationProgressFromRow(
+      row({ phase: "writing", last_error: "ai_busy" }),
+      NOW,
+    );
+    expect(progress.failureCause).toBeNull();
   });
 });
 

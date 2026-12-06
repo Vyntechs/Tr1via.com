@@ -11,6 +11,7 @@
 import type { ReactNode } from "react";
 import { useTheme, Wordmark, Eyebrow } from "@/components/system";
 import { TR1VIA_THEMES, THEME_KEYS, type ThemeKey } from "@/lib/theme/tokens";
+import { generationFailureCopy } from "@/lib/host/generationFailureMessages";
 import {
   HostGenOverview,
   HostGenTopicEntry,
@@ -114,8 +115,12 @@ export default function HostGenGallery() {
       render: () => (
         <HostGenError
           topic="Pixar Movies"
-          shellTitle="generation didn't work · pixar movies"
-          message="Anthropic took longer than 60 seconds without sending back a single question. Retry, or type your seven by hand."
+          shellTitle="questions · pixar movies"
+          copy={generationFailureCopy({
+            cause: "ai_stopped",
+            topic: "Pixar Movies",
+            found: 0,
+          })}
         />
       ),
     },

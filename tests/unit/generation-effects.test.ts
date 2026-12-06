@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import {
   commitGenerationPhoto,
   commitGenerationQuestions,
+  failQuestionGeneration,
   settleGenerationPhotoCommit,
 } from "@/lib/ai/generation-effects";
+import { GenerationSaveError } from "@/lib/ai/generation-failure";
 import type { GeneratedQuestion } from "@/lib/ai/generate-questions";
 
 const question: GeneratedQuestion = {
@@ -109,5 +111,19 @@ describe("generation photo commit outcomes", () => {
     expect(fence).toHaveBeenCalledOnce();
     expect(onApplied).not.toHaveBeenCalled();
     expect(broadcast).not.toHaveBeenCalled();
+  });
+});
+
+describe("generation rpc failures", () => {
+  it("an rpc error rejects with a GenerationSaveError", async () => {
+    const client = { rpc: vi.fn(async () => ({ data: null, error: { message: "x" } })) };
+    await expect(
+      failQuestionGeneration(client as never, {
+        categoryId: "c",
+        attempt: 1,
+        restoreState: null,
+        error: "e",
+      }),
+    ).rejects.toBeInstanceOf(GenerationSaveError);
   });
 });

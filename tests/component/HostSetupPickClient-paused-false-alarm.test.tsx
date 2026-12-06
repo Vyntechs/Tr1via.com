@@ -9,7 +9,7 @@
 // network (fake database reads, fake live channel, fake generate route).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -61,6 +61,8 @@ vi.mock("@/lib/supabase/client", () => ({
 
 import { HostSetupPickClient } from "@/app/host/setup/[nightId]/pick/[categoryId]/HostSetupPickClient";
 
+// Legacy free text an older server left in last_error / the error broadcast.
+// It is not a cause code, so it must never reach the screen.
 const PAUSED_TEXT = "The question builder paused before it finished.";
 
 function jobRow(over: Record<string, unknown>, heartbeatAgeMs = 1_000) {
@@ -105,14 +107,17 @@ function questionRow(n: number) {
   };
 }
 
-function renderScreen(initialQuestions: unknown[] = []) {
+function renderScreen(
+  initialQuestions: unknown[] = [],
+  initialState: "generating" | "review" = "generating",
+) {
   return render(
     <HostSetupPickClient
       nightId="night-1"
       categoryId="category-1"
       categoryName="Movies from 2026"
       categoryTopic="movies from 2026"
-      initialState="generating"
+      initialState={initialState}
       initialQuestions={initialQuestions as never}
       themeKey="house"
     />,
@@ -144,7 +149,17 @@ async function flush() {
   }
 }
 
-const pausedShown = () => screen.queryAllByText(/generation paused/i).length > 0;
+/** The failure screen (any cause) is on screen. */
+const pausedShown = () => screen.queryByTestId("host-gen-error") !== null;
+
+/** Exactly these action buttons on the failure screen, plus the quiet
+ *  "Back to setup" exit every failure screen has. Nothing more. */
+function expectFailureButtons(names: string[]) {
+  const shown = Array.from(
+    screen.getByTestId("host-gen-error").querySelectorAll("button"),
+  ).map((b) => (b.textContent ?? "").trim());
+  expect(shown.sort()).toEqual([...names, "Back to setup"].sort());
+}
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -156,6 +171,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -187,6 +203,11 @@ describe("pick screen: paused screen only for a build that is really stopped", (
       await world.handlers["error"]({ payload: { attempt: 1, error: PAUSED_TEXT } });
     });
     expect(pausedShown()).toBe(true); // sanity: this is the screen the host saw
+    // Unknown text is never shown: it reads as "the AI stopped".
+    expect(screen.queryByText(PAUSED_TEXT)).not.toBeInTheDocument();
+    expect(
+      screen.getByText("The AI stopped answering partway through, so we stopped waiting."),
+    ).toBeInTheDocument();
 
     // The server starts attempt 2 and answers the restart request.
     world.job = jobRow({ attempt: 2, phase: "writing", certified_count: 5 });
@@ -234,9 +255,8 @@ describe("pick screen: paused screen only for a build that is really stopped", (
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(pausedShown()).toBe(true);
-    expect(screen.getByRole("button", { name: /continue/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /enter manually|type|by hand/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /back to setup/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expectFailureButtons(["Try again"]);
   });
 
   it("(c) attempt 1 failed and nothing newer started: the paused screen still shows", async () => {
@@ -257,7 +277,8 @@ describe("pick screen: paused screen only for a build that is really stopped", (
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(pausedShown()).toBe(true);
-    expect(screen.getByRole("button", { name: /continue/i })).toBeInTheDocument();
+    expect(screen.queryByText(PAUSED_TEXT)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 
   // Review should-fix #1: a build that goes silent while the calm text shows.
@@ -305,9 +326,8 @@ describe("pick screen: paused screen only for a build that is really stopped", (
 
     expect(pausedShown()).toBe(true);
     expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /continue/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /enter manually|type|by hand/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /back to setup/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expectFailureButtons(["Try again"]);
     expect(screen.queryByTestId("host-gen-loading-layout")).not.toBeInTheDocument();
   });
 
@@ -343,5 +363,205 @@ describe("pick screen: paused screen only for a build that is really stopped", (
 
     expect(pausedShown()).toBe(false);
     expect(screen.getByTestId("host-gen-loading-layout")).toBeInTheDocument();
+  });
+  // ── the approved screen for each failure cause ──────────────────────
+
+  it("(h) a not-enough broadcast with 4 found: the not-enough screen with the count", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    // Attempt 3: no automatic restart left, so the screen must show.
+    world.job = jobRow({
+      attempt: 3,
+      phase: "needs_attention",
+      certified_count: 4,
+      last_error: "not_enough_good_questions",
+    });
+    renderScreen();
+    await flush();
+    await act(async () => {
+      await world.handlers["error"]({
+        payload: {
+          serverNow: new Date().toISOString(),
+          attempt: 3,
+          error: "not_enough_good_questions",
+          cause: "not_enough_good_questions",
+        },
+      });
+    });
+    await flush();
+
+    expect(
+      screen.getByText('We only found 4 good questions about "Movies from 2026."'),
+    ).toBeInTheDocument();
+    expectFailureButtons(["Try a bigger topic", "Type them myself"]);
+    expect(screen.queryByText("not_enough_good_questions")).not.toBeInTheDocument();
+  });
+
+  it("(i) a stopped job whose row says ai_busy, no broadcast: the busy screen", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    world.job = jobRow({
+      attempt: 3,
+      phase: "needs_attention",
+      certified_count: 2,
+      last_error: "ai_busy",
+    });
+    renderScreen();
+    await flush();
+    await pollOnce();
+
+    expect(
+      screen.getByText("The AI company we use was too busy to answer."),
+    ).toBeInTheDocument();
+    expectFailureButtons(["Try again"]);
+  });
+
+  async function startReroll() {
+    world.categoryState = "review";
+    world.questions = Array.from({ length: 20 }, (_, i) => questionRow(i + 1));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ attempt: 2 }), {
+          status: 202,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+    renderScreen(world.questions, "review");
+    await flush();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /another 20/i }));
+    });
+    await flush();
+    world.job = jobRow({ attempt: 2, phase: "needs_attention", last_error: "new_set_failed" });
+  }
+
+  it("(j) a reroll that came up short: banner says the current questions are still here", async () => {
+    await startReroll();
+    await act(async () => {
+      await world.handlers["error"]({
+        payload: { attempt: 2, error: "new_set_failed", cause: "new_set_failed" },
+      });
+    });
+    await flush();
+
+    expect(
+      screen.getByText(/Your current questions are still here and ready to play\./),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("host-gen-pick-layout")).toBeInTheDocument();
+    expect(pausedShown()).toBe(false);
+  });
+
+  it("(j2) a reroll error with raw text and no code: raw text is never shown", async () => {
+    await startReroll();
+    await act(async () => {
+      await world.handlers["error"]({
+        payload: { attempt: 2, error: "TypeError: secret-ish internals at line 9" },
+      });
+    });
+    await flush();
+
+    expect(screen.queryByText(/secret-ish internals/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Your current questions are still here and ready to play\./),
+    ).toBeInTheDocument();
+  });
+
+  it("(k) the build goes silent while the host is offline: the internet screen", async () => {
+    await reachCalmAttempt2();
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+
+    world.job = null;
+    await minutes(6);
+
+    expect(pausedShown()).toBe(true);
+    expect(screen.getByText("Your internet dropped.")).toBeInTheDocument();
+    expectFailureButtons(["Try again"]);
+  });
+
+  it("(k2) the same silence while online: the AI-stopped screen, not the internet one", async () => {
+    await reachCalmAttempt2();
+
+    world.job = null;
+    await minutes(6);
+
+    expect(screen.queryByText("Your internet dropped.")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("The AI stopped answering partway through, so we stopped waiting."),
+    ).toBeInTheDocument();
+  });
+
+  it("(l) Try again fails to reach the server while offline: the internet screen", async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError("Failed to fetch: raw network detail");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    world.job = jobRow({ attempt: 3, phase: "writing", certified_count: 5 }, 6 * 60_000);
+    renderScreen();
+    await flush();
+    await flush();
+    expect(pausedShown()).toBe(true);
+    expect(screen.queryByText("Your internet dropped.")).not.toBeInTheDocument();
+
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    });
+    await flush();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Your internet dropped.")).toBeInTheDocument();
+    expect(screen.queryByText(/raw network detail/)).not.toBeInTheDocument();
+  });
+
+  // ── a reroll / first build that never started ───────────────────────
+
+  async function tapAnother20(
+    fetchImpl: () => Promise<Response>,
+    initialState: "review" | "draft" = "review",
+  ) {
+    world.categoryState = initialState;
+    world.questions = Array.from({ length: 20 }, (_, i) => questionRow(i + 1));
+    vi.stubGlobal("fetch", vi.fn(fetchImpl));
+    render(
+      <HostSetupPickClient
+        nightId="night-1"
+        categoryId="category-1"
+        categoryName="Movies from 2026"
+        categoryTopic="movies from 2026"
+        initialState={initialState}
+        initialQuestions={world.questions as never}
+        themeKey="house"
+      />,
+    );
+    await flush();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /another 20/i }));
+    });
+    await flush();
+  }
+
+  const AI_STOPPED = "The AI stopped answering partway through, so we stopped waiting.";
+  const dbError = async () =>
+    new Response(JSON.stringify({ error: 'relation "x" does not exist' }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+
+  it("(m) the reroll request fails on the server: no raw database text, the AI-stopped banner", async () => {
+    await tapAnother20(dbError);
+
+    expect(screen.queryByText(/relation/)).not.toBeInTheDocument();
+    expect(screen.getByText(new RegExp(AI_STOPPED))).toBeInTheDocument();
+    expect(screen.getByTestId("host-gen-pick-layout")).toBeInTheDocument();
+  });
+
+  it("(m2) the reroll request can't reach the server while offline: the internet banner", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    await tapAnother20(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+
+    expect(screen.queryByText(/Failed to fetch/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Your internet dropped\./)).toBeInTheDocument();
   });
 });
