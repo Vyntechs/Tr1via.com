@@ -61,14 +61,35 @@ describe("HostGenError", () => {
       for (const line of copy.lines) {
         expect(screen.getByText(line, { exact: true })).toBeInTheDocument();
       }
-      expect(buttonNames()).toEqual([...EXPECTED_BUTTONS[buttons]].sort());
+      // The named action buttons, plus the quiet "Back to setup" exit.
+      expect(buttonNames()).toEqual(
+        [...EXPECTED_BUTTONS[buttons], "Back to setup"].sort(),
+      );
       expect(screen.queryByText(/finished work is safe/i)).toBeNull();
       expect(screen.queryByText(/generation paused/i)).toBeNull();
       expect(screen.queryByText(/certified/i)).toBeNull();
       expect(screen.queryByText(/builder/i)).toBeNull();
-      expect(screen.queryByRole("button", { name: /back to setup/i })).toBeNull();
     },
   );
+
+  it.each(CASES)("%s: Back to setup calls onBack", (cause) => {
+    const onBack = vi.fn();
+    const onRetry = vi.fn();
+    const onEnter = vi.fn();
+    render(
+      <HostGenError
+        themeKey="house"
+        copy={copyFor(cause)}
+        onBack={onBack}
+        onRetry={onRetry}
+        onEnterManually={onEnter}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Back to setup" }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onRetry).not.toHaveBeenCalled();
+    expect(onEnter).not.toHaveBeenCalled();
+  });
 
   it("shows the found count in the not-enough headline (singular for 1)", () => {
     render(<HostGenError themeKey="house" copy={copyFor("not_enough_good_questions", 1)} />);

@@ -937,6 +937,22 @@ export function HostSetupPickClient({
       setAuditSummary(null);
       setRegenerating(true);
     }
+    // A start that failed. The route's error text (raw database messages)
+    // and the browser's network error are never shown: the host sees the
+    // approved copy for "your internet dropped" or "the AI stopped".
+    const startFailed = (cause: HostFailureCause) => {
+      if (isInPlaceRegenerate) {
+        const copy = generationFailureCopy({
+          cause,
+          topic: categoryName,
+          found: durableProgress?.certifiedCount ?? 0,
+        });
+        setError([copy.headline, ...copy.lines].join(" "));
+        setRegenerating(false);
+      } else {
+        raiseGenerationFailure(cause);
+      }
+    };
     try {
       const res = await fetch(`/api/categories/${categoryId}/generate`, {
         method: "POST",
@@ -950,8 +966,9 @@ export function HostSetupPickClient({
         }),
       });
       if (!res.ok && res.status !== 202 && res.status !== 409) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error ?? "could not regenerate");
+        // The server answered, so the internet is up: the build didn't start.
+        startFailed("ai_stopped");
+        return;
       }
       if (res.status === 202) {
         const body = (await res.json().catch(() => ({}))) as { attempt?: number };
@@ -967,9 +984,15 @@ export function HostSetupPickClient({
         // loading screen the way we did before.
         setState("generating");
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not regenerate.");
-      setRegenerating(false);
+    } catch {
+      startFailed(
+        hostFailureCause({
+          serverCause: null,
+          fromTimeout: true,
+          offline: looksOffline(offlineRef),
+          fromRollback: false,
+        }),
+      );
     }
   }
 

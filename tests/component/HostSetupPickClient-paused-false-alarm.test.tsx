@@ -152,12 +152,13 @@ async function flush() {
 /** The failure screen (any cause) is on screen. */
 const pausedShown = () => screen.queryByTestId("host-gen-error") !== null;
 
-/** Exactly these buttons on the failure screen, nothing more. */
+/** Exactly these action buttons on the failure screen, plus the quiet
+ *  "Back to setup" exit every failure screen has. Nothing more. */
 function expectFailureButtons(names: string[]) {
   const shown = Array.from(
     screen.getByTestId("host-gen-error").querySelectorAll("button"),
   ).map((b) => (b.textContent ?? "").trim());
-  expect(shown.sort()).toEqual([...names].sort());
+  expect(shown.sort()).toEqual([...names, "Back to setup"].sort());
 }
 
 beforeEach(() => {
@@ -512,5 +513,57 @@ describe("pick screen: paused screen only for a build that is really stopped", (
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Your internet dropped.")).toBeInTheDocument();
     expect(screen.queryByText(/raw network detail/)).not.toBeInTheDocument();
+  });
+
+  // ── a reroll / first build that never started ───────────────────────
+
+  async function tapAnother20(
+    fetchImpl: () => Promise<Response>,
+    initialState: "review" | "draft" = "review",
+  ) {
+    world.categoryState = initialState;
+    world.questions = Array.from({ length: 20 }, (_, i) => questionRow(i + 1));
+    vi.stubGlobal("fetch", vi.fn(fetchImpl));
+    render(
+      <HostSetupPickClient
+        nightId="night-1"
+        categoryId="category-1"
+        categoryName="Movies from 2026"
+        categoryTopic="movies from 2026"
+        initialState={initialState}
+        initialQuestions={world.questions as never}
+        themeKey="house"
+      />,
+    );
+    await flush();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /another 20/i }));
+    });
+    await flush();
+  }
+
+  const AI_STOPPED = "The AI stopped answering partway through, so we stopped waiting.";
+  const dbError = async () =>
+    new Response(JSON.stringify({ error: 'relation "x" does not exist' }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+
+  it("(m) the reroll request fails on the server: no raw database text, the AI-stopped banner", async () => {
+    await tapAnother20(dbError);
+
+    expect(screen.queryByText(/relation/)).not.toBeInTheDocument();
+    expect(screen.getByText(new RegExp(AI_STOPPED))).toBeInTheDocument();
+    expect(screen.getByTestId("host-gen-pick-layout")).toBeInTheDocument();
+  });
+
+  it("(m2) the reroll request can't reach the server while offline: the internet banner", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    await tapAnother20(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+
+    expect(screen.queryByText(/Failed to fetch/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Your internet dropped\./)).toBeInTheDocument();
   });
 });

@@ -7,6 +7,7 @@
 //   • Type them myself   → onEnterManually (manual entry)
 //   • Try a bigger topic → onBack (back to setup to pick another topic)
 //   • OK                 → onBack
+// Plus a quiet "Back to setup" exit (onBack) on every screen, when given.
 //
 // Purely presentational: it never receives raw error text. Polling /
 // timeout logic lives in the parent client.
@@ -33,7 +34,7 @@ export interface HostGenErrorProps {
   onRetry?: () => void;
   /** Called when the host taps "Type them myself". */
   onEnterManually?: () => void;
-  /** Called when the host taps "Try a bigger topic" or "OK". */
+  /** Called when the host taps "Try a bigger topic", "OK" or "Back to setup". */
   onBack?: () => void;
   /** True while the retry POST is in flight (disables Try again). */
   isRetrying?: boolean;
@@ -202,6 +203,27 @@ function HostGenErrorInner({
             }}
           >
             {buttons}
+            {onBack && (
+              // Quiet navigation exit, not one of the cause's action buttons.
+              <button
+                type="button"
+                onClick={onBack}
+                style={{
+                  flex: "0 0 auto",
+                  padding: "14px 18px",
+                  borderRadius: 12,
+                  border: `1px solid ${t.line}`,
+                  background: "transparent",
+                  color: t.inkMid,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  fontFamily: "var(--font-sans)",
+                  cursor: "pointer",
+                }}
+              >
+                Back to setup
+              </button>
+            )}
           </div>
         </div>
       </div>
