@@ -34,9 +34,9 @@ const EXPECTED_BUTTONS: Record<FailureCopy["buttons"], string[]> = {
 const CASES: Array<[HostFailureCause, FailureCopy["buttons"]]> = [
   ["not_enough_good_questions", "bigger_topic_or_type"],
   ["internet_dropped", "retry_only"],
-  ["ai_busy", "retry_or_type"],
-  ["ai_stopped", "retry_or_type"],
-  ["save_failed", "retry_or_type"],
+  ["ai_busy", "retry_only"],
+  ["ai_stopped", "retry_only"],
+  ["save_failed", "retry_only"],
   ["unknown", "retry_or_type"],
   ["new_set_failed", "ok_only"],
 ];
@@ -108,7 +108,7 @@ describe("HostGenError", () => {
   it("Type them myself calls onEnterManually", () => {
     const onEnter = vi.fn();
     render(
-      <HostGenError themeKey="house" copy={copyFor("ai_stopped")} onEnterManually={onEnter} />,
+      <HostGenError themeKey="house" copy={copyFor("unknown")} onEnterManually={onEnter} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Type them myself" }));
     expect(onEnter).toHaveBeenCalledTimes(1);

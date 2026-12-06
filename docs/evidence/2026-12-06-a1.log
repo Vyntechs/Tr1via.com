@@ -2,20 +2,20 @@
 
  RUN  v2.1.9 /Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes
 
- ✓ tests/unit/diagnostics-reporter.test.ts (42 tests) 78ms
- ✓ tests/unit/useRoom-host-catch-up.test.tsx (35 tests) 133ms
+ ✓ tests/unit/diagnostics-reporter.test.ts (42 tests) 69ms
+ ✓ tests/unit/useRoom-host-catch-up.test.tsx (35 tests) 127ms
 stderr | tests/unit/api-auth-email-codes.test.ts > POST /api/auth/start — step 1, email only > can't tell whether a night is running → still the code step, no password promise
 [live-show] could not check for a running show { message: 'db down' }
 
- ✓ tests/unit/api-auth-email-codes.test.ts (54 tests) 97ms
+ ✓ tests/unit/api-auth-email-codes.test.ts (54 tests) 79ms
  ✓ tests/unit/genProgress.test.ts (28 tests) 7ms
- ✓ tests/unit/api-room-snapshot-route.test.ts (19 tests) 44ms
- ✓ tests/unit/api-diag-report-route.test.ts (43 tests) 883ms
- ✓ tests/unit/answer-submit-instant-lock.test.tsx (32 tests) 154ms
- ✓ tests/unit/diagnostics-write.test.ts (140 tests) 1261ms
-   ✓ how many log writes may touch the database at once > says 'the row-cap counter was busy' (not 'too many waiting') when rows were dropped because another server held the night's counter 312ms
- ✓ tests/unit/host-setup-demo-leftovers.test.tsx (26 tests) 682ms
- ✓ tests/unit/tv-snapshot-route-answer-gating.test.ts (10 tests) 63ms
+ ✓ tests/unit/api-room-snapshot-route.test.ts (19 tests) 51ms
+ ✓ tests/unit/api-diag-report-route.test.ts (43 tests) 838ms
+ ✓ tests/unit/answer-submit-instant-lock.test.tsx (32 tests) 104ms
+ ✓ tests/unit/host-setup-demo-leftovers.test.tsx (26 tests) 525ms
+ ✓ tests/unit/diagnostics-write.test.ts (140 tests) 1233ms
+   ✓ how many log writes may touch the database at once > says 'the row-cap counter was busy' (not 'too many waiting') when rows were dropped because another server held the night's counter 367ms
+ ✓ tests/unit/tv-snapshot-route-answer-gating.test.ts (10 tests) 66ms
 stderr | tests/unit/api-auth-login.test.ts > POST /api/auth/login > an outage (500) → 'couldn't sign you in right now', never counted as a wrong password
 [login] sign-in failed (not a wrong password) { code: 'unexpected_failure', status: 500 }
 [login] sign-in failed (not a wrong password) { code: 'unexpected_failure', status: 500 }
@@ -61,7 +61,7 @@ stderr | tests/unit/api-auth-login.test.ts > POST /api/auth/login > an unconfirm
 stderr | tests/unit/api-auth-login.test.ts > POST /api/auth/host-access (sign-up) > account made but the sign-in right after fails → 'Your account is ready. Sign in with your password.'
 [host-access] account created, but sign-in failed { code: 'unexpected_failure', status: 500 }
 
- ✓ tests/unit/api-auth-login.test.ts (25 tests) 73ms
+ ✓ tests/unit/api-auth-login.test.ts (25 tests) 79ms
 stdout | tests/unit/api-answers-diagnostic-log.test.ts > POST /api/answers diagnostic log > 'resilient confirmed' > sends the phone exactly the same answer whatever logging does
 {
   event: 'live_answer_health',
@@ -110,17 +110,16 @@ stdout | tests/unit/api-answers-diagnostic-log.test.ts > POST /api/answers diagn
   duplicateCount: 0
 }
 
- ✓ tests/unit/api-answers-diagnostic-log.test.ts (26 tests) 164ms
- ✓ tests/unit/login-page-password.test.tsx (27 tests) 1001ms
- ✓ tests/component/HostGenPick.test.tsx (17 tests) 1614ms
-   ✓ HostSetupPickClient authoritative slot-edit reconciliation > replaces displaced D with edited C, locks C at 500, and reloads the same board 373ms
-   ✓ HostSetupPickClient authoritative slot-edit reconciliation > uses the first Lock click only to recover a board whose post-edit canonical read failed 359ms
- ✓ tests/unit/october-patch.test.ts (39 tests) 24ms
- ✓ tests/component/HostPhoneClient.test.tsx (43 tests) 1406ms
- ✓ tests/unit/deriveHostMode.test.ts (23 tests) 5ms
- ✓ tests/unit/diagnostics-ingest.test.ts (27 tests) 14ms
- ✓ tests/unit/diagnostics-host-actions.test.ts (35 tests) 178ms
- ✓ tests/component/OctoberTVWorld.test.tsx (22 tests) 645ms
+ ✓ tests/unit/api-answers-diagnostic-log.test.ts (26 tests) 172ms
+ ✓ tests/component/HostGenPick.test.tsx (17 tests) 1337ms
+   ✓ HostSetupPickClient authoritative slot-edit reconciliation > replaces displaced D with edited C, locks C at 500, and reloads the same board 344ms
+   ✓ HostSetupPickClient authoritative slot-edit reconciliation > uses the first Lock click only to recover a board whose post-edit canonical read failed 326ms
+ ✓ tests/unit/october-patch.test.ts (39 tests) 17ms
+ ✓ tests/unit/login-page-password.test.tsx (27 tests) 958ms
+ ✓ tests/unit/deriveHostMode.test.ts (23 tests) 8ms
+ ✓ tests/component/HostPhoneClient.test.tsx (43 tests) 1361ms
+ ✓ tests/unit/diagnostics-ingest.test.ts (27 tests) 9ms
+ ✓ tests/unit/diagnostics-host-actions.test.ts (35 tests) 186ms
 stdout | tests/unit/api-answers-route.test.ts > POST /api/answers > uses only the verified signed-cookie device and returns the canonical confirmation
 {
   event: 'live_answer_health',
@@ -172,11 +171,12 @@ stdout | tests/unit/api-answers-route.test.ts > POST /api/answers > does not fai
   duplicateCount: 0
 }
 
- ✓ tests/unit/api-answers-route.test.ts (11 tests) 62ms
- ✓ tests/unit/api-host-live-engine-routes.test.ts (17 tests) 71ms
+ ✓ tests/unit/api-answers-route.test.ts (11 tests) 56ms
+ ✓ tests/component/OctoberTVWorld.test.tsx (22 tests) 594ms
+ ✓ tests/unit/api-host-live-engine-routes.test.ts (17 tests) 70ms
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > returns only schema-valid questions and drops the rest (does not throw on bad items)
 [generateQuestions] calling claude-sonnet-4-6 topic="US states" timeoutMs=60000
-[generateQuestions] returned in 0ms
+[generateQuestions] returned in 1ms
 
 stderr | tests/unit/generate-questions.test.ts > generateQuestions > returns only schema-valid questions and drops the rest (does not throw on bad items)
 [generateQuestions] dropped invalid question at index 2: Array must contain exactly 4 element(s); options must be four distinct values
@@ -202,7 +202,7 @@ stdout | tests/unit/generate-questions.test.ts > generateQuestions > requests pr
 
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > forces the emit_questions tool via tool_choice and ships the tool schema
 [generateQuestions] calling claude-sonnet-4-6 topic="anything" timeoutMs=60000
-[generateQuestions] returned in 0ms
+[generateQuestions] returned in 1ms
 
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > asks the API to stream the tool input as it is written (eager_input_streaming)
 [generateQuestions] calling claude-sonnet-4-6 topic="anything" timeoutMs=60000
@@ -219,7 +219,7 @@ stdout | tests/unit/generate-questions.test.ts > generateQuestions > respects a 
 
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > throws when Claude responds without a tool_use block
 [generateQuestions] calling claude-sonnet-4-6 topic="x" timeoutMs=60000
-[generateQuestions] returned in 1ms
+[generateQuestions] returned in 0ms
 
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > throws when the tool input is missing the questions array
 [generateQuestions] calling claude-sonnet-4-6 topic="x" timeoutMs=60000
@@ -241,58 +241,59 @@ stdout | tests/unit/generate-questions.test.ts > generateQuestions > aborts a si
 [generateQuestions] retrying once after mid-stream idle timeout (first attempt failed after 21ms)
 
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > aborts a silent stream after timeoutMs (idle guard) and fails like a timeout
-[generateQuestions] FAILED after 43ms (IdleTimeout): Request timed out: no stream data for 20ms (idle timeout)
+[generateQuestions] FAILED after 42ms (IdleTimeout): Request timed out: no stream data for 20ms (idle timeout)
 
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > leaves a stalled connection to the SDK's own timeout and retries
 [generateQuestions] calling claude-sonnet-4-6 topic="No headers yet" timeoutMs=20
 
- ✓ tests/component/DecemberScreens.test.tsx (20 tests) 424ms
+ ✓ tests/unit/useRoom-host-tv-key-lifecycle.test.tsx (6 tests) 27ms
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > leaves a stalled connection to the SDK's own timeout and retries
-[generateQuestions] FAILED after 82ms (Error): Request was aborted.
+[generateQuestions] FAILED after 81ms (Error): Request was aborted.
 
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > keeps a slow but steady stream alive (every event re-arms the guard)
 [generateQuestions] calling claude-sonnet-4-6 topic="Steady" timeoutMs=25
 
- ✓ tests/unit/useRoom-host-tv-key-lifecycle.test.tsx (6 tests) 27ms
- ✓ tests/unit/email-codes.test.ts (24 tests) 11ms
- ✓ tests/unit/generate-questions.test.ts (16 tests) 221ms
+ ✓ tests/component/DecemberScreens.test.tsx (20 tests) 461ms
+ ✓ tests/unit/email-codes.test.ts (24 tests) 14ms
 stdout | tests/unit/generate-questions.test.ts > generateQuestions > keeps a slow but steady stream alive (every event re-arms the guard)
-[generateQuestions] returned in 87ms
+[generateQuestions] returned in 89ms
 
- ✓ tests/unit/api-night-preflight.test.ts (21 tests) 22ms
- ✓ tests/unit/diagnostics-client-hooks.test.tsx (23 tests) 573ms
- ✓ tests/component/HostSetupPickClient-paused-false-alarm.test.tsx (16 tests) 1951ms
-   ✓ pick screen: paused screen only for a build that is really stopped > (d) the job row goes missing for 6 minutes while calm text shows: the paused screen comes back 403ms
-   ✓ pick screen: paused screen only for a build that is really stopped > (f) a healthy attempt 2 with fresh heartbeats for 8 minutes never shows the paused screen 427ms
- ✓ tests/unit/september-first-cool-front.test.tsx (13 tests) 208ms
+ ✓ tests/unit/generate-questions.test.ts (16 tests) 220ms
+ ✓ tests/unit/api-night-preflight.test.ts (21 tests) 25ms
+ ✓ tests/unit/diagnostics-client-hooks.test.tsx (23 tests) 578ms
+ ✓ tests/component/HostSetupPickClient-paused-false-alarm.test.tsx (16 tests) 2000ms
+   ✓ pick screen: paused screen only for a build that is really stopped > (d) the job row goes missing for 6 minutes while calm text shows: the paused screen comes back 367ms
+   ✓ pick screen: paused screen only for a build that is really stopped > (f) a healthy attempt 2 with fresh heartbeats for 8 minutes never shows the paused screen 431ms
+ ✓ tests/unit/september-first-cool-front.test.tsx (13 tests) 233ms
 stderr | tests/unit/verify-answers.test.ts > verifyAnswers > drops an index that remains duplicated through every retry
 [verifyAnswers] verifier returned 0/1 verdicts after 3 attempts; the 1 unverified will be dropped
 
 stderr | tests/unit/verify-answers.test.ts > verifyAnswers > degrades gracefully — returns partial (never throws) when verdicts stay incomplete
 [verifyAnswers] verifier returned 2/3 verdicts after 3 attempts; the 1 unverified will be dropped
 
+ ✓ tests/unit/useRoom-player-signed-snapshot.test.tsx (9 tests) 561ms
 stdout | tests/unit/verify-answers.test.ts > verifyAnswers > verifies all chunks concurrently — wall-clock collapses to the slowest chunk
-[verify-perf] 20q → 4 chunks: peak concurrency 4, wall-clock 42ms (sequential would be ~160ms)
+[verify-perf] 20q → 4 chunks: peak concurrency 4, wall-clock 40ms (sequential would be ~160ms)
 
  ✓ tests/unit/verify-answers.test.ts (16 tests) 47ms
- ✓ tests/unit/useRoom-player-signed-snapshot.test.tsx (9 tests) 558ms
- ✓ tests/unit/collect-verified-questions.test.ts (20 tests) 17ms
- ✓ tests/unit/useTVRoom-snapshot-lifecycle.test.tsx (9 tests) 670ms
- ✓ tests/unit/api-category-create.test.ts (11 tests) 30ms
- ✓ tests/component/DecemberTVWorld.test.tsx (15 tests) 552ms
- ✓ tests/component/TVLifecycleStateMachine.test.tsx (11 tests) 260ms
- ✓ tests/component/PlayerJoinNameCap.test.tsx (18 tests) 220ms
- ✓ tests/component/DecemberPhone.test.tsx (18 tests) 771ms
-   ✓ your strand (December phones) > no fetch, no Image, no <img>, no downloaded url() on any December screen 416ms
- ✓ tests/unit/useGenerationStatus.test.tsx (21 tests) 587ms
- ✓ tests/unit/player-answer-signed-refresh.test.tsx (12 tests) 3361ms
-   ✓ player answer signed snapshot refresh > keeps the choice on screen and says it is retrying when the send does not go through 1456ms
-   ✓ player answer signed snapshot refresh > when the question closes with the answer never confirmed, says so plainly and stops trying 1525ms
- ✓ tests/unit/api-question-resolve-route.test.ts (11 tests) 37ms
- ✓ tests/unit/diagnostics-host-session.test.ts (15 tests) 16ms
- ✓ tests/component/HostGenEdit.test.tsx (14 tests) 408ms
- ✓ tests/component/HostGenEditRewriteFact.test.tsx (6 tests) 905ms
- ✓ tests/unit/api-auth-set-password.test.ts (16 tests) 33ms
+ ✓ tests/unit/collect-verified-questions.test.ts (20 tests) 18ms
+ ✓ tests/unit/useTVRoom-snapshot-lifecycle.test.tsx (9 tests) 662ms
+ ✓ tests/unit/api-category-create.test.ts (11 tests) 67ms
+ ✓ tests/component/DecemberTVWorld.test.tsx (15 tests) 615ms
+ ✓ tests/component/TVLifecycleStateMachine.test.tsx (11 tests) 259ms
+ ✓ tests/unit/player-answer-signed-refresh.test.tsx (12 tests) 3327ms
+   ✓ player answer signed snapshot refresh > keeps the choice on screen and says it is retrying when the send does not go through 1434ms
+   ✓ player answer signed snapshot refresh > when the question closes with the answer never confirmed, says so plainly and stops trying 1520ms
+ ✓ tests/component/DecemberPhone.test.tsx (18 tests) 829ms
+   ✓ your strand (December phones) > no fetch, no Image, no <img>, no downloaded url() on any December screen 436ms
+ ✓ tests/component/PlayerJoinNameCap.test.tsx (18 tests) 249ms
+ ✓ tests/unit/useGenerationStatus.test.tsx (21 tests) 579ms
+ ✓ tests/unit/api-question-resolve-route.test.ts (11 tests) 70ms
+ ✓ tests/component/HostGenEdit.test.tsx (14 tests) 417ms
+ ✓ tests/unit/diagnostics-host-session.test.ts (15 tests) 13ms
+ ✓ tests/component/HostGenEditRewriteFact.test.tsx (6 tests) 1019ms
+ ✓ tests/unit/api-auth-set-password.test.ts (16 tests) 38ms
+ ✓ tests/unit/live-show.test.ts (27 tests) 21ms
 stdout | tests/unit/api-resolve-route.test.ts > resilient POST /api/questions/[id]/resolve > delegates only to the authoritative due-finalizer and broadcasts a fresh resolution
 {
   event: 'live_answer_health',
@@ -340,11 +341,10 @@ stdout | tests/unit/api-resolve-route.test.ts > resilient POST /api/questions/[i
   resultCode: 'not_due'
 }
 
- ✓ tests/unit/api-resolve-route.test.ts (6 tests) 63ms
- ✓ tests/unit/live-show.test.ts (27 tests) 18ms
- ✓ tests/unit/live-screen-placeholders.test.tsx (16 tests) 193ms
- ✓ tests/unit/diagnostics-tv-pass.test.tsx (18 tests) 76ms
- ✓ tests/unit/api-add-latecomer.test.ts (9 tests) 51ms
+ ✓ tests/unit/api-resolve-route.test.ts (6 tests) 56ms
+ ✓ tests/unit/live-screen-placeholders.test.tsx (16 tests) 223ms
+ ✓ tests/unit/diagnostics-tv-pass.test.tsx (18 tests) 80ms
+ ✓ tests/unit/api-add-latecomer.test.ts (9 tests) 49ms
 stdout | tests/unit/api-public-finalize-route.test.ts > POST /api/room/[code]/plays/[playId]/finalize > accepts only opaque run identity and calls the database-owned finalizer
 {
   event: 'live_answer_health',
@@ -394,17 +394,20 @@ stdout | tests/unit/api-public-finalize-route.test.ts > POST /api/room/[code]/pl
   resolutionReason: 'timer'
 }
 
- ✓ tests/unit/api-public-finalize-route.test.ts (7 tests) 46ms
- ✓ tests/component/HostSetupPickClient-image-choice.test.tsx (6 tests) 623ms
+ ✓ tests/unit/api-public-finalize-route.test.ts (7 tests) 68ms
+ ✓ tests/component/HostSetupPickClient-image-choice.test.tsx (6 tests) 665ms
  ✓ tests/unit/difficulty.test.ts (18 tests) 8ms
- ✓ tests/unit/december-lights.test.ts (23 tests) 14ms
- ✓ tests/unit/api-image-upload-versioning.test.ts (8 tests) 14ms
- ✓ tests/component/HostGameStatus.test.tsx (23 tests) 150ms
- ✓ tests/unit/resolveTheme.test.ts (25 tests) 3ms
+ ✓ tests/unit/december-lights.test.ts (23 tests) 20ms
+ ✓ tests/unit/api-image-upload-versioning.test.ts (8 tests) 22ms
+ ✓ tests/component/HostGameStatus.test.tsx (23 tests) 137ms
+ ✓ tests/component/HostGenLoadingTracker.test.tsx (14 tests) 231ms
+ ✓ tests/unit/resolveTheme.test.ts (25 tests) 4ms
  ✓ tests/unit/question-engine.test.ts (19 tests) 51ms
- ✓ tests/component/HostGenLoadingTracker.test.tsx (14 tests) 234ms
- ✓ tests/unit/november-phone.test.ts (20 tests) 5ms
- ✓ tests/unit/lobbyTopics.test.ts (18 tests) 4ms
+ ✓ tests/unit/november-phone.test.ts (20 tests) 11ms
+ ✓ tests/unit/live-answer-event-projection.test.ts (15 tests) 8ms
+ ✓ tests/unit/live-answer-rpc-result.test.ts (8 tests) 9ms
+ ✓ tests/unit/answer-submit.test.tsx (16 tests) 718ms
+ ✓ tests/unit/lobbyTopics.test.ts (18 tests) 3ms
 stderr | tests/component/HostLiveConsoleClient.stale-counts.test.tsx > HostLiveConsoleClient — stale lock/score counts > a failed read must not overwrite a good count with zero
 [host] answers read failed: permission denied for table answers
 
@@ -414,27 +417,25 @@ stderr | tests/component/HostLiveConsoleClient.stale-counts.test.tsx > HostLiveC
 stderr | tests/component/HostLiveConsoleClient.stale-counts.test.tsx > HostLiveConsoleClient — stale lock/score counts > a failed read must not overwrite a good count with zero
 [host] answers read failed: permission denied for table answers
 
- ✓ tests/component/HostLiveConsoleClient.stale-counts.test.tsx (4 tests) 29ms
- ✓ tests/unit/live-answer-event-projection.test.ts (15 tests) 5ms
- ✓ tests/unit/live-answer-rpc-result.test.ts (8 tests) 5ms
- ✓ tests/unit/answer-submit.test.tsx (16 tests) 716ms
- ✓ tests/unit/december-art.test.ts (23 tests) 365ms
- ✓ tests/unit/night-twins.test.ts (12 tests) 4ms
- ✓ tests/unit/api-reveal-route.test.ts (3 tests) 30ms
- ✓ tests/unit/api-category-manual.test.ts (9 tests) 27ms
- ✓ tests/unit/room-magic-hook-broadcast.test.tsx (5 tests) 298ms
- ✓ tests/unit/api-players-name-cap.test.ts (11 tests) 103ms
- ✓ tests/unit/tv-finale-winner-hooks.test.tsx (3 tests) 137ms
- ✓ tests/unit/generation-job.test.ts (16 tests) 9ms
- ✓ tests/unit/api-question-point-value.test.ts (8 tests) 32ms
- ✓ tests/unit/tv-page-hooks.test.tsx (2 tests) 36ms
- ✓ tests/unit/api-admin-password-prompt.test.ts (16 tests) 28ms
- ✓ tests/component/HostGameReady.test.tsx (11 tests) 192ms
- ✓ tests/unit/betweenGames.test.ts (25 tests) 6ms
- ✓ tests/unit/api-room-magic-reactions.test.ts (8 tests) 29ms
- ✓ tests/unit/one-category-per-slot.test.ts (9 tests) 3ms
- ✓ tests/unit/api-nights-create-once.test.ts (10 tests) 43ms
- ✓ tests/component/HostLiveConsoleClient.catch-up.test.tsx (16 tests) 648ms
+ ✓ tests/component/HostLiveConsoleClient.stale-counts.test.tsx (4 tests) 51ms
+ ✓ tests/unit/december-art.test.ts (23 tests) 426ms
+ ✓ tests/unit/api-reveal-route.test.ts (3 tests) 35ms
+ ✓ tests/unit/api-category-manual.test.ts (9 tests) 34ms
+ ✓ tests/unit/night-twins.test.ts (12 tests) 7ms
+ ✓ tests/unit/room-magic-hook-broadcast.test.tsx (5 tests) 289ms
+ ✓ tests/unit/api-players-name-cap.test.ts (11 tests) 100ms
+ ✓ tests/unit/tv-finale-winner-hooks.test.tsx (3 tests) 177ms
+ ✓ tests/unit/api-question-point-value.test.ts (8 tests) 43ms
+ ✓ tests/unit/generation-job.test.ts (16 tests) 5ms
+ ✓ tests/unit/tv-page-hooks.test.tsx (2 tests) 34ms
+ ✓ tests/unit/api-admin-password-prompt.test.ts (16 tests) 21ms
+ ✓ tests/component/HostGameReady.test.tsx (11 tests) 218ms
+ ✓ tests/unit/betweenGames.test.ts (25 tests) 3ms
+ ✓ tests/unit/api-room-magic-reactions.test.ts (8 tests) 32ms
+ ✓ tests/unit/one-category-per-slot.test.ts (9 tests) 6ms
+ ✓ tests/unit/api-nights-create-once.test.ts (10 tests) 64ms
+ ✓ tests/component/HostLiveConsoleClient.catch-up.test.tsx (16 tests) 661ms
+ ✓ tests/unit/password-gate.test.ts (44 tests) 7ms
 stderr | tests/component/PlayerQuestionInPlaceLock.test.tsx > PlayerQuestion in-place lock > may: the tap keeps the same question text, strip and four cards (no remount)
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -461,7 +462,7 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/component/PlayerQuestionInPlaceLock.test.tsx (22 tests) 416ms
+ ✓ tests/component/PlayerQuestionInPlaceLock.test.tsx (22 tests) 420ms
 stderr | tests/component/PlayerLockedSendStates.test.tsx > PlayerLocked send status > may > sending: says the right thing and keeps the choice and the four answers
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -592,26 +593,24 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/component/PlayerLockedSendStates.test.tsx (89 tests) 807ms
- ✓ tests/unit/password-gate.test.ts (44 tests) 8ms
- ✓ tests/unit/useSectionCompleteCelebration.test.ts (9 tests) 22ms
- ✓ tests/unit/player-name-cleanup.test.ts (62 tests) 16ms
- ✓ tests/component/NovemberPhoneArrive.test.tsx (13 tests) 239ms
- ✓ tests/unit/api-category-delete.test.ts (9 tests) 23ms
- ✓ tests/unit/api-open-night-route.test.ts (6 tests) 35ms
- ✓ tests/unit/live-answer-telemetry.test.ts (17 tests) 7ms
- ✓ tests/unit/HostHomeClient-double-tap.test.tsx (9 tests) 574ms
- ✓ tests/component/OctoberFlamingHeadGuard.test.tsx (2 tests) 224ms
+ ✓ tests/component/PlayerLockedSendStates.test.tsx (89 tests) 871ms
+ ✓ tests/unit/useSectionCompleteCelebration.test.ts (9 tests) 28ms
+ ✓ tests/unit/player-name-cleanup.test.ts (62 tests) 26ms
+ ✓ tests/unit/api-open-night-route.test.ts (6 tests) 44ms
+ ✓ tests/unit/api-category-delete.test.ts (9 tests) 26ms
+ ✓ tests/component/NovemberPhoneArrive.test.tsx (13 tests) 254ms
+ ✓ tests/unit/live-answer-telemetry.test.ts (17 tests) 8ms
+ ✓ tests/unit/HostHomeClient-double-tap.test.tsx (9 tests) 571ms
+ ✓ tests/component/OctoberFlamingHeadGuard.test.tsx (2 tests) 254ms
  ✓ tests/unit/thunder.test.ts (8 tests | 5 skipped) 7ms
- ✓ tests/unit/roomSnapshotPayload.test.ts (9 tests) 4ms
- ✓ tests/unit/game-delivery-api.test.ts (6 tests) 20ms
- ✓ tests/unit/api-auth-sign-in-once.test.ts (21 tests) 9ms
- ✓ tests/unit/HostSetupTopicClient-initial-topic.test.tsx (6 tests) 323ms
- ✓ tests/component/HostScores.test.tsx (19 tests) 422ms
- ✓ tests/unit/diagnostics-deadline.test.ts (11 tests) 15ms
- ✓ tests/unit/december-block-layout.test.ts (91 tests) 258ms
- ✓ tests/component/HostMobileLayout.test.tsx (16 tests) 698ms
- ✓ tests/component/HostGenPickRename.test.tsx (7 tests) 166ms
+ ✓ tests/unit/roomSnapshotPayload.test.ts (9 tests) 6ms
+ ✓ tests/unit/api-auth-sign-in-once.test.ts (21 tests) 4ms
+ ✓ tests/unit/game-delivery-api.test.ts (6 tests) 22ms
+ ✓ tests/unit/HostSetupTopicClient-initial-topic.test.tsx (6 tests) 286ms
+ ✓ tests/component/HostScores.test.tsx (19 tests) 455ms
+ ✓ tests/unit/diagnostics-deadline.test.ts (11 tests) 9ms
+ ✓ tests/component/HostMobileLayout.test.tsx (16 tests) 677ms
+ ✓ tests/unit/december-block-layout.test.ts (91 tests) 231ms
 stderr | tests/component/OctoberPatchCanvas.test.tsx > October patch canvas > stops and reports when drawing throws inside the animation loop
 [theme] "october:patch" stopped drawing after an error; the game keeps going. Error: drawImage exploded
     at Proxy.<anonymous> (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/tests/component/OctoberPatchCanvas.test.tsx:24:39)
@@ -624,17 +623,17 @@ stderr | tests/component/OctoberPatchCanvas.test.tsx > October patch canvas > st
     at listOnTimeout (node:internal/timers:685:17)
     at processTimers (node:internal/timers:618:7)
 
- ✓ tests/component/OctoberPatchCanvas.test.tsx (9 tests) 789ms
- ✓ tests/unit/generation-progress.test.ts (7 tests) 9ms
- ✓ tests/unit/december-tv-look.test.ts (15 tests) 12ms
- ✓ tests/unit/live-answer-broadcast.test.ts (5 tests) 5ms
- ✓ tests/component/HostAnswerResult.test.tsx (18 tests) 352ms
- ✓ tests/unit/pyrotechnics-beat.test.tsx (18 tests) 16ms
- ✓ tests/unit/november-harvest.test.ts (15 tests) 7ms
- ✓ tests/unit/useAutoFitText.test.tsx (13 tests) 18ms
- ✓ tests/unit/api-public-player-error-boundary.test.ts (4 tests) 72ms
- ✓ tests/unit/set-password-walkthrough.test.tsx (11 tests) 232ms
- ✓ tests/unit/device-session.test.tsx (8 tests) 95ms
+ ✓ tests/component/HostGenPickRename.test.tsx (7 tests) 210ms
+ ✓ tests/component/OctoberPatchCanvas.test.tsx (9 tests) 791ms
+ ✓ tests/component/HostAnswerResult.test.tsx (18 tests) 204ms
+ ✓ tests/unit/generation-progress.test.ts (7 tests) 8ms
+ ✓ tests/unit/december-tv-look.test.ts (15 tests) 4ms
+ ✓ tests/unit/live-answer-broadcast.test.ts (5 tests) 6ms
+ ✓ tests/unit/pyrotechnics-beat.test.tsx (18 tests) 17ms
+ ✓ tests/unit/november-harvest.test.ts (15 tests) 8ms
+ ✓ tests/unit/useAutoFitText.test.tsx (13 tests) 23ms
+ ✓ tests/unit/api-public-player-error-boundary.test.ts (4 tests) 58ms
+ ✓ tests/unit/set-password-walkthrough.test.tsx (11 tests) 220ms
 stderr | tests/unit/august-notebook-theme.test.tsx > August · the bonfire > gives no other month embers
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -648,46 +647,39 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/unit/august-notebook-theme.test.tsx (14 tests) 290ms
- ✓ tests/unit/fetchWithRetry.test.ts (10 tests) 35ms
- ✓ tests/unit/api-admin-question-engine.test.ts (9 tests) 18ms
- ✓ tests/component/TVScoreboardMarquee.test.tsx (11 tests) 188ms
+ ✓ tests/unit/august-notebook-theme.test.tsx (14 tests) 249ms
+ ✓ tests/unit/fetchWithRetry.test.ts (10 tests) 16ms
+ ✓ tests/unit/device-session.test.tsx (8 tests) 92ms
+ ✓ tests/unit/api-admin-question-engine.test.ts (9 tests) 17ms
+ ✓ tests/component/HostGenManualEntry.test.tsx (7 tests) 1196ms
+   ✓ HostGenManualEntry > calls onSubmit with cleaned values in row order when all 7 are valid 360ms
+ ✓ tests/component/TVScoreboardMarquee.test.tsx (11 tests) 138ms
  ✓ tests/unit/api-diag-cleanup-route.test.ts (8 tests) 11ms
- ✓ tests/component/HostGenManualEntry.test.tsx (7 tests) 1517ms
-   ✓ HostGenManualEntry > calls onSubmit with cleaned values in row order when all 7 are valid 504ms
- ✓ tests/unit/api-category-create-retopic.test.ts (6 tests) 30ms
- ✓ tests/unit/diagnostics-classify.test.ts (8 tests) 6ms
- ✓ tests/component/NovemberPhone.test.tsx (12 tests) 304ms
- ✓ tests/unit/player-name-limit.test.ts (13 tests) 19ms
- ✓ tests/unit/december-phone.test.ts (10 tests) 5ms
- ✓ tests/unit/api-question-photo-clear.test.ts (3 tests) 10ms
- ✓ tests/component/HostLiveConsoleClient.adjustment.test.tsx (2 tests) 213ms
- ✓ tests/component/HostGenError.test.tsx (21 tests) 257ms
- ✓ tests/unit/timer-rings-theme.test.tsx (8 tests) 33ms
- ✓ tests/component/HostGenPickBoard.test.tsx (6 tests) 431ms
- ✓ tests/unit/load-night-picked-questions.test.ts (8 tests) 178ms
- ✓ tests/component/PlayerQuestion.test.tsx (8 tests) 270ms
- ✓ tests/component/NovemberScreens.test.tsx (5 tests) 259ms
- ✓ tests/unit/api-topic-suggestions.test.ts (5 tests) 64ms
- ✓ tests/unit/api-end-early-route.test.ts (3 tests) 51ms
- ✓ tests/unit/player-name-limit-fallback.test.ts (6 tests) 147ms
- ✓ tests/component/TVRoomMagicOverlay.test.tsx (9 tests) 103ms
+ ✓ tests/unit/api-category-create-retopic.test.ts (6 tests) 36ms
+ ✓ tests/unit/diagnostics-classify.test.ts (8 tests) 5ms
+ ✓ tests/unit/player-name-limit.test.ts (13 tests) 15ms
+ ✓ tests/unit/december-phone.test.ts (10 tests) 7ms
+ ✓ tests/component/NovemberPhone.test.tsx (12 tests) 259ms
+ ✓ tests/unit/api-question-photo-clear.test.ts (3 tests) 16ms
+ ✓ tests/component/HostLiveConsoleClient.adjustment.test.tsx (2 tests) 135ms
+ ✓ tests/component/HostGenError.test.tsx (21 tests) 189ms
+ ✓ tests/unit/timer-rings-theme.test.tsx (8 tests) 36ms
+ ✓ tests/component/HostGenPickBoard.test.tsx (6 tests) 362ms
+ ✓ tests/unit/load-night-picked-questions.test.ts (8 tests) 164ms
+ ✓ tests/component/PlayerQuestion.test.tsx (8 tests) 165ms
+ ✓ tests/component/NovemberScreens.test.tsx (5 tests) 212ms
+ ✓ tests/unit/api-topic-suggestions.test.ts (5 tests) 65ms
+ ✓ tests/unit/api-end-early-route.test.ts (3 tests) 45ms
  ✓ tests/unit/row-layout-hook.test.ts (3 tests) 54ms
- ✓ tests/unit/api-delete-player.test.ts (5 tests) 16ms
+ ✓ tests/component/TVRoomMagicOverlay.test.tsx (9 tests) 114ms
+ ✓ tests/unit/player-name-limit-fallback.test.ts (6 tests) 159ms
+ ✓ tests/unit/api-delete-player.test.ts (5 tests) 20ms
+ ✓ tests/unit/june-reveal-beat-mount-timing.test.tsx (2 tests) 99ms
 stderr | tests/unit/admin-users-pagination.test.ts > findAuthUserByEmail > falls back to paging when the function isn't deployed yet
 [admin-users] find_auth_user_by_email missing; paging listUsers instead
 
- ✓ tests/unit/admin-users-pagination.test.ts (9 tests) 9ms
- ✓ tests/unit/june-reveal-beat-mount-timing.test.tsx (2 tests) 112ms
- ✓ tests/unit/lightning-bolt.test.ts (12 tests) 8ms
- ✓ tests/component/HostCommandCenter.test.tsx (5 tests) 108ms
- ✓ tests/unit/api-host-answer-engine-route.test.ts (6 tests) 28ms
- ✓ tests/unit/mergePickedAfterRefetch.test.ts (8 tests) 4ms
-stderr | tests/unit/api-question-fact-blurb-route.test.ts > POST /api/questions/[id]/fact-blurb > surfaces a generation failure instead of writing anything
-[fact-blurb] generation failed: rate limited
-
- ✓ tests/unit/api-question-fact-blurb-route.test.ts (5 tests) 19ms
- ✓ tests/unit/HostHomeClient-mobile-entry.test.tsx (6 tests) 121ms
+ ✓ tests/unit/admin-users-pagination.test.ts (9 tests) 5ms
+ ✓ tests/unit/lightning-bolt.test.ts (12 tests) 5ms
 stderr | tests/unit/trivia-night-marketing.test.tsx > /trivia-night marketing landing > renders the anti-cheat differentiator hook
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -792,66 +784,75 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/unit/trivia-night-marketing.test.tsx (9 tests) 1196ms
+ ✓ tests/unit/trivia-night-marketing.test.tsx (9 tests) 969ms
+ ✓ tests/unit/api-host-answer-engine-route.test.ts (6 tests) 26ms
+ ✓ tests/unit/mergePickedAfterRefetch.test.ts (8 tests) 6ms
+ ✓ tests/component/HostCommandCenter.test.tsx (5 tests) 122ms
+stderr | tests/unit/api-question-fact-blurb-route.test.ts > POST /api/questions/[id]/fact-blurb > surfaces a generation failure instead of writing anything
+[fact-blurb] generation failed: rate limited
+
+ ✓ tests/unit/api-question-fact-blurb-route.test.ts (5 tests) 34ms
+ ✓ tests/unit/HostHomeClient-mobile-entry.test.tsx (6 tests) 129ms
  ✓ tests/unit/question-image-storage.test.ts (13 tests) 10ms
- ✓ tests/unit/generationFailureMessages.test.ts (14 tests) 3ms
- ✓ tests/unit/question-generation-report.test.ts (3 tests) 5ms
- ✓ tests/unit/useAllLockedAutoReveal.test.tsx (7 tests) 21ms
+ ✓ tests/unit/generationFailureMessages.test.ts (14 tests) 7ms
+ ✓ tests/unit/question-generation-report.test.ts (3 tests) 15ms
+ ✓ tests/unit/useAllLockedAutoReveal.test.tsx (7 tests) 58ms
  ✓ tests/unit/game-locks-presentation-boundary.test.ts (5 tests) 29ms
- ✓ tests/unit/game-delivery.test.ts (9 tests) 3ms
- ✓ tests/unit/connection-status.test.tsx (11 tests) 19ms
- ✓ tests/component/HostLiveConsole.test.tsx (4 tests) 267ms
- ✓ tests/component/host-inline-tv-lock-reconciliation.test.tsx (1 test) 67ms
- ✓ tests/unit/api-question-photos-route.test.ts (6 tests) 16ms
- ✓ tests/unit/ai-prompts.test.ts (15 tests) 4ms
- ✓ tests/unit/room-code.test.ts (20 tests) 12ms
- ✓ tests/unit/tv-venue-truthfulness.test.tsx (5 tests) 138ms
- ✓ tests/unit/api-surface-observe.test.ts (5 tests) 25ms
- ✓ tests/unit/tv-snapshot-room-magic.test.ts (3 tests) 21ms
- ✓ tests/unit/player-between-games.test.tsx (8 tests) 150ms
- ✓ tests/unit/useAnswerSubmit-confirmed.test.tsx (6 tests) 307ms
+ ✓ tests/unit/game-delivery.test.ts (9 tests) 4ms
+ ✓ tests/unit/connection-status.test.tsx (11 tests) 29ms
+ ✓ tests/component/HostLiveConsole.test.tsx (4 tests) 263ms
+ ✓ tests/component/host-inline-tv-lock-reconciliation.test.tsx (1 test) 72ms
+ ✓ tests/unit/ai-prompts.test.ts (15 tests) 7ms
+ ✓ tests/unit/api-question-photos-route.test.ts (6 tests) 28ms
+ ✓ tests/unit/tv-venue-truthfulness.test.tsx (5 tests) 282ms
+ ✓ tests/unit/room-code.test.ts (20 tests) 16ms
+ ✓ tests/unit/api-surface-observe.test.ts (5 tests) 38ms
+ ✓ tests/unit/tv-snapshot-room-magic.test.ts (3 tests) 17ms
+ ✓ tests/unit/player-between-games.test.tsx (8 tests) 252ms
+ ✓ tests/component/DecemberBlockCanvas.test.tsx (53 tests) 16928ms
+   ✓ December block canvas > lite draws every mood without snow or confetti 311ms
+   ✓ December block canvas > departed player's strand disappears, others keep moods 711ms
+   ✓ December block canvas > smoke sparks stay within 60 lines a frame 572ms
+   ✓ December block canvas: the strands look the same however they are drawn > 41 players asking (locked in and waiting): every bulb and glow at its point, in its colour and brightness 1887ms
+   ✓ December block canvas: a steady frame stays cheap > at 41 players asking: at most 80 pictures a frame, and fewer still in lite 4119ms
+   ✓ December block canvas: a kept block shows every change > on one warm canvas: a lock-in, a new leader and the drop to lite each show, and only where they should 5328ms
+ ✓ tests/unit/useAnswerSubmit-confirmed.test.tsx (6 tests) 294ms
  ✓ tests/unit/all-locked-auto-reveal.test.ts (8 tests) 4ms
- ✓ tests/unit/generation-effects.test.ts (7 tests) 23ms
- ✓ tests/unit/YearInOneTouch.test.tsx (5 tests) 291ms
- ✓ tests/unit/api-generate-paywall.test.ts (3 tests) 15ms
- ✓ tests/unit/api-advance-route.test.ts (3 tests) 44ms
- ✓ tests/unit/pickFlowMessages.test.ts (14 tests) 5ms
- ✓ tests/unit/HostHomeClient-whats-new.test.tsx (9 tests) 142ms
- ✓ tests/component/HostSetupRoomMagicToggle.test.tsx (5 tests) 156ms
- ✓ tests/component/DecemberBlockCanvas.test.tsx (53 tests) 17648ms
-   ✓ December block canvas > departed player's strand disappears, others keep moods 657ms
-   ✓ December block canvas > smoke sparks stay within 60 lines a frame 571ms
-   ✓ December block canvas: the strands look the same however they are drawn > 41 players asking (locked in and waiting): every bulb and glow at its point, in its colour and brightness 1900ms
-   ✓ December block canvas: a steady frame stays cheap > at 41 players asking: at most 80 pictures a frame, and fewer still in lite 4120ms
-   ✓ December block canvas: a kept block shows every change > on one warm canvas: a lock-in, a new leader and the drop to lite each show, and only where they should 6132ms
- ✓ tests/component/HostGenImageSwap.test.tsx (4 tests) 237ms
+ ✓ tests/unit/HostHomeClient-whats-new.test.tsx (9 tests) 198ms
+ ✓ tests/unit/generation-effects.test.ts (7 tests) 5ms
+ ✓ tests/unit/YearInOneTouch.test.tsx (5 tests) 135ms
+ ✓ tests/unit/api-advance-route.test.ts (3 tests) 61ms
+ ✓ tests/unit/api-generate-paywall.test.ts (3 tests) 17ms
+ ✓ tests/unit/pickFlowMessages.test.ts (14 tests) 4ms
+ ✓ tests/component/HostSetupRoomMagicToggle.test.tsx (5 tests) 206ms
  ✓ tests/unit/welcomeChime.test.ts (5 tests | 3 skipped) 4ms
- ✓ tests/unit/game-console.test.ts (9 tests) 6ms
+ ✓ tests/unit/game-console.test.ts (9 tests) 3ms
+ ✓ tests/component/HostGenImageSwap.test.tsx (4 tests) 145ms
+ ✓ tests/component/ThemeLayerBoundary.test.tsx (5 tests) 118ms
  ✓ tests/unit/device-cookie.test.ts (14 tests) 3ms
- ✓ tests/unit/api-reset-night.test.ts (5 tests) 62ms
- ✓ tests/component/ThemeLayerBoundary.test.tsx (5 tests) 237ms
- ✓ tests/unit/send-code-email.test.ts (5 tests) 7ms
- ✓ tests/component/HostSetupPickClient-auto-resume.test.tsx (2 tests) 243ms
- ✓ tests/unit/timer.test.ts (13 tests) 4ms
- ✓ tests/unit/room-to-tv-snapshot-doubled-slot-loading.test.ts (3 tests) 5ms
- ✓ tests/unit/api-stripe-checkout.test.ts (4 tests) 25ms
- ✓ tests/unit/api-room-magic-toggle.test.ts (5 tests) 40ms
- ✓ tests/unit/diagnostics-auth-marks.test.ts (9 tests) 11ms
- ✓ tests/component/HostPhoneBoard.test.tsx (3 tests) 221ms
- ✓ tests/unit/room-to-tv-snapshot-house-lights.test.ts (1 test) 4ms
- ✓ tests/unit/live-answer-projections.test.ts (5 tests) 2ms
- ✓ tests/unit/prod-smoke-budget.test.ts (5 tests) 7ms
- ✓ tests/unit/host-home-twin-fallback.test.ts (3 tests) 5ms
- ✓ tests/unit/auto-attach-photo.test.ts (4 tests) 3ms
- ✓ tests/component/HostAdminQuestionEngine.test.tsx (3 tests) 173ms
- ✓ tests/unit/api-join-game-route.test.ts (2 tests) 30ms
- ✓ tests/unit/founder-build-game-reused-night.test.ts (3 tests) 9ms
- ✓ tests/unit/player-locked-live-count.test.tsx (9 tests) 288ms
- ✓ tests/unit/useRevalidateOnFocus.test.ts (7 tests) 21ms
- ✓ tests/component/PalettePeek.test.tsx (8 tests) 507ms
- ✓ tests/unit/roomFallbackStore.test.ts (5 tests) 13ms
+ ✓ tests/unit/send-code-email.test.ts (5 tests) 4ms
+ ✓ tests/unit/api-reset-night.test.ts (5 tests) 52ms
+ ✓ tests/component/HostSetupPickClient-auto-resume.test.tsx (2 tests) 253ms
+ ✓ tests/unit/timer.test.ts (13 tests) 9ms
+ ✓ tests/unit/room-to-tv-snapshot-doubled-slot-loading.test.ts (3 tests) 3ms
+ ✓ tests/unit/api-stripe-checkout.test.ts (4 tests) 14ms
+ ✓ tests/unit/api-room-magic-toggle.test.ts (5 tests) 43ms
+ ✓ tests/unit/diagnostics-auth-marks.test.ts (9 tests) 4ms
+ ✓ tests/unit/room-to-tv-snapshot-house-lights.test.ts (1 test) 5ms
+ ✓ tests/component/HostPhoneBoard.test.tsx (3 tests) 287ms
+ ✓ tests/unit/live-answer-projections.test.ts (5 tests) 3ms
+ ✓ tests/unit/prod-smoke-budget.test.ts (5 tests) 3ms
+ ✓ tests/unit/host-home-twin-fallback.test.ts (3 tests) 3ms
+ ✓ tests/unit/api-join-game-route.test.ts (2 tests) 31ms
+ ✓ tests/unit/founder-build-game-reused-night.test.ts (3 tests) 5ms
+ ✓ tests/component/HostAdminQuestionEngine.test.tsx (3 tests) 162ms
+ ✓ tests/unit/auto-attach-photo.test.ts (4 tests) 6ms
+ ✓ tests/unit/player-locked-live-count.test.tsx (9 tests) 281ms
+ ✓ tests/unit/useRevalidateOnFocus.test.ts (7 tests) 20ms
+ ✓ tests/component/PalettePeek.test.tsx (8 tests) 472ms
+ ✓ tests/unit/roomFallbackStore.test.ts (5 tests) 18ms
 stdout | tests/unit/generate-fact-blurb.test.ts > generateFactBlurb > returns the emitted blurb
-[generateFactBlurb] claude-sonnet-4-6 returned in 0ms
+[generateFactBlurb] claude-sonnet-4-6 returned in 1ms
 
 stdout | tests/unit/generate-fact-blurb.test.ts > generateFactBlurb > sends the question, its options, and the CORRECT answer spelled out
 [generateFactBlurb] claude-sonnet-4-6 returned in 0ms
@@ -868,6 +869,7 @@ stdout | tests/unit/generate-fact-blurb.test.ts > generateFactBlurb > returns nu
 stderr | tests/unit/generate-fact-blurb.test.ts > generateFactBlurb > returns null when the blurb is too long for the PATCH that will store it
 [generateFactBlurb] rejected blurb: String must contain at most 280 character(s)
 
+ ✓ tests/unit/generate-fact-blurb.test.ts (6 tests) 7ms
 stdout | tests/unit/generate-fact-blurb.test.ts > generateFactBlurb > returns null on an empty or non-string blurb
 [generateFactBlurb] claude-sonnet-4-6 returned in 0ms
 [generateFactBlurb] claude-sonnet-4-6 returned in 0ms
@@ -885,19 +887,19 @@ stderr | tests/unit/generate-fact-blurb.test.ts > generateFactBlurb > returns nu
 stdout | tests/unit/generate-fact-blurb.test.ts > generateFactBlurb > does not use Haiku by default — this string is read out as truth
 [generateFactBlurb] claude-sonnet-4-6 returned in 0ms
 
- ✓ tests/unit/generate-fact-blurb.test.ts (6 tests) 4ms
  ✓ tests/unit/api-stripe-webhook.test.ts (3 tests) 10ms
- ✓ tests/component/ResetGameConfirmModal.test.tsx (8 tests) 116ms
- ✓ tests/unit/HostDashboard.test.tsx (7 tests) 126ms
- ✓ tests/unit/useRoomRoutePoll.test.tsx (4 tests) 32ms
- ✓ tests/component/HostBetweenGames.test.tsx (18 tests) 260ms
- ✓ tests/unit/useFreshnessWatchdog.test.tsx (3 tests) 16ms
+ ✓ tests/component/ResetGameConfirmModal.test.tsx (8 tests) 159ms
+ ✓ tests/component/HostBetweenGames.test.tsx (18 tests) 211ms
+ ✓ tests/unit/useRoomRoutePoll.test.tsx (4 tests) 31ms
+ ✓ tests/unit/useFreshnessWatchdog.test.tsx (3 tests) 25ms
+ ✓ tests/unit/HostDashboard.test.tsx (7 tests) 168ms
  ✓ tests/unit/scramble.test.ts (8 tests) 10ms
- ✓ tests/unit/fact-blurb-staleness.test.ts (10 tests) 10ms
- ✓ tests/unit/boardReorder.test.ts (8 tests) 5ms
- ✓ tests/component/ThemeSafetyNet-effects.test.tsx (3 tests) 20ms
- ✓ tests/component/HostPhoneLive.test.tsx (30 tests) 382ms
- ✓ tests/unit/score.test.ts (14 tests) 2ms
+ ✓ tests/unit/fact-blurb-staleness.test.ts (10 tests) 4ms
+ ✓ tests/component/ThemeSafetyNet-effects.test.tsx (3 tests) 30ms
+ ✓ tests/unit/boardReorder.test.ts (8 tests) 11ms
+ ✓ tests/component/HostPhoneLive.test.tsx (30 tests) 317ms
+ ✓ tests/unit/entitlements.test.ts (9 tests) 4ms
+ ✓ tests/component/HostAdminPasswordConfirm.test.tsx (3 tests) 151ms
 stderr | tests/component/OctoberPhone.test.tsx > your pumpkin (October phones) > never appears on any other theme
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1010,22 +1012,23 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/component/OctoberPhone.test.tsx (8 tests) 564ms
-   ✓ your pumpkin (October phones) > never appears on any other theme 313ms
- ✓ tests/unit/entitlements.test.ts (9 tests) 7ms
- ✓ tests/unit/password-after-show-note.test.tsx (6 tests) 87ms
- ✓ tests/component/HostAdminPasswordConfirm.test.tsx (3 tests) 212ms
- ✓ tests/unit/test-seed-night-new-night.test.ts (2 tests) 32ms
- ✓ tests/unit/theme.test.ts (11 tests) 8ms
- ✓ tests/unit/lockInCeremony-theme.test.ts (9 tests) 7ms
- ✓ tests/component/RoomMagicReactionControls.test.tsx (5 tests) 152ms
+ ✓ tests/component/OctoberPhone.test.tsx (8 tests) 644ms
+   ✓ your pumpkin (October phones) > never appears on any other theme 406ms
+ ✓ tests/unit/password-after-show-note.test.tsx (6 tests) 62ms
+ ✓ tests/unit/score.test.ts (14 tests) 5ms
+ ✓ tests/unit/test-seed-night-new-night.test.ts (2 tests) 30ms
+ ✓ tests/unit/theme.test.ts (11 tests) 9ms
+ ✓ tests/unit/lockInCeremony-theme.test.ts (9 tests) 2ms
+ ✓ tests/component/RoomMagicReactionControls.test.tsx (5 tests) 132ms
  ✓ tests/unit/player-room-signed-snapshot-boundary.test.ts (6 tests) 4ms
- ✓ tests/component/PlayerRevealRoomMagic.test.tsx (6 tests) 172ms
- ✓ tests/unit/mocks.test.ts (3 tests) 46ms
- ✓ tests/unit/HostHomeClient-reset-kept-count.test.tsx (1 test) 125ms
+ ✓ tests/unit/mocks.test.ts (3 tests) 26ms
+ ✓ tests/component/PlayerRevealRoomMagic.test.tsx (6 tests) 170ms
+ ✓ tests/unit/HostHomeClient-reset-kept-count.test.tsx (1 test) 133ms
  ✓ tests/unit/pickQuestionsAtomic.test.ts (2 tests) 10ms
- ✓ tests/unit/serialize-board-question.test.ts (6 tests) 4ms
- ✓ tests/unit/api-theme-change.test.ts (2 tests) 31ms
+ ✓ tests/unit/serialize-board-question.test.ts (6 tests) 6ms
+ ✓ tests/unit/api-theme-change.test.ts (2 tests) 25ms
+ ✓ tests/unit/reset-preview-one-per-slot.test.ts (1 test) 12ms
+ ✓ tests/unit/pyrotechnics-component.test.tsx (5 tests) 104ms
 stderr | tests/component/TVQuestion-marquee-swap.test.tsx > TVQuestion bottom-strip swap > never renders a moving scoreboard during the question
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1039,20 +1042,19 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/component/TVQuestion-marquee-swap.test.tsx (5 tests) 208ms
- ✓ tests/unit/reset-preview-one-per-slot.test.ts (1 test) 12ms
- ✓ tests/unit/pyrotechnics-component.test.tsx (5 tests) 73ms
- ✓ tests/unit/host-live-mobile-route.test.ts (6 tests) 4ms
- ✓ tests/unit/shuffle-choices.test.ts (7 tests) 26ms
- ✓ tests/component/HostVenueMonitor.test.tsx (2 tests) 183ms
- ✓ tests/unit/useUnreachableRetry.test.tsx (4 tests) 13ms
- ✓ tests/unit/september-front-reduced-motion.test.tsx (4 tests) 228ms
- ✓ tests/unit/lightning-component.test.tsx (4 tests) 126ms
- ✓ tests/unit/reveal-outcome.test.ts (10 tests) 2ms
- ✓ tests/unit/marketing/ThemeCharacterBand.test.tsx (4 tests) 98ms
- ✓ tests/unit/useTimer-theme.test.tsx (5 tests) 43ms
- ✓ tests/unit/poll-stampede.test.ts (5 tests) 13ms
- ✓ tests/unit/answerChoiceProblem.test.ts (8 tests) 5ms
+ ✓ tests/component/TVQuestion-marquee-swap.test.tsx (5 tests) 276ms
+ ✓ tests/component/HostVenueMonitor.test.tsx (2 tests) 165ms
+ ✓ tests/unit/host-live-mobile-route.test.ts (6 tests) 3ms
+ ✓ tests/unit/useUnreachableRetry.test.tsx (4 tests) 31ms
+ ✓ tests/unit/shuffle-choices.test.ts (7 tests) 45ms
+ ✓ tests/unit/september-front-reduced-motion.test.tsx (4 tests) 212ms
+ ✓ tests/unit/reveal-outcome.test.ts (10 tests) 3ms
+ ✓ tests/unit/useTimer-theme.test.tsx (5 tests) 26ms
+ ✓ tests/unit/marketing/ThemeCharacterBand.test.tsx (4 tests) 69ms
+ ✓ tests/unit/lightning-component.test.tsx (4 tests) 117ms
+ ✓ tests/unit/answerChoiceProblem.test.ts (8 tests) 6ms
+ ✓ tests/unit/poll-stampede.test.ts (5 tests) 9ms
+ ✓ tests/unit/api-generate-resume-claim-contract.test.ts (4 tests) 4ms
 stderr | tests/unit/theme-showcase.test.tsx > ThemeShowcase — the color year > renders each month's display name in the full gallery
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1092,6 +1094,7 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
+ ✓ tests/unit/useLockInSync.test.ts (3 tests) 22ms
 stderr | tests/unit/theme-showcase.test.tsx > ThemeShowcase — the color year > teaser links to the full gallery at /themes
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1105,24 +1108,20 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/unit/theme-showcase.test.tsx (5 tests) 708ms
-   ✓ ThemeShowcase — the color year > renders each month's display name in the full gallery 407ms
- ✓ tests/unit/api-generate-resume-claim-contract.test.ts (4 tests) 2ms
- ✓ tests/unit/useLockInSync.test.ts (3 tests) 15ms
- ✓ tests/unit/channel-health.test.tsx (5 tests) 17ms
- ✓ tests/component/TVLockInCeremony.test.tsx (4 tests) 29ms
- ✓ tests/unit/august-reduced-motion.test.tsx (4 tests) 162ms
- ✓ tests/unit/player-locked-standings.test.tsx (4 tests) 184ms
- ✓ tests/unit/api-session-init-route.test.ts (3 tests) 8ms
- ✓ tests/unit/generation-heartbeat.test.ts (3 tests) 4ms
- ✓ tests/component/ThemeSignals.test.tsx (4 tests) 6ms
- ✓ tests/component/DecemberPhoneLazy.test.tsx (3 tests) 538ms
-   ✓ December field is code-split > a December phone paints the field once the chunk resolves 340ms
- ✓ tests/unit/seasonal-logo.test.tsx (6 tests) 33ms
- ✓ tests/unit/playerColor.test.ts (8 tests) 5ms
- ✓ tests/unit/tv-lobby.test.tsx (3 tests) 266ms
- ✓ tests/unit/host-recovery-seed.test.ts (4 tests) 2ms
- ✓ tests/unit/roster-changed-broadcast.test.ts (2 tests) 6ms
+ ✓ tests/unit/theme-showcase.test.tsx (5 tests) 557ms
+   ✓ ThemeShowcase — the color year > renders each month's display name in the full gallery 300ms
+ ✓ tests/unit/august-reduced-motion.test.tsx (4 tests) 132ms
+ ✓ tests/unit/channel-health.test.tsx (5 tests) 27ms
+ ✓ tests/component/TVLockInCeremony.test.tsx (4 tests) 27ms
+ ✓ tests/unit/player-locked-standings.test.tsx (4 tests) 173ms
+ ✓ tests/component/DecemberPhoneLazy.test.tsx (3 tests) 524ms
+   ✓ December field is code-split > a December phone paints the field once the chunk resolves 335ms
+ ✓ tests/unit/api-session-init-route.test.ts (3 tests) 6ms
+ ✓ tests/unit/generation-heartbeat.test.ts (3 tests) 6ms
+ ✓ tests/component/ThemeSignals.test.tsx (4 tests) 7ms
+ ✓ tests/unit/playerColor.test.ts (8 tests) 6ms
+ ✓ tests/unit/seasonal-logo.test.tsx (6 tests) 37ms
+ ✓ tests/unit/host-recovery-seed.test.ts (4 tests) 3ms
 stderr | tests/component/PlayerWinnerCardSave.test.tsx > winner card save options > october saves with the accent on the card, zero margin, one pass, fresh images
 Error: Not implemented: navigation (except hash changes)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1132,6 +1131,7 @@ Error: Not implemented: navigation (except hash changes)
     at listOnTimeout (node:internal/timers:685:17)
     at processTimers (node:internal/timers:618:7) undefined
 
+ ✓ tests/unit/tv-lobby.test.tsx (3 tests) 267ms
 stderr | tests/component/PlayerWinnerCardSave.test.tsx > winner card save options > september saves with the accent on the card, zero margin, one pass, fresh images
 Error: Not implemented: navigation (except hash changes)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1141,6 +1141,7 @@ Error: Not implemented: navigation (except hash changes)
     at listOnTimeout (node:internal/timers:685:17)
     at processTimers (node:internal/timers:618:7) undefined
 
+ ✓ tests/unit/roster-changed-broadcast.test.ts (2 tests) 5ms
 stderr | tests/component/PlayerWinnerCardSave.test.tsx > winner card save options > house saves with the accent on the card, zero margin, one pass, fresh images
 Error: Not implemented: navigation (except hash changes)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1168,7 +1169,6 @@ Error: Not implemented: navigation (except hash changes)
     at listOnTimeout (node:internal/timers:685:17)
     at processTimers (node:internal/timers:618:7) undefined
 
- ✓ tests/component/PlayerWinnerCardSave.test.tsx (6 tests) 260ms
 stderr | tests/component/PlayerWinnerCardSave.test.tsx > winner card save options > does not change the card on screen
 Error: Not implemented: navigation (except hash changes)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1178,56 +1178,57 @@ Error: Not implemented: navigation (except hash changes)
     at listOnTimeout (node:internal/timers:685:17)
     at processTimers (node:internal/timers:618:7) undefined
 
- ✓ tests/unit/answer-keyboard.test.tsx (5 tests) 34ms
+ ✓ tests/component/PlayerWinnerCardSave.test.tsx (6 tests) 269ms
+ ✓ tests/unit/answer-keyboard.test.tsx (5 tests) 19ms
  ✓ tests/unit/november-tv-step2b.test.ts (6 tests) 3ms
- ✓ tests/unit/shared-scene.test.ts (9 tests) 4ms
- ✓ tests/component/HostGenOverviewTopicSuggestions.test.tsx (4 tests) 233ms
- ✓ tests/unit/privacy-device-disclosure.test.tsx (3 tests) 63ms
- ✓ tests/component/PhoneScreen.test.tsx (5 tests) 149ms
- ✓ tests/unit/connection-ribbon.test.tsx (5 tests) 95ms
- ✓ tests/component/TVGrid.test.tsx (5 tests) 180ms
+ ✓ tests/unit/shared-scene.test.ts (9 tests) 3ms
+ ✓ tests/component/HostGenOverviewTopicSuggestions.test.tsx (4 tests) 305ms
+ ✓ tests/unit/privacy-device-disclosure.test.tsx (3 tests) 38ms
+ ✓ tests/unit/connection-ribbon.test.tsx (5 tests) 71ms
+ ✓ tests/component/PhoneScreen.test.tsx (5 tests) 161ms
+ ✓ tests/component/TVGrid.test.tsx (5 tests) 153ms
  ✓ tests/unit/standings.test.ts (5 tests) 12ms
- ✓ tests/unit/theme-fence.test.ts (3 tests) 4ms
- ✓ tests/unit/room-magic-house-lights.test.ts (5 tests) 3ms
- ✓ tests/component/tv-podium-tied-ranks.test.tsx (2 tests) 185ms
- ✓ tests/unit/end-early-already-resolved.test.ts (6 tests) 3ms
- ✓ tests/unit/HostConnectionBanner.test.tsx (8 tests) 67ms
- ✓ tests/unit/live-answer-request-schemas.test.ts (9 tests) 9ms
- ✓ tests/unit/api-category-pick-route.test.ts (2 tests) 9ms
- ✓ tests/unit/lockin-ceremony-dispatch.test.tsx (3 tests) 16ms
- ✓ tests/unit/reachability.test.ts (4 tests) 23ms
- ✓ tests/unit/player-join-game2.test.tsx (3 tests) 137ms
- ✓ tests/component/PlayerLockInBolt.test.tsx (5 tests) 175ms
- ✓ tests/unit/player-recap-topic-suggestion.test.tsx (3 tests) 148ms
+ ✓ tests/unit/theme-fence.test.ts (3 tests) 3ms
+ ✓ tests/unit/room-magic-house-lights.test.ts (5 tests) 7ms
+ ✓ tests/component/tv-podium-tied-ranks.test.tsx (2 tests) 254ms
+ ✓ tests/unit/end-early-already-resolved.test.ts (6 tests) 5ms
+ ✓ tests/unit/live-answer-request-schemas.test.ts (9 tests) 6ms
+ ✓ tests/unit/HostConnectionBanner.test.tsx (8 tests) 57ms
+ ✓ tests/unit/api-category-pick-route.test.ts (2 tests) 14ms
+ ✓ tests/unit/lockin-ceremony-dispatch.test.tsx (3 tests) 14ms
+ ✓ tests/component/PlayerLockInBolt.test.tsx (5 tests) 102ms
+ ✓ tests/unit/reachability.test.ts (4 tests) 13ms
+ ✓ tests/unit/player-join-game2.test.tsx (3 tests) 113ms
+ ✓ tests/unit/player-recap-topic-suggestion.test.tsx (3 tests) 205ms
  ✓ tests/unit/resolved-question-guard.test.ts (4 tests) 3ms
- ✓ tests/unit/reorderBoard.test.ts (2 tests) 8ms
- ✓ tests/unit/question-generation-report-store.test.ts (2 tests) 3ms
- ✓ tests/unit/api-stripe-portal.test.ts (3 tests) 20ms
- ✓ tests/unit/readTimeout.test.ts (5 tests) 9ms
- ✓ tests/unit/billing-upgrade.test.tsx (5 tests) 79ms
- ✓ tests/unit/tv-lobby-topics.test.tsx (3 tests) 72ms
- ✓ tests/unit/photo-query.test.ts (5 tests) 4ms
- ✓ tests/unit/november-tv-look.test.ts (5 tests) 7ms
- ✓ tests/unit/api-host-delivery.test.ts (2 tests) 26ms
+ ✓ tests/unit/question-generation-report-store.test.ts (2 tests) 5ms
+ ✓ tests/unit/reorderBoard.test.ts (2 tests) 13ms
+ ✓ tests/unit/api-stripe-portal.test.ts (3 tests) 15ms
+ ✓ tests/unit/readTimeout.test.ts (5 tests) 7ms
+ ✓ tests/unit/billing-upgrade.test.tsx (5 tests) 74ms
+ ✓ tests/unit/photo-query.test.ts (5 tests) 3ms
+ ✓ tests/unit/tv-lobby-topics.test.tsx (3 tests) 140ms
+ ✓ tests/unit/api-host-delivery.test.ts (2 tests) 13ms
+ ✓ tests/unit/november-tv-look.test.ts (5 tests) 4ms
+ ✓ tests/component/TVHouseLights.test.tsx (4 tests) 54ms
  ✓ tests/unit/gamePlayers.test.ts (4 tests) 3ms
- ✓ tests/component/TVHouseLights.test.tsx (4 tests) 55ms
- ✓ tests/component/HostLiveRoomMagicOverlay.test.tsx (2 tests) 239ms
+ ✓ tests/unit/freshnessWatchdog.test.ts (6 tests) 5ms
+ ✓ tests/component/HostLiveRoomMagicOverlay.test.tsx (2 tests) 269ms
  ✓ tests/unit/deriveInitialGenerationMessage.test.ts (2 tests) 2ms
- ✓ tests/unit/freshnessWatchdog.test.ts (6 tests) 3ms
- ✓ tests/unit/reveal-pause.test.ts (6 tests) 1ms
- ✓ tests/component/EmptyState.test.tsx (4 tests) 111ms
- ✓ tests/unit/host-players-sheet.test.tsx (4 tests) 273ms
- ✓ tests/unit/recoveryBackoff.test.ts (5 tests) 6ms
- ✓ tests/unit/question-risk-flags.test.ts (4 tests) 8ms
- ✓ tests/unit/pickCurrentGame.test.ts (4 tests) 8ms
+ ✓ tests/component/EmptyState.test.tsx (4 tests) 105ms
+ ✓ tests/unit/reveal-pause.test.ts (6 tests) 3ms
+ ✓ tests/unit/host-players-sheet.test.tsx (4 tests) 314ms
+ ✓ tests/unit/question-risk-flags.test.ts (4 tests) 10ms
+ ✓ tests/unit/recoveryBackoff.test.ts (5 tests) 15ms
+ ✓ tests/unit/pickCurrentGame.test.ts (4 tests) 15ms
  ✓ tests/unit/reveal-total-per-game.test.ts (5 tests) 3ms
- ✓ tests/unit/monthThemeScript.test.ts (4 tests) 5ms
- ✓ tests/component/TVStage-world-panel.test.tsx (3 tests) 52ms
- ✓ tests/unit/marketing/seo-and-scope.test.ts (2 tests) 169ms
+ ✓ tests/component/TVStage-world-panel.test.tsx (3 tests) 40ms
+ ✓ tests/unit/monthThemeScript.test.ts (4 tests) 6ms
+ ✓ tests/unit/marketing/seo-and-scope.test.ts (2 tests) 137ms
  ✓ tests/unit/rerollPlan.test.ts (5 tests) 3ms
- ✓ tests/unit/crescendo.test.ts (7 tests) 2ms
- ✓ tests/unit/december-tokens.test.ts (5 tests) 20ms
- ✓ tests/unit/HostHomeClient-founder-build.test.tsx (2 tests) 171ms
+ ✓ tests/unit/december-tokens.test.ts (5 tests) 25ms
+ ✓ tests/unit/crescendo.test.ts (7 tests) 3ms
+ ✓ tests/unit/HostHomeClient-founder-build.test.tsx (2 tests) 172ms
 stderr | tests/unit/player-standings-neighborhood.test.tsx > PlayerStandingsNeighborhood > shows the player's rank headline and every neighborhood row
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1267,23 +1268,24 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/unit/player-standings-neighborhood.test.tsx (3 tests) 70ms
- ✓ tests/unit/lightning-tint.test.tsx (3 tests) 41ms
- ✓ tests/component/TVReveal-legibility.test.tsx (3 tests) 107ms
- ✓ tests/unit/player-lobby-topics.test.tsx (2 tests) 139ms
- ✓ tests/unit/internalFetch.test.ts (1 test) 3ms
- ✓ tests/component/Spinner.test.tsx (3 tests) 92ms
- ✓ tests/unit/celebration-copy.test.ts (9 tests) 8ms
- ✓ tests/unit/generation-auto-resume.test.ts (4 tests) 1ms
- ✓ tests/unit/code-boxes-paste.test.tsx (7 tests) 84ms
- ✓ tests/unit/useLockCount.test.tsx (3 tests) 76ms
- ✓ tests/unit/tonightDate.test.ts (5 tests) 4ms
- ✓ tests/unit/root-layout-theme.test.tsx (2 tests) 11ms
- ✓ tests/unit/diagnostics-layout.test.tsx (3 tests) 11ms
- ✓ tests/unit/category-generate-report-summary.test.ts (1 test) 5ms
- ✓ tests/unit/dev-preview-clock.test.ts (4 tests) 5ms
+ ✓ tests/unit/player-standings-neighborhood.test.tsx (3 tests) 68ms
+ ✓ tests/unit/lightning-tint.test.tsx (3 tests) 44ms
+ ✓ tests/unit/player-lobby-topics.test.tsx (2 tests) 103ms
+ ✓ tests/component/TVReveal-legibility.test.tsx (3 tests) 129ms
+ ✓ tests/component/Spinner.test.tsx (3 tests) 73ms
+ ✓ tests/unit/internalFetch.test.ts (1 test) 5ms
+ ✓ tests/unit/celebration-copy.test.ts (9 tests) 11ms
+ ✓ tests/unit/generation-auto-resume.test.ts (4 tests) 3ms
+ ✓ tests/unit/useLockCount.test.tsx (3 tests) 72ms
+ ✓ tests/unit/code-boxes-paste.test.tsx (7 tests) 74ms
+ ✓ tests/unit/tonightDate.test.ts (5 tests) 2ms
+ ✓ tests/unit/root-layout-theme.test.tsx (2 tests) 10ms
+ ✓ tests/unit/category-generate-report-summary.test.ts (1 test) 4ms
+ ✓ tests/unit/diagnostics-layout.test.tsx (3 tests) 16ms
+ ✓ tests/unit/dev-preview-clock.test.ts (4 tests) 3ms
+ ✓ tests/unit/broadcast-room-magic.test.ts (1 test) 6ms
  ✓ tests/unit/december-art-lazy.test.ts (1 test) 14ms
- ✓ tests/unit/broadcast-room-magic.test.ts (1 test) 5ms
+ ✓ tests/unit/ai-prompts-duration.test.ts (6 tests) 3ms
 stderr | tests/unit/marketing/seo-jsonld.test.tsx > marketing structured data is server-rendered > hub emits SoftwareApplication JSON-LD with the free + $4.99 offers
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1297,10 +1299,9 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/unit/marketing/seo-jsonld.test.tsx (2 tests) 351ms
-   ✓ marketing structured data is server-rendered > hub emits SoftwareApplication JSON-LD with the free + $4.99 offers 337ms
- ✓ tests/unit/ai-prompts-duration.test.ts (6 tests) 6ms
- ✓ tests/unit/host-topic-suggestions.test.ts (2 tests) 2ms
+ ✓ tests/unit/host-topic-suggestions.test.ts (2 tests) 3ms
+ ✓ tests/unit/marketing/seo-jsonld.test.tsx (2 tests) 365ms
+   ✓ marketing structured data is server-rendered > hub emits SoftwareApplication JSON-LD with the free + $4.99 offers 358ms
 stderr | tests/unit/themes-page.test.tsx > /themes gallery page > renders the hero hook and the month wall
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1327,20 +1328,21 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/unit/themes-page.test.tsx (3 tests) 463ms
-   ✓ /themes gallery page > renders the hero hook and the month wall 336ms
- ✓ tests/component/TVQuestionHouseLights.test.tsx (3 tests) 169ms
+ ✓ tests/unit/themes-page.test.tsx (3 tests) 479ms
+   ✓ /themes gallery page > renders the hero hook and the month wall 372ms
+ ✓ tests/component/TVQuestionHouseLights.test.tsx (3 tests) 168ms
+ ✓ tests/unit/classifyNights.test.ts (3 tests) 2ms
  ✓ tests/unit/ceremony-mode-switch.test.ts (5 tests) 2ms
- ✓ tests/component/ScaledTVCanvas.test.tsx (1 test) 59ms
- ✓ tests/unit/pickQuestions.test.ts (4 tests) 5ms
+ ✓ tests/component/ScaledTVCanvas.test.tsx (1 test) 50ms
  ✓ tests/unit/demoNight.test.ts (2 tests) 4ms
- ✓ tests/unit/classifyNights.test.ts (3 tests) 3ms
- ✓ tests/unit/pick-category-schema.test.ts (5 tests) 5ms
- ✓ tests/unit/player-join-device-session.test.tsx (1 test) 122ms
- ✓ tests/unit/november-row-fallback.test.ts (2 tests) 2ms
- ✓ tests/unit/root-redirect.test.tsx (2 tests) 2ms
+ ✓ tests/unit/pickQuestions.test.ts (4 tests) 2ms
+ ✓ tests/unit/player-join-device-session.test.tsx (1 test) 132ms
+ ✓ tests/unit/pick-category-schema.test.ts (5 tests) 7ms
+ ✓ tests/unit/november-row-fallback.test.ts (2 tests) 3ms
  ✓ tests/unit/marketing/themeVars.test.ts (3 tests) 1ms
- ✓ tests/component/HostGenAuditSummary.test.tsx (1 test) 44ms
+ ✓ tests/unit/root-redirect.test.tsx (2 tests) 3ms
+ ✓ tests/component/HostGenAuditSummary.test.tsx (1 test) 40ms
+ ✓ tests/component/NovemberPhoneGuards.test.tsx (1 test) 81ms
 stderr | tests/unit/player-reveal-correct-sequence.test.tsx > PlayerRevealCorrectSequence > starts on the dark celebration, then reveals the bright payoff after the hold
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
     at module.exports (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
@@ -1354,24 +1356,23 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/unit/player-reveal-correct-sequence.test.tsx (1 test) 55ms
- ✓ tests/unit/realTopicBank.test.ts (5 tests) 4ms
- ✓ tests/component/NovemberPhoneGuards.test.tsx (1 test) 89ms
- ✓ tests/unit/marketing/ThemedSection.test.tsx (2 tests) 17ms
- ✓ tests/unit/pyrotechnics-lockin.test.ts (2 tests) 4ms
- ✓ tests/component/WeatherFreshTry.test.tsx (1 test) 20ms
+ ✓ tests/unit/player-reveal-correct-sequence.test.tsx (1 test) 61ms
+ ✓ tests/unit/realTopicBank.test.ts (5 tests) 6ms
+ ✓ tests/unit/marketing/ThemedSection.test.tsx (2 tests) 31ms
+ ✓ tests/unit/pyrotechnics-lockin.test.ts (2 tests) 5ms
+ ✓ tests/component/WeatherFreshTry.test.tsx (1 test) 28ms
  ✓ tests/unit/waterPulse.test.ts (2 tests) 3ms
- ✓ tests/unit/founder-build-game-route.test.ts (2 tests) 5ms
- ✓ tests/unit/SeasonalThemeProvider.test.tsx (1 test) 13ms
  ✓ tests/unit/player-reveal-correct-social.test.tsx (3 tests) 64ms
- ✓ tests/unit/marketing/Proof.test.tsx (3 tests) 40ms
- ✓ tests/unit/fit-tv-canvas.test.ts (5 tests) 2ms
- ✓ tests/unit/category-photo-plan.test.ts (2 tests) 4ms
- ✓ tests/unit/usage-cost.test.ts (8 tests) 2ms
+ ✓ tests/unit/marketing/Proof.test.tsx (3 tests) 33ms
+ ✓ tests/unit/founder-build-game-route.test.ts (2 tests) 7ms
+ ✓ tests/unit/SeasonalThemeProvider.test.tsx (1 test) 23ms
+ ✓ tests/unit/fit-tv-canvas.test.ts (5 tests) 5ms
+ ✓ tests/unit/category-photo-plan.test.ts (2 tests) 7ms
+ ✓ tests/unit/usage-cost.test.ts (8 tests) 4ms
  ✓ tests/unit/pyro-budget.test.ts (4 tests) 3ms
- ✓ tests/unit/presentation-key.test.ts (1 test) 3ms
- ✓ tests/unit/room-magic-reactions.test.ts (2 tests) 3ms
- ✓ tests/unit/generate-autopick-schema.test.ts (3 tests) 2ms
+ ✓ tests/unit/presentation-key.test.ts (1 test) 2ms
+ ✓ tests/unit/generate-autopick-schema.test.ts (3 tests) 3ms
+ ✓ tests/unit/room-magic-reactions.test.ts (2 tests) 2ms
  ✓ tests/unit/juneSky.test.tsx (2 tests) 5ms
 stderr | tests/unit/player-reveal-wrong-awareness.test.tsx > PlayerRevealWrong awareness line > shows the count line when given counts
 Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
@@ -1399,20 +1400,20 @@ Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installi
     at commitPassiveMountOnFiber (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
     at recursivelyTraversePassiveMountEffects (/Users/bnipps/Developer/tr1via /.claude/worktrees/fix-generation-failure-causes/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
 
- ✓ tests/unit/player-reveal-wrong-awareness.test.tsx (2 tests) 173ms
+ ✓ tests/unit/player-reveal-wrong-awareness.test.tsx (2 tests) 114ms
  ✓ tests/unit/host-theme-contrast.test.ts (14 tests) 7ms
+ ✓ tests/unit/host-return-path.test.ts (9 tests) 8ms
  ✓ tests/unit/rankScores.test.ts (1 test) 12ms
  ✓ tests/unit/provider-cost-guard.test.ts (2 tests) 4ms
- ✓ tests/unit/host-return-path.test.ts (9 tests) 2ms
- ✓ tests/unit/room-page-duration.test.ts (2 tests) 2ms
+ ✓ tests/unit/room-page-duration.test.ts (2 tests) 1ms
  ✓ tests/unit/player-recap-theme-tokens.test.ts (1 test) 3ms
 stdout | tests/unit/generate-questions-new.test.ts > new writer · request > asks Sonnet 5.5 at effort medium for structured output, 20,000 tokens, summarized thinking, no temperature or forced tool
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Pixar movies" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 18ms stop=end_turn
+[generateQuestionsNew] returned in 38ms stop=end_turn
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · request > the schema has separate right and wrong answer fields and no limits the API refuses
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Pixar movies" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 3ms stop=end_turn
+[generateQuestionsNew] returned in 29ms stop=end_turn
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · request > never asks for more than 20 in one call
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Pixar movies" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
@@ -1420,25 +1421,25 @@ stdout | tests/unit/generate-questions-new.test.ts > new writer · request > nev
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · output > maps into Classic's storage shape and keeps the right answer marked after the shuffle
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Cities" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 2ms stop=end_turn
+[generateQuestionsNew] returned in 5ms stop=end_turn
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · output > ticks the written count while the reply is still arriving
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Cities" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 2ms stop=end_turn
+[generateQuestionsNew] returned in 5ms stop=end_turn
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · the 20 guard (never store fewer silently) > a short batch returns only the usable questions, reports every drop, warns about the shortfall, and never pads
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Cities" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 3ms stop=end_turn
+[generateQuestionsNew] returned in 7ms stop=end_turn
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · the 20 guard (never store fewer silently) > a reply cut off at the output limit drops the unfinished last question and reports it
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Cities" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 8ms stop=max_tokens
+[generateQuestionsNew] returned in 59ms stop=max_tokens
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · the 20 guard (never store fewer silently) > a reply cut off before any question finished names the output limit, not missing text
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="x" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 1ms stop=max_tokens
+[generateQuestionsNew] returned in 5ms stop=max_tokens
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="x" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 0ms stop=max_tokens
+[generateQuestionsNew] returned in 2ms stop=max_tokens
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · the 20 guard (never store fewer silently) > broken JSON, a refusal, or zero usable questions fail loudly instead of storing nothing
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="x" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
@@ -1446,77 +1447,79 @@ stdout | tests/unit/generate-questions-new.test.ts > new writer · the 20 guard 
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="x" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
 [generateQuestionsNew] returned in 1ms stop=refusal
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="x" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 1ms stop=end_turn
+[generateQuestionsNew] returned in 0ms stop=end_turn
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · the 20 guard (never store fewer silently) > a short batch goes down the existing refill path: the next round asks for the gap and the build reaches 20
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Cities" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 6ms stop=end_turn
+[generateQuestionsNew] returned in 3ms stop=end_turn
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Cities" count=4 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
 [generateQuestionsNew] returned in 1ms stop=end_turn
 
 stdout | tests/unit/generate-questions-new.test.ts > new writer · out of writing time classification > rejects with an error that classifies as ai_stopped
 [generateQuestionsNew] generateQuestionsNew: out of writing time (660000ms cap, 0ms left); paused before another round
 
- ✓ tests/unit/generate-questions-new.test.ts (21 tests) 548ms
- ✓ tests/integration/reset-night-answer-engine.test.ts (11 tests) 4072ms
- ✓ tests/integration/atomic-board-slot-selection.test.ts (18 tests) 4479ms
- ✓ tests/integration/diagnostic-logs-schema.test.ts (44 tests) 4883ms
- ✓ tests/integration/task-8-backend-repair.test.ts (15 tests) 4845ms
- ✓ tests/integration/surface-observations-schema.test.ts (13 tests) 4655ms
+ ✓ tests/unit/generate-questions-new.test.ts (21 tests) 736ms
+ ✓ tests/integration/diagnostic-logs-schema.test.ts (44 tests) 4361ms
+ ✓ tests/integration/atomic-board-slot-selection.test.ts (18 tests) 4245ms
+ ✓ tests/integration/reset-night-answer-engine.test.ts (11 tests) 4291ms
+ ✓ tests/integration/task-8-backend-repair.test.ts (15 tests) 4319ms
+ ✓ tests/integration/surface-observations-schema.test.ts (13 tests) 3612ms
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > reports written counts while the reply is still streaming
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
+ ✓ tests/integration/generation-attempt-fencing.test.ts (8 tests) 3196ms
+ ✓ tests/integration/generation-restart-image-count.test.ts (11 tests) 4535ms
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > reports written counts while the reply is still streaming
-[generateQuestions] returned in 116ms
+[generateQuestions] returned in 110ms
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > drops the possibly cut-off last question on stop_reason max_tokens
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > drops the possibly cut-off last question on stop_reason max_tokens
-[generateQuestions] returned in 52ms
+[generateQuestions] returned in 54ms
 [generateQuestions] hit max_tokens; dropping the possibly cut-off last question
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > aborts after 60 s of silence (idle guard), retries once, then fails
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > aborts after 60 s of silence (idle guard), retries once, then fails
-[generateQuestions] FAILED after 9ms (IdleTimeout): Request timed out: no stream data for 60000ms (idle timeout)
-[generateQuestions] retrying once after mid-stream idle timeout (first attempt failed after 9ms)
+[generateQuestions] FAILED after 11ms (IdleTimeout): Request timed out: no stream data for 60000ms (idle timeout)
+[generateQuestions] retrying once after mid-stream idle timeout (first attempt failed after 11ms)
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > aborts after 60 s of silence (idle guard), retries once, then fails
-[generateQuestions] FAILED after 12ms (IdleTimeout): Request timed out: no stream data for 60000ms (idle timeout)
+[generateQuestions] FAILED after 22ms (IdleTimeout): Request timed out: no stream data for 60000ms (idle timeout)
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > tries a failing request twice in total (maxRetries 1)
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > tries a failing request twice in total (maxRetries 1)
-[generateQuestions] FAILED after 6ms (InternalServerError): 529 {"type":"error","error":{"type":"overloaded_error","message":"busy"}}
+[generateQuestions] FAILED after 7ms (InternalServerError): 529 {"type":"error","error":{"type":"overloaded_error","message":"busy"}}
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > retries once after a mid-stream overloaded_error and returns attempt 2's questions
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > retries once after a mid-stream overloaded_error and returns attempt 2's questions
-[generateQuestions] FAILED after 52ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
-[generateQuestions] retrying once after mid-stream overloaded_error (first attempt failed after 52ms)
+[generateQuestions] FAILED after 54ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
+[generateQuestions] retrying once after mid-stream overloaded_error (first attempt failed after 54ms)
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > retries once after a mid-stream overloaded_error and returns attempt 2's questions
-[generateQuestions] returned in 108ms
+[generateQuestions] returned in 105ms
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > gives up after a second mid-stream overload (2 requests in total)
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > gives up after a second mid-stream overload (2 requests in total)
-[generateQuestions] FAILED after 57ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
-[generateQuestions] retrying once after mid-stream overloaded_error (first attempt failed after 58ms)
+[generateQuestions] FAILED after 53ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
+[generateQuestions] retrying once after mid-stream overloaded_error (first attempt failed after 53ms)
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > gives up after a second mid-stream overload (2 requests in total)
-[generateQuestions] FAILED after 106ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
+[generateQuestions] FAILED after 104ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > does not retry a mid-stream invalid_request_error
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > does not retry a mid-stream invalid_request_error
-[generateQuestions] FAILED after 55ms (APIError): {"type":"error","error":{"type":"invalid_request_error","message":"mid-stream invalid_request_error"}}
+[generateQuestions] FAILED after 52ms (APIError): {"type":"error","error":{"type":"invalid_request_error","message":"mid-stream invalid_request_error"}}
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > does not retry a mid-stream authentication_error
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
@@ -1526,17 +1529,17 @@ stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > adds no retry of its own to an HTTP 400 at connect
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
-[generateQuestions] FAILED after 1ms (BadRequestError): 400 {"type":"error","error":{"type":"invalid_request_error","message":"bad"}}
+[generateQuestions] FAILED after 2ms (BadRequestError): 400 {"type":"error","error":{"type":"invalid_request_error","message":"bad"}}
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > succeeds on attempt 2 after an idle timeout on attempt 1
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > succeeds on attempt 2 after an idle timeout on attempt 1
-[generateQuestions] FAILED after 1ms (IdleTimeout): Request timed out: no stream data for 60000ms (idle timeout)
-[generateQuestions] retrying once after mid-stream idle timeout (first attempt failed after 2ms)
+[generateQuestions] FAILED after 3ms (IdleTimeout): Request timed out: no stream data for 60000ms (idle timeout)
+[generateQuestions] retrying once after mid-stream idle timeout (first attempt failed after 4ms)
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > succeeds on attempt 2 after an idle timeout on attempt 1
-[generateQuestions] returned in 3ms
+[generateQuestions] returned in 5ms
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > does not retry when the first attempt failed after the time cap
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=100000
@@ -1548,64 +1551,63 @@ stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > retries once after unparseable streamed tool JSON (SyntaxError)
-[generateQuestions] FAILED after 54ms (AnthropicError): Unexpected token ']', "{"questions":[1,]}" is not valid JSON
-[generateQuestions] retrying once after mid-stream SyntaxError (first attempt failed after 54ms)
+[generateQuestions] FAILED after 53ms (AnthropicError): Unexpected token ']', "{"questions":[1,]}" is not valid JSON
+[generateQuestions] retrying once after mid-stream SyntaxError (first attempt failed after 53ms)
 
- ✓ tests/integration/generation-attempt-fencing.test.ts (8 tests) 3419ms
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > retries once after unparseable streamed tool JSON (SyntaxError)
-[generateQuestions] returned in 105ms
+[generateQuestions] returned in 118ms
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > retries once when the connection drops mid-body (TypeError: terminated)
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
- ✓ tests/integration/generation-restart-image-count.test.ts (11 tests) 5575ms
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > retries once when the connection drops mid-body (TypeError: terminated)
-[generateQuestions] FAILED after 83ms (AnthropicError): terminated
-[generateQuestions] retrying once after mid-stream connection dropped (first attempt failed after 83ms)
+[generateQuestions] FAILED after 53ms (AnthropicError): terminated
+[generateQuestions] retrying once after mid-stream connection dropped (first attempt failed after 53ms)
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > retries once when the connection drops mid-body (TypeError: terminated)
-[generateQuestions] returned in 140ms
+[generateQuestions] returned in 104ms
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > does not retry past the caller's retry deadline
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > does not retry past the caller's retry deadline
-[generateQuestions] FAILED after 51ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
+[generateQuestions] FAILED after 52ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
 [generateQuestions] not retrying mid-stream overloaded_error: past the build's retry deadline
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > still retries while the caller's retry deadline is ahead
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > still retries while the caller's retry deadline is ahead
-[generateQuestions] FAILED after 51ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
-[generateQuestions] retrying once after mid-stream overloaded_error (first attempt failed after 51ms)
+[generateQuestions] FAILED after 52ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
+[generateQuestions] retrying once after mid-stream overloaded_error (first attempt failed after 52ms)
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > still retries while the caller's retry deadline is ahead
-[generateQuestions] returned in 103ms
+[generateQuestions] returned in 109ms
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > leaves a connect-phase APIConnectionError to the SDK's one retry (no extra try)
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > leaves a connect-phase APIConnectionError to the SDK's one retry (no extra try)
-[generateQuestions] FAILED after 394ms (APIConnectionError): Connection error.
+[generateQuestions] FAILED after 408ms (APIConnectionError): Connection error.
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > never lets the written count go backward across a retry
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar" timeoutMs=60000
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > never lets the written count go backward across a retry
-[generateQuestions] FAILED after 103ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
-[generateQuestions] retrying once after mid-stream overloaded_error (first attempt failed after 103ms)
+[generateQuestions] FAILED after 105ms (APIError): {"type":"error","error":{"type":"overloaded_error","message":"mid-stream overloaded_error"}}
+[generateQuestions] retrying once after mid-stream overloaded_error (first attempt failed after 105ms)
 
 stdout | tests/unit/generate-questions-sdk-stream.test.ts > generateQuestions on the real SDK stream (#221) > never lets the written count go backward across a retry
-[generateQuestions] returned in 155ms
+[generateQuestions] returned in 157ms
 
- ✓ tests/unit/generate-questions-sdk-stream.test.ts (17 tests) 1494ms
-   ✓ generateQuestions on the real SDK stream (#221) > leaves a connect-phase APIConnectionError to the SDK's one retry (no extra try) 395ms
- ✓ tests/integration/live-security-gate-schema.test.ts (14 tests) 3076ms
- ✓ tests/integration/generation-failure-record.test.ts (2 tests) 3249ms
+ ✓ tests/unit/generate-questions-sdk-stream.test.ts (17 tests) 1493ms
+   ✓ generateQuestions on the real SDK stream (#221) > leaves a connect-phase APIConnectionError to the SDK's one retry (no extra try) 409ms
+ ✓ tests/integration/live-security-gate-schema.test.ts (14 tests) 3147ms
+ ✓ tests/integration/generation-failure-record.test.ts (2 tests) 3511ms
+   ✓ a failed build records its cause > too few good questions: failed report with cause and rejected prompts, saved questions kept 332ms
 stdout | tests/unit/sdk-wire-capture.test.ts > Anthropic wire capture (SDK upgrade guard) > every call site sends the same request as the 0.32.1 baseline, minus the prompt-caching beta
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar movies" timeoutMs=60000
-[generateQuestions] returned in 27ms
+[generateQuestions] returned in 19ms
 [generateQuestions] calling claude-sonnet-4-6 topic="Pixar movies" timeoutMs=60000
 
 stdout | tests/unit/sdk-wire-capture.test.ts > Anthropic wire capture (SDK upgrade guard) > every call site sends the same request as the 0.32.1 baseline, minus the prompt-caching beta
@@ -1614,142 +1616,143 @@ stdout | tests/unit/sdk-wire-capture.test.ts > Anthropic wire capture (SDK upgra
 stdout | tests/unit/sdk-wire-capture.test.ts > Anthropic wire capture (SDK upgrade guard) > every call site sends the same request as the 0.32.1 baseline, minus the prompt-caching beta
 [generateFactBlurb] claude-sonnet-4-6 returned in 1ms
 
- ✓ tests/unit/sdk-wire-capture.test.ts (1 test) 81ms
- ✓ tests/integration/game-scores-answer-engine.test.ts (7 tests) 3777ms
- ✓ tests/integration/remove-empty-twins-full-schema.test.ts (5 tests) 4935ms
-   ✓ empty twin cleanup on the full migrated schema > only a true repeat-tap twin goes; every night changed in any column, and blank nights made seconds apart, stay 622ms
-   ✓ the home page hide rule and the cleanup agree > on every case, the home page hides exactly what the dry run lists and the cleanup deletes 510ms
- ✓ tests/integration/reveals-latest-read-scope.test.ts (6 tests) 3175ms
- ✓ tests/integration/all-locked-auto-reveal-schema.test.ts (7 tests) 2909ms
- ✓ tests/integration/question-generation-jobs-schema.test.ts (8 tests) 3369ms
- ✓ tests/unit/generation-failure-handler.test.ts (14 tests) 11ms
+ ✓ tests/unit/sdk-wire-capture.test.ts (1 test) 56ms
+ ✓ tests/integration/game-scores-answer-engine.test.ts (7 tests) 3363ms
+ ✓ tests/integration/remove-empty-twins-full-schema.test.ts (5 tests) 5268ms
+   ✓ empty twin cleanup on the full migrated schema > only a true repeat-tap twin goes; every night changed in any column, and blank nights made seconds apart, stay 473ms
+   ✓ empty twin cleanup on the full migrated schema > the dry run lists exactly that one night 305ms
+   ✓ the home page hide rule and the cleanup agree > on every case, the home page hides exactly what the dry run lists and the cleanup deletes 560ms
+ ✓ tests/integration/reveals-latest-read-scope.test.ts (6 tests) 3574ms
+ ✓ tests/integration/all-locked-auto-reveal-schema.test.ts (7 tests) 3117ms
+ ✓ tests/integration/question-generation-jobs-schema.test.ts (8 tests) 2629ms
+ ✓ tests/unit/generation-failure-handler.test.ts (14 tests) 16ms
 stdout | tests/unit/sdk-wire-capture-new-writer.test.ts > Anthropic wire capture (new writer) > the new writer sends exactly the captured request
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Pixar movies" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
-[generateQuestionsNew] returned in 6ms stop=end_turn
+[generateQuestionsNew] returned in 8ms stop=end_turn
 [generateQuestionsNew] calling claude-sonnet-5-5 topic="Pixar movies" count=20 timeoutMs=60000 idleMs=120000 timeLeftMs=660000
 
 stderr | tests/unit/sdk-wire-capture-new-writer.test.ts > Anthropic wire capture (new writer) > the new writer sends exactly the captured request
 [generateQuestionsNew] SHORT BATCH: 1 of 20 usable; the refill round asks for the rest
 
 stdout | tests/unit/sdk-wire-capture-new-writer.test.ts > Anthropic wire capture (new writer) > the new writer sends exactly the captured request
-[generateQuestionsNew] FAILED after 4ms (InternalServerError): 500 {"type":"error","error":{"type":"api_error","message":"boom"}}
+[generateQuestionsNew] FAILED after 3ms (InternalServerError): 500 {"type":"error","error":{"type":"api_error","message":"boom"}}
 
- ✓ tests/unit/sdk-wire-capture-new-writer.test.ts (1 test) 41ms
- ✓ tests/integration/questions-correct-index-rls.test.ts (5 tests) 2426ms
- ✓ tests/integration/game-scores-per-game.test.ts (3 tests) 2865ms
- ✓ tests/integration/shared-standings-transition.test.ts (4 tests) 2855ms
- ✓ tests/integration/legacy-reset-resolution.test.ts (3 tests) 2768ms
- ✓ tests/unit/middleware-password-gate.test.ts (12 tests) 22ms
- ✓ tests/integration/question-generation-reports-schema.test.ts (5 tests) 2881ms
- ✓ tests/integration/room-magic-schema.test.ts (4 tests) 2811ms
- ✓ tests/integration/legacy-answer-deadline.test.ts (5 tests) 3612ms
- ✓ tests/integration/resolve-question-once.test.ts (2 tests) 3652ms
- ✓ tests/unit/generation-failure.test.ts (14 tests) 6ms
- ✓ tests/integration/questions-photo-query-schema.test.ts (2 tests) 3587ms
- ✓ tests/unit/middleware-api-bypass.test.ts (2 tests) 9ms
- ✓ tests/unit/password-later-route.test.ts (5 tests) 6ms
- ✓ tests/integration/auth-email-codes-schema.test.ts (3 tests) 2527ms
- ✓ tests/unit/set-password-page.test.tsx (8 tests) 6ms
- ✓ tests/integration/retopic-empty-category.test.ts (8 tests) 20089ms
-   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > an empty draft row takes the new topic in place, same id 3110ms
-   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a build in flight for the old topic is fenced: its late writes change nothing 3306ms
-   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a paused build (question-writing failed, nothing saved) takes the new topic 1991ms
-   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a row that already has questions keeps its topic 2615ms
-   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > questions saved just before the fence are seen, and the row keeps its topic 2587ms
-   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a locked row, or a game that has started, keeps its topic 3318ms
-   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > the board guard still refuses a topic change once the game starts 2002ms
-   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a row changed by someone else meanwhile is left alone (busy) 1148ms
- ✓ tests/integration/atomic-answer-engine-open.test.ts (13 tests) 25856ms
-   ✓ atomic answer-engine open migration > exists after the reset-safe live engine migration 3007ms
-   ✓ atomic answer-engine open migration > opens with legacy when the host has a missing setting 2241ms
-   ✓ atomic answer-engine open migration > opens with legacy when the host has a disabled resilient setting 2676ms
-   ✓ atomic answer-engine open migration > opens with legacy when the host has a enabled legacy setting 1885ms
-   ✓ atomic answer-engine open migration > atomically latches and opens resilient when release and preference are enabled 2526ms
-   ✓ atomic answer-engine open migration > an already-open unlatched night ignores an enabled setting and terminates its receipt 2023ms
-   ✓ atomic answer-engine open migration > a latched legacy night stays legacy after reset even if preference changes 3131ms
-   ✓ atomic answer-engine open migration > a reset-preallocated resilient run ignores a later preference change 2947ms
-   ✓ atomic answer-engine open migration > rejects stale expectations before consulting preference or latching 1560ms
-   ✓ atomic answer-engine open migration > returns the exact canonical open result as a nonfresh retry 884ms
-   ✓ atomic answer-engine open migration > leaves no pending receipt for legacy, already-open, or stale outcomes 1054ms
-   ✓ atomic answer-engine open migration > keeps the exact signature, security definer boundary, and grants 990ms
-   ✓ atomic answer-engine open migration > defers pre-lock receipt ancestry while keeping run ancestry immediate 928ms
- ✓ tests/integration/create-night-once.test.ts (14 tests) 27800ms
-   ✓ create_night_once (proposed migration, real Postgres) > first call makes one night with two draft games; a repeat call returns the same night 2411ms
-   ✓ create_night_once (proposed migration, real Postgres) > once the night has a category, the next call makes a new night 2505ms
-   ✓ create_night_once (proposed migration, real Postgres) > does not reuse across venues, hosts, or after the 10-minute window 2029ms
-   ✓ create_night_once (proposed migration, real Postgres) > a reuse window of 0 always makes a new night (test seeding) 2914ms
-   ✓ create_night_once (proposed migration, real Postgres) > a room-code collision moves on to the next code 2115ms
-   ✓ empty twin cleanup (proposed, real Postgres) > removes only empty twins and keeps one night per cluster 2547ms
-   ✓ empty twin cleanup (proposed, real Postgres) > keeps a true twin pair made in the last hour, and removes the same pair once it is over an hour old 2944ms
-   ✓ empty twin cleanup (proposed, real Postgres) > keeps a night that anything at all points at (TV records, archives, logs, scores) 3280ms
-   ✓ empty twin cleanup (proposed, real Postgres) > keeps a night with a row in the answer-event log or the quota log 2244ms
-   ✓ empty twin cleanup (proposed, real Postgres) > never deletes a twin the host edited (theme, room magic, date, venue, game counts), even next to a newer untouched one 1141ms
-   ✓ empty twin cleanup (proposed, real Postgres) > refuses to run if nights or games has a column it does not compare 833ms
-   ✓ empty twin cleanup (proposed, real Postgres) > refuses to run if a table it does not know points at nights 910ms
-   ✓ empty twin cleanup (proposed, real Postgres) > the delete re-checks: a player who joins after the list is made keeps the night 989ms
-   ✓ empty twin cleanup (proposed, real Postgres) > the dry run lists exactly what the cleanup deletes 936ms
- ✓ tests/integration/one-category-per-slot.test.ts (14 tests) 27659ms
-   ✓ test setup > loads the real board guard (0031) and the real plays table (0022) 3284ms
-   ✓ proposed one-category-per-slot rule > a finished game's doubled slot (the 2026-10-07 shape) is left alone and the rule still goes in 2709ms
-   ✓ proposed one-category-per-slot rule > a live game's doubled slot with picks on both rows (Sarah's Oct 13 shape) is left alone too 2909ms
-   ✓ proposed one-category-per-slot rule > locks categories and questions before ranking, and holds them until the end 2411ms
-   ✓ proposed one-category-per-slot rule > what a removed extra row takes with it: its unpicked questions and its job 2527ms
-   ✓ proposed one-category-per-slot rule > in a game still in setup, the unlocked extra row is removed and the real one kept 2729ms
-   ✓ proposed one-category-per-slot rule > keeps a filled older row and removes the newer empty one (the Back-button double) 3051ms
-   ✓ proposed one-category-per-slot rule > a game still in setup with picks on both rows stops the whole thing and names the rows 2241ms
-   ✓ proposed one-category-per-slot rule > after the rule is in, a second row in a filled slot is refused with a duplicate-key error 1408ms
-   ✓ proposed one-category-per-slot rule > the row a left-alone slot shows is still covered: no third row can join it 896ms
-   ✓ host deletes a category (what DELETE /api/categories/:id runs) > works while the game is in setup (draft): category and its questions are gone 1050ms
-   ✓ host deletes a category (what DELETE /api/categories/:id runs) > works while the game is in setup (ready): category and its questions are gone 972ms
-   ✓ host deletes a category (what DELETE /api/categories/:id runs) > is refused by the board guard once the game is live, even with no picks 846ms
-   ✓ host deletes a category (what DELETE /api/categories/:id runs) > is refused by the board guard once the game is done, even with no picks 625ms
- ✓ tests/integration/live-answer-engine-schema.test.ts (51 tests) 44630ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a question play with 'run from another night' 2351ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a question play with 'game and question from another night' 2398ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a question play with 'question from another game' 2415ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects eligibility for a player from another night 2719ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a command receipt with 'another night\'s expected game and pl…' 2062ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a command receipt with 'an unsupported expected play status' 2441ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a terminal applied command receipt without a canonical result 2228ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a terminal rejected command receipt without a canonical result 2609ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > accepts an exact receipt retry after the play advances 3078ms
-   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a room event whose ancestry disagrees with its play 1885ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > never emits a null mutation envelope or missing-command helper result 910ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rejects private candidates and non-ready categories without publishing live state 1027ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > fails closed on an exact retry of a legacy terminal receipt with no result 938ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > keeps a normal pending command non-fresh and mutation-free 728ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > matches every exported JavaScript scramble vector in SQL 567ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > stores one canonical command result, returns it for exact retries, and rejects a reused ID 533ms
+ ✓ tests/unit/sdk-wire-capture-new-writer.test.ts (1 test) 177ms
+ ✓ tests/integration/questions-correct-index-rls.test.ts (5 tests) 2669ms
+ ✓ tests/integration/game-scores-per-game.test.ts (3 tests) 2814ms
+ ✓ tests/integration/shared-standings-transition.test.ts (4 tests) 2974ms
+ ✓ tests/integration/legacy-reset-resolution.test.ts (3 tests) 3068ms
+ ✓ tests/unit/middleware-password-gate.test.ts (12 tests) 9ms
+ ✓ tests/integration/question-generation-reports-schema.test.ts (5 tests) 3306ms
+ ✓ tests/integration/room-magic-schema.test.ts (4 tests) 2955ms
+ ✓ tests/integration/legacy-answer-deadline.test.ts (5 tests) 2662ms
+ ✓ tests/integration/resolve-question-once.test.ts (2 tests) 3109ms
+ ✓ tests/unit/generation-failure.test.ts (14 tests) 35ms
+ ✓ tests/integration/questions-photo-query-schema.test.ts (2 tests) 3262ms
+ ✓ tests/unit/middleware-api-bypass.test.ts (2 tests) 8ms
+ ✓ tests/unit/set-password-page.test.tsx (8 tests) 9ms
+ ✓ tests/integration/auth-email-codes-schema.test.ts (3 tests) 2643ms
+ ✓ tests/unit/password-later-route.test.ts (5 tests) 8ms
+ ✓ tests/integration/retopic-empty-category.test.ts (8 tests) 19886ms
+   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > an empty draft row takes the new topic in place, same id 3120ms
+   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a build in flight for the old topic is fenced: its late writes change nothing 2887ms
+   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a paused build (question-writing failed, nothing saved) takes the new topic 3138ms
+   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a row that already has questions keeps its topic 2839ms
+   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > questions saved just before the fence are seen, and the row keeps its topic 2478ms
+   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a locked row, or a game that has started, keeps its topic 2979ms
+   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > the board guard still refuses a topic change once the game starts 1446ms
+   ✓ retopicEmptyCategory (real 0029 fencing + 0031 guard on pglite) > a row changed by someone else meanwhile is left alone (busy) 997ms
+ ✓ tests/integration/atomic-answer-engine-open.test.ts (13 tests) 25714ms
+   ✓ atomic answer-engine open migration > exists after the reset-safe live engine migration 3835ms
+   ✓ atomic answer-engine open migration > opens with legacy when the host has a missing setting 2389ms
+   ✓ atomic answer-engine open migration > opens with legacy when the host has a disabled resilient setting 2817ms
+   ✓ atomic answer-engine open migration > opens with legacy when the host has a enabled legacy setting 2634ms
+   ✓ atomic answer-engine open migration > atomically latches and opens resilient when release and preference are enabled 2350ms
+   ✓ atomic answer-engine open migration > an already-open unlatched night ignores an enabled setting and terminates its receipt 2058ms
+   ✓ atomic answer-engine open migration > a latched legacy night stays legacy after reset even if preference changes 3106ms
+   ✓ atomic answer-engine open migration > a reset-preallocated resilient run ignores a later preference change 2305ms
+   ✓ atomic answer-engine open migration > rejects stale expectations before consulting preference or latching 1024ms
+   ✓ atomic answer-engine open migration > returns the exact canonical open result as a nonfresh retry 898ms
+   ✓ atomic answer-engine open migration > leaves no pending receipt for legacy, already-open, or stale outcomes 788ms
+   ✓ atomic answer-engine open migration > keeps the exact signature, security definer boundary, and grants 741ms
+   ✓ atomic answer-engine open migration > defers pre-lock receipt ancestry while keeping run ancestry immediate 766ms
+ ✓ tests/integration/create-night-once.test.ts (14 tests) 26983ms
+   ✓ create_night_once (proposed migration, real Postgres) > first call makes one night with two draft games; a repeat call returns the same night 2983ms
+   ✓ create_night_once (proposed migration, real Postgres) > once the night has a category, the next call makes a new night 2350ms
+   ✓ create_night_once (proposed migration, real Postgres) > does not reuse across venues, hosts, or after the 10-minute window 2981ms
+   ✓ create_night_once (proposed migration, real Postgres) > a reuse window of 0 always makes a new night (test seeding) 2187ms
+   ✓ create_night_once (proposed migration, real Postgres) > a room-code collision moves on to the next code 2159ms
+   ✓ empty twin cleanup (proposed, real Postgres) > removes only empty twins and keeps one night per cluster 2792ms
+   ✓ empty twin cleanup (proposed, real Postgres) > keeps a true twin pair made in the last hour, and removes the same pair once it is over an hour old 2720ms
+   ✓ empty twin cleanup (proposed, real Postgres) > keeps a night that anything at all points at (TV records, archives, logs, scores) 3205ms
+   ✓ empty twin cleanup (proposed, real Postgres) > keeps a night with a row in the answer-event log or the quota log 1551ms
+   ✓ empty twin cleanup (proposed, real Postgres) > never deletes a twin the host edited (theme, room magic, date, venue, game counts), even next to a newer untouched one 995ms
+   ✓ empty twin cleanup (proposed, real Postgres) > refuses to run if nights or games has a column it does not compare 805ms
+   ✓ empty twin cleanup (proposed, real Postgres) > refuses to run if a table it does not know points at nights 693ms
+   ✓ empty twin cleanup (proposed, real Postgres) > the delete re-checks: a player who joins after the list is made keeps the night 781ms
+   ✓ empty twin cleanup (proposed, real Postgres) > the dry run lists exactly what the cleanup deletes 773ms
+ ✓ tests/integration/one-category-per-slot.test.ts (14 tests) 27051ms
+   ✓ test setup > loads the real board guard (0031) and the real plays table (0022) 3098ms
+   ✓ proposed one-category-per-slot rule > a finished game's doubled slot (the 2026-10-07 shape) is left alone and the rule still goes in 2715ms
+   ✓ proposed one-category-per-slot rule > a live game's doubled slot with picks on both rows (Sarah's Oct 13 shape) is left alone too 2789ms
+   ✓ proposed one-category-per-slot rule > locks categories and questions before ranking, and holds them until the end 2359ms
+   ✓ proposed one-category-per-slot rule > what a removed extra row takes with it: its unpicked questions and its job 2849ms
+   ✓ proposed one-category-per-slot rule > in a game still in setup, the unlocked extra row is removed and the real one kept 2555ms
+   ✓ proposed one-category-per-slot rule > keeps a filled older row and removes the newer empty one (the Back-button double) 3213ms
+   ✓ proposed one-category-per-slot rule > a game still in setup with picks on both rows stops the whole thing and names the rows 2344ms
+   ✓ proposed one-category-per-slot rule > after the rule is in, a second row in a filled slot is refused with a duplicate-key error 1179ms
+   ✓ proposed one-category-per-slot rule > the row a left-alone slot shows is still covered: no third row can join it 924ms
+   ✓ host deletes a category (what DELETE /api/categories/:id runs) > works while the game is in setup (draft): category and its questions are gone 813ms
+   ✓ host deletes a category (what DELETE /api/categories/:id runs) > works while the game is in setup (ready): category and its questions are gone 781ms
+   ✓ host deletes a category (what DELETE /api/categories/:id runs) > is refused by the board guard once the game is live, even with no picks 756ms
+   ✓ host deletes a category (what DELETE /api/categories/:id runs) > is refused by the board guard once the game is done, even with no picks 671ms
+ ✓ tests/integration/live-answer-engine-schema.test.ts (51 tests) 43939ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a question play with 'run from another night' 1896ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a question play with 'game and question from another night' 2666ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a question play with 'question from another game' 2347ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects eligibility for a player from another night 3072ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a command receipt with 'another night\'s expected game and pl…' 2161ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a command receipt with 'an unsupported expected play status' 2751ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a terminal applied command receipt without a canonical result 2444ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a terminal rejected command receipt without a canonical result 2053ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > accepts an exact receipt retry after the play advances 2755ms
+   ✓ authoritative live answer engine schema > 0022 schema contract > rejects a room event whose ancestry disagrees with its play 1764ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > never emits a null mutation envelope or missing-command helper result 876ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rejects private candidates and non-ready categories without publishing live state 788ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > fails closed on an exact retry of a legacy terminal receipt with no result 755ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > keeps a normal pending command non-fresh and mutation-free 718ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > matches every exported JavaScript scramble vector in SQL 637ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > stores one canonical command result, returns it for exact retries, and rejects a reused ID 535ms
    ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > envelopes all six host commands with one fresh winner and canonical replay results 544ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rejects stale run/control preconditions without changing game state 512ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > persists a rejected command result so an exact retry cannot become applied later 523ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > keeps every stale host command rejected after the room reaches its requested revision 539ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > opens a play with frozen eligibility, database deadlines, and monotonic control revisions 506ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > derives canonical choice from identity, preserves the first answer, and increments only room revision 505ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > marks only the accepted answer transition fresh across rate limits and duplicates 505ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > parses the real confirmed-answer winner and canonical replay at the shared seam 508ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > fails closed when a pre-canonical answer row is retried 496ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rejects invalid, ineligible, late, and rate-limited first answers with typed results 514ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > enters all-in hold only after every eligible answer and never for zero eligible players 1019ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > bases all-in hold on the latest accepted receipt, not the transaction processed last 513ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > holds an early final window steady, rejects answers at its exact end, and resolves overdue reconnect once 509ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > marks only the due finalizer fresh and bypasses rate limits for resolved retries 509ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > preserves or resolves the stored final deadline when Show answer arrives at or after main zero 1024ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > awards speed bonus only before the final-window boundary 511ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rejects undo at the exact two-second boundary but allows one millisecond before 492ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > enters the fixed final window at main zero without resolving before its database end 497ms
-   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rate-limits public due checks and supports undo then game end through atomic RPCs 505ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rejects stale run/control preconditions without changing game state 525ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > persists a rejected command result so an exact retry cannot become applied later 544ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > keeps every stale host command rejected after the room reaches its requested revision 536ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > opens a play with frozen eligibility, database deadlines, and monotonic control revisions 520ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > derives canonical choice from identity, preserves the first answer, and increments only room revision 523ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > marks only the accepted answer transition fresh across rate limits and duplicates 521ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > parses the real confirmed-answer winner and canonical replay at the shared seam 526ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > fails closed when a pre-canonical answer row is retried 524ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rejects invalid, ineligible, late, and rate-limited first answers with typed results 531ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > enters all-in hold only after every eligible answer and never for zero eligible players 1081ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > bases all-in hold on the latest accepted receipt, not the transaction processed last 532ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > holds an early final window steady, rejects answers at its exact end, and resolves overdue reconnect once 527ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > marks only the due finalizer fresh and bypasses rate limits for resolved retries 517ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > preserves or resolves the stored final deadline when Show answer arrives at or after main zero 1049ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > awards speed bonus only before the final-window boundary 531ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rejects undo at the exact two-second boundary but allows one millisecond before 520ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > enters the fixed final window at main zero without resolving before its database end 510ms
+   ✓ authoritative live answer engine schema > 0023 atomic live engine behavior > rate-limits public due checks and supports undo then game end through atomic RPCs 529ms
+ ✓ tests/component/OctoberCrashFuzz.test.tsx (5 tests) 86319ms
+   ✓ October crash fuzz > patch canvas: 60 random patches animate through random moments without failing 13795ms
+   ✓ October crash fuzz > venue TV: 36 random nights on October and December, each also on house (control) and a slice on the other 12 themes 64609ms
+   ✓ October crash fuzz > phones: 120 random phone screens with your pumpkin (and your strand on December), on October, December and every other theme 3360ms
+   ✓ October crash fuzz > host: 10 random nights in the host's laptop console and phone preview 4400ms
 stdout | tests/component/OctoberCrashFuzz.test.tsx
 [fuzz] seed 20261007 scale 1: 4000 logic, 60 canvas (60306 frames), 36 TV nights (1215 snapshots), 329 phone, 204 host; guard fires 0, world off 0, base-game crash nights 2
 
- ✓ tests/component/OctoberCrashFuzz.test.tsx (5 tests) 85921ms
-   ✓ October crash fuzz > patch canvas: 60 random patches animate through random moments without failing 14353ms
-   ✓ October crash fuzz > venue TV: 36 random nights on October and December, each also on house (control) and a slice on the other 12 themes 64115ms
-   ✓ October crash fuzz > phones: 120 random phone screens with your pumpkin (and your strand on December), on October, December and every other theme 3186ms
-   ✓ October crash fuzz > host: 10 random nights in the host's laptop console and phone preview 4122ms
 
  Test Files  409 passed (409)
       Tests  3967 passed | 8 skipped (3975)
-   Start at  13:41:28
-   Duration  87.86s (transform 7.23s, setup 31.49s, collect 32.35s, tests 390.15s, environment 85.11s, prepare 16.33s)
+   Start at  13:49:09
+   Duration  88.18s (transform 7.32s, setup 32.14s, collect 32.61s, tests 382.78s, environment 87.56s, prepare 16.79s)
 

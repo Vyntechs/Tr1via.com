@@ -256,8 +256,7 @@ describe("pick screen: paused screen only for a build that is really stopped", (
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(pausedShown()).toBe(true);
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Type them myself" })).toBeInTheDocument();
-    expectFailureButtons(["Try again", "Type them myself"]);
+    expectFailureButtons(["Try again"]);
   });
 
   it("(c) attempt 1 failed and nothing newer started: the paused screen still shows", async () => {
@@ -328,8 +327,7 @@ describe("pick screen: paused screen only for a build that is really stopped", (
     expect(pausedShown()).toBe(true);
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Type them myself" })).toBeInTheDocument();
-    expectFailureButtons(["Try again", "Type them myself"]);
+    expectFailureButtons(["Try again"]);
     expect(screen.queryByTestId("host-gen-loading-layout")).not.toBeInTheDocument();
   });
 
@@ -413,7 +411,7 @@ describe("pick screen: paused screen only for a build that is really stopped", (
     expect(
       screen.getByText("The AI company we use was too busy to answer."),
     ).toBeInTheDocument();
-    expectFailureButtons(["Try again", "Type them myself"]);
+    expectFailureButtons(["Try again"]);
   });
 
   async function startReroll() {

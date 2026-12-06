@@ -130,6 +130,6 @@ describe("HostSetupPickClient automatic generation recovery", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("Generation needs attention.")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Type them myself" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Type them myself" })).not.toBeInTheDocument();
   });
 });

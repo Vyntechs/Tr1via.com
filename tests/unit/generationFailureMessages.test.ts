@@ -44,21 +44,21 @@ describe("generationFailureCopy (approved wording)", () => {
         "That's on their end — usually clears in a few minutes.",
         "Your questions so far are saved.",
       ],
-      buttons: "retry_or_type",
+      buttons: "retry_only",
     });
   });
   it("ai_stopped", () => {
     expect(c("ai_stopped")).toEqual({
       headline: "The AI stopped answering partway through, so we stopped waiting.",
       lines: ["Your questions so far are saved.", "Trying again usually works."],
-      buttons: "retry_or_type",
+      buttons: "retry_only",
     });
   });
   it("save_failed", () => {
     expect(c("save_failed")).toEqual({
       headline: "Your questions were made, but our system failed to save them.",
       lines: ["Nothing you already had was lost."],
-      buttons: "retry_or_type",
+      buttons: "retry_only",
     });
   });
   it("unknown", () => {
