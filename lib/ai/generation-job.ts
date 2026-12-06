@@ -1,3 +1,8 @@
+import {
+  parseGenerationFailureCause,
+  type HostServerCause,
+} from "./generation-failure";
+
 export type GenerationJobPhase =
   | "queued"
   | "writing"
@@ -36,6 +41,8 @@ export interface GenerationJobProgress {
   imageCount: number;
   remainingCount: number;
   statusLine: string;
+  /** Why the build stopped. Null unless the job needs attention. */
+  failureCause?: HostServerCause | null;
   ready: boolean;
   /** Raw `heartbeat_at` from the row, so the host screen can tell a fresh
    *  heartbeat from a stale one. Optional: older callers build this literally. */
@@ -157,10 +164,19 @@ export function generationProgressFromRow(
   const phase: GenerationJobPhase =
     stale || invalidReady ? "needs_attention" : row.phase;
 
-  const safeCount = `${certifiedCount} certified ${certifiedCount === 1 ? "choice is" : "choices are"} safe`;
+  let failureCause: HostServerCause | null = null;
+  if (phase === "needs_attention") {
+    failureCause =
+      stale || invalidReady
+        ? "ai_stopped"
+        : row.last_error === "new_set_failed"
+          ? "new_set_failed"
+          : (parseGenerationFailureCause(row.last_error) ?? "ai_stopped");
+  }
+
   let statusLine: string;
   if (stale) {
-    statusLine = `Generation stopped updating. Your ${safeCount}.`;
+    statusLine = "Paused";
   } else if (invalidReady) {
     statusLine = `${remainingCount} question ${remainingCount === 1 ? "choice still needs" : "choices still need"} checking.`;
   } else {
@@ -184,9 +200,7 @@ export function generationProgressFromRow(
         statusLine = `${certifiedCount} certified question choices ready`;
         break;
       case "needs_attention":
-        statusLine = row.last_error
-          ? `${row.last_error} Your ${safeCount}.`
-          : `Generation needs attention. Your ${safeCount}.`;
+        statusLine = "Paused";
         break;
     }
   }
@@ -200,6 +214,7 @@ export function generationProgressFromRow(
     imageCount,
     remainingCount,
     statusLine,
+    failureCause,
     ready: phase === "ready" && certifiedCount >= MIN_PLAYABLE_QUESTIONS,
     heartbeatAt: row.heartbeat_at,
   };
