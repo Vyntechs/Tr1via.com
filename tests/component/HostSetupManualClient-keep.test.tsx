@@ -3,7 +3,7 @@
 // HostGenManualEntry so an old draft in sessionStorage can't hide the pre-fill.
 
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -76,5 +76,82 @@ describe("HostSetupManualClient keep mode", () => {
     expect(
       window.sessionStorage.getItem("host-manual:N:C:keep:q1,q2,q3,q4"),
     ).not.toBeNull();
+  });
+  it("submits the kept questions with their answers and photos, then the typed rows", async () => {
+    const kept: HostGenManualQuestionInput[] = [
+      { prompt: "Kept one?", options: ["a1", "b1", "c1", "d1"], correctIndex: 0, imageUrl: null },
+      { prompt: "Kept two?", options: ["a2", "b2", "c2", "d2"], correctIndex: 1, imageUrl: null },
+      { prompt: "Kept three?", options: ["a3", "b3", "c3", "d3"], correctIndex: 2, imageUrl: null },
+      {
+        prompt: "Kept four?",
+        options: ["a4", "b4", "c4", "d4"],
+        correctIndex: 3,
+        imageUrl: "https://images.pexels.com/photos/1/x.jpeg",
+      },
+    ];
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ questions: [] }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(
+        <HostSetupManualClient
+          nightId="N"
+          categoryId="C"
+          categoryName="Cat"
+          categoryTopic="t"
+          themeKey="house"
+          initial={kept}
+          keptIds={IDS}
+        />,
+      );
+      const typed = [5, 6, 7].map((row) => ({
+        row,
+        prompt: `Typed ${row}?`,
+        options: [`w${row}`, `x${row}`, `y${row}`, `z${row}`],
+        correctIndex: row === 5 ? 1 : row === 6 ? 3 : 0,
+      }));
+      for (const t of typed) {
+        fireEvent.change(screen.getByLabelText(`Question prompt for row ${t.row}`), {
+          target: { value: t.prompt },
+        });
+        t.options.forEach((opt, i) =>
+          fireEvent.change(screen.getByLabelText(`Row ${t.row} option ${i + 1}`), {
+            target: { value: opt },
+          }),
+        );
+        if (t.correctIndex !== 0) {
+          fireEvent.click(
+            screen.getByRole("button", {
+              name: new RegExp(
+                `^mark row ${t.row} option ${t.correctIndex + 1} as correct$`,
+                "i",
+              ),
+            }),
+          );
+        }
+      }
+      fireEvent.click(screen.getByRole("button", { name: /lock the category/i }));
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+      expect(url).toBe("/api/categories/C/manual");
+      expect(init.method).toBe("POST");
+      const body = JSON.parse(init.body as string) as {
+        questions: HostGenManualQuestionInput[];
+      };
+      expect(body.questions).toHaveLength(7);
+      expect(body.questions.slice(0, 4)).toEqual(kept);
+      expect(body.questions.slice(4)).toEqual(
+        typed.map((t) => ({
+          prompt: t.prompt,
+          options: t.options,
+          correctIndex: t.correctIndex,
+          imageUrl: null,
+        })),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
