@@ -17,22 +17,25 @@
 //     nothing to review when she just typed them herself).
 //
 // Host-only. Refuses if the category is already locked ('ready'); the
-// host can unlock by regenerating or by hitting reset elsewhere. We
-// also refuse 'generating' so we don't fight a background job.
+// host can unlock by regenerating or by hitting reset elsewhere. A
+// 'generating' category is left to the database: it accepts a paused
+// build and refuses a live one.
 
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 import { requireOwnedCategory } from "@/lib/api/auth";
 import { ManualCategoryBodySchema } from "@/lib/api/schemas";
 import {
   badRequest,
-  conflict,
   forbidden,
   notFound,
   ok,
-  serverError,
   unauthorized,
 } from "@/lib/api/responses";
+import {
+  manualSaveErrorCopy,
+  type ManualSaveErrorCode,
+} from "@/lib/host/manualSaveMessages";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { QuestionInsert } from "@/lib/supabase/types";
 
@@ -40,6 +43,14 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const POINT_VALUES = [100, 200, 300, 400, 500, 600, 700] as const;
+
+// Plain code + copy only; never the raw database or server message.
+function saveError(code: ManualSaveErrorCode, status: number) {
+  return NextResponse.json(
+    { code, error: manualSaveErrorCopy(code) },
+    { status },
+  );
+}
 
 export async function POST(
   req: NextRequest,
@@ -56,10 +67,7 @@ export async function POST(
   const { category } = owned;
 
   if (category.state === "ready") {
-    return conflict("category already locked; reset before manual entry");
-  }
-  if (category.state === "generating") {
-    return conflict("generation in progress; cancel before manual entry");
+    return saveError("not_editable", 409);
   }
 
   let body: unknown;
@@ -122,11 +130,17 @@ export async function POST(
     p_category_id: categoryId,
     p_questions: insertRows,
   });
-  if (error?.code === "55000" || error?.message?.includes("game starts")) {
-    return conflict("The game already started. Your saved questions were not changed.");
+  if (error) {
+    const message = error.message ?? "";
+    if (message.includes("game starts")) return saveError("game_started", 409);
+    if (message.includes("question build still running")) {
+      return saveError("build_running", 409);
+    }
+    if (message.includes("not editable")) return saveError("not_editable", 409);
+    return saveError("save_failed", 500);
   }
-  if (error || !data || !Array.isArray(data.questions)) {
-    return serverError("failed to save manual questions");
+  if (!data || !Array.isArray(data.questions)) {
+    return saveError("save_failed", 500);
   }
 
   return ok({ questions: data.questions });

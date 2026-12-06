@@ -26,13 +26,15 @@ function buttonNames(): string[] {
 
 const EXPECTED_BUTTONS: Record<FailureCopy["buttons"], string[]> = {
   bigger_topic_or_type: ["Try a bigger topic", "Type them myself"],
+  // copyFor defaults to found = 4.
+  keep_or_bigger_topic: ["Try a bigger topic", "Keep these 4 + write 3 more"],
   retry_only: ["Try again"],
   retry_or_type: ["Try again", "Type them myself"],
   ok_only: ["OK"],
 };
 
 const CASES: Array<[HostFailureCause, FailureCopy["buttons"]]> = [
-  ["not_enough_good_questions", "bigger_topic_or_type"],
+  ["not_enough_good_questions", "keep_or_bigger_topic"],
   ["internet_dropped", "retry_only"],
   ["ai_busy", "retry_only"],
   ["ai_stopped", "retry_only"],
@@ -127,6 +129,47 @@ describe("HostGenError", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Try a bigger topic" }));
     expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onEnter).not.toHaveBeenCalled();
+  });
+
+  it("not enough with 4 found: Keep replaces Type them myself and calls onKeep", () => {
+    const onKeep = vi.fn();
+    const onEnter = vi.fn();
+    const onBack = vi.fn();
+    render(
+      <HostGenError
+        themeKey="house"
+        copy={copyFor("not_enough_good_questions", 4)}
+        onKeep={onKeep}
+        onEnterManually={onEnter}
+        onBack={onBack}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Type them myself" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Keep these 4 + write 3 more" }));
+    expect(onKeep).toHaveBeenCalledTimes(1);
+    expect(onEnter).not.toHaveBeenCalled();
+    expect(onBack).not.toHaveBeenCalled();
+  });
+
+  it("not enough with 1 found: Keep these 1 + write 6 more", () => {
+    render(<HostGenError themeKey="house" copy={copyFor("not_enough_good_questions", 1)} />);
+    expect(
+      screen.getByRole("button", { name: "Keep these 1 + write 6 more" }),
+    ).toBeInTheDocument();
+  });
+
+  it("not enough with 0 found: no Keep button, Type them myself calls onEnterManually", () => {
+    const onEnter = vi.fn();
+    render(
+      <HostGenError
+        themeKey="house"
+        copy={copyFor("not_enough_good_questions", 0)}
+        onEnterManually={onEnter}
+        onBack={() => {}}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /^Keep these/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Type them myself" }));
     expect(onEnter).toHaveBeenCalledTimes(1);
   });

@@ -28,7 +28,14 @@ export type HostFailureCause = HostServerCause | "internet_dropped";
 export interface FailureCopy {
   headline: string;
   lines: string[];
-  buttons: "bigger_topic_or_type" | "retry_only" | "retry_or_type" | "ok_only";
+  buttons:
+    | "bigger_topic_or_type"
+    | "keep_or_bigger_topic"
+    | "retry_only"
+    | "retry_or_type"
+    | "ok_only";
+  /** Label for the Keep button; set only when buttons is "keep_or_bigger_topic". */
+  keepLabel?: string;
 }
 
 const BOARD_SIZE = 7;
@@ -48,7 +55,13 @@ export function generationFailureCopy(input: {
           "Why: there aren't many well-known facts on this topic. We couldn't confirm the rest were true, so we threw them out.",
           `The board needs ${BOARD_SIZE}. You have ${found}.`,
         ],
-        buttons: "bigger_topic_or_type",
+        ...(found >= 1
+          ? {
+              buttons: "keep_or_bigger_topic" as const,
+              // Owner-approved: same wording for 1 (no singular variant).
+              keepLabel: `Keep these ${found} + write ${Math.max(0, BOARD_SIZE - found)} more`,
+            }
+          : { buttons: "bigger_topic_or_type" as const }),
       };
     }
     case "ai_busy":

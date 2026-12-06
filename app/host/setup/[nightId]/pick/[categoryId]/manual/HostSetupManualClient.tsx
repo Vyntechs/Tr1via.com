@@ -10,6 +10,10 @@ import {
   HostGenManualEntry,
   type HostGenManualQuestionInput,
 } from "@/components/host/gen";
+import {
+  manualSaveErrorCopy,
+  type ManualSaveErrorCode,
+} from "@/lib/host/manualSaveMessages";
 import type { ThemeKey } from "@/lib/theme/tokens";
 
 export interface HostSetupManualClientProps {
@@ -18,6 +22,10 @@ export interface HostSetupManualClientProps {
   categoryName: string;
   categoryTopic: string;
   themeKey: string;
+  /** Keep mode: the paused build's questions, pre-filled into rows 1..N. */
+  initial?: HostGenManualQuestionInput[];
+  /** Keep mode: ids of the kept questions, in the same order as `initial`. */
+  keptIds?: string[];
 }
 
 export function HostSetupManualClient({
@@ -26,9 +34,16 @@ export function HostSetupManualClient({
   categoryName,
   categoryTopic,
   themeKey,
+  initial,
+  keptIds,
 }: HostSetupManualClientProps) {
   const router = useRouter();
-  const draftKey = `host-manual:${nightId}:${categoryId}`;
+  // The editor reads a saved draft before `initial`, so keep mode uses its
+  // own key (naming the kept ids): an old blank draft can't hide the pre-fill.
+  const keepMode = keptIds !== undefined && keptIds.length > 0;
+  const draftKey = keepMode
+    ? `host-manual:${nightId}:${categoryId}:keep:${keptIds.join(",")}`
+    : `host-manual:${nightId}:${categoryId}`;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,9 +65,11 @@ export function HostSetupManualClient({
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
-          error?: string;
+          code?: ManualSaveErrorCode;
         };
-        throw new Error(body.error ?? "Could not save your questions.");
+        setError(manualSaveErrorCopy(body.code ?? "save_failed"));
+        setSubmitting(false);
+        return;
       }
       try {
         window.sessionStorage.removeItem(draftKey);
@@ -61,8 +78,8 @@ export function HostSetupManualClient({
       }
       router.push(`/host/setup/${nightId}`);
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save.");
+    } catch {
+      setError(manualSaveErrorCopy("save_failed"));
       setSubmitting(false);
     }
   }
@@ -80,6 +97,7 @@ export function HostSetupManualClient({
       isSubmitting={submitting}
       errorMessage={error}
       draftKey={draftKey}
+      initial={keepMode ? initial : undefined}
     />
   );
 }
