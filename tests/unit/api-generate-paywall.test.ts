@@ -14,8 +14,10 @@ import { NextRequest } from "next/server";
 
 const authMock = vi.hoisted(() => ({ requireOwnedCategory: vi.fn() }));
 const genMock = vi.hoisted(() => ({ generateQuestions: vi.fn() }));
+const rpcSpy = vi.hoisted(() => vi.fn());
 const adminMock = vi.hoisted(() => ({
   getSupabaseAdmin: vi.fn(() => ({
+    rpc: rpcSpy,
     from: vi.fn(() => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
@@ -105,5 +107,22 @@ describe("POST /api/categories/[id]/generate · paywall gate", () => {
     const res = await POST(makeRequest(), ctx);
 
     expect(res.status).toBe(409);
+  });
+});
+
+describe("POST /api/categories/[id]/generate · ready category", () => {
+  it("409s a ready category and never claims a generation resume", async () => {
+    authMock.requireOwnedCategory.mockResolvedValue(
+      owned({ is_paywall_bypassed: true }, "ready"),
+    );
+
+    const res = await POST(makeRequest(), ctx);
+
+    expect(res.status).toBe(409);
+    expect(rpcSpy).not.toHaveBeenCalledWith(
+      "claim_question_generation_resume",
+      expect.anything(),
+    );
+    expect(genMock.generateQuestions).not.toHaveBeenCalled();
   });
 });

@@ -290,4 +290,66 @@ describe("POST /api/categories/[id]/manual", () => {
     // Rows without an image stay null.
     expect(insertRows[1]?.image_url).toBeNull();
   });
+
+  describe("RPC outcomes", () => {
+    const RAW = 'relation "x" does not exist';
+
+    async function postWithRpc(
+      state: string,
+      rpcResult: { data: unknown; error: { code?: string; message?: string } | null },
+    ) {
+      authMock.requireOwnedCategory.mockResolvedValue({
+        ok: true,
+        host: { id: "h1" },
+        night: { id: NIGHT_ID },
+        category: { id: CATEGORY_ID, state },
+      });
+      const { client, calls } = makeAdmin();
+      calls.rpc.mockResolvedValue(rpcResult);
+      adminMock.getSupabaseAdmin.mockReturnValue(client);
+      const { POST } = await import("@/app/api/categories/[id]/manual/route");
+      const res = await POST(makeRequest({ questions: seven() }), makeCtx());
+      return { res, calls, text: JSON.stringify(await res.clone().json()) };
+    }
+
+    it("a generating category reaches the RPC (no early 409)", async () => {
+      const { res, calls } = await postWithRpc("generating", {
+        data: { questions: [] },
+        error: null,
+      });
+      expect(calls.rpc).toHaveBeenCalledTimes(1);
+      expect(res.status).toBe(200);
+    });
+
+    it("ready category is 409 not_editable without calling the RPC", async () => {
+      const { res, calls } = await postWithRpc("ready", { data: null, error: null });
+      expect(res.status).toBe(409);
+      expect((await res.json()).code).toBe("not_editable");
+      expect(calls.rpc).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["game starts", "55000", 409, "game_started", "The game already started, so these questions weren't saved."],
+      ["question build still running", "55000", 409, "build_running", "Questions are still being written for this category. Wait for it to finish, then try again."],
+      ["category is not editable for manual entry", "55000", 409, "not_editable", "This category is already locked. Go back to setup to change it."],
+      [RAW, "42P01", 500, "save_failed", "We couldn't save your questions. Nothing was changed. Try again."],
+      [RAW, "55000", 500, "save_failed", "We couldn't save your questions. Nothing was changed. Try again."],
+    ])("maps %s (%s) to %i %s with no raw text", async (message, code, status, appCode, copy) => {
+      const { res, text } = await postWithRpc("generating", {
+        data: null,
+        error: { code, message: `${message}` },
+      });
+      expect(res.status).toBe(status);
+      const body = JSON.parse(text);
+      expect(body.code).toBe(appCode);
+      expect(body.error).toBe(copy);
+      expect(text).not.toContain(RAW);
+    });
+
+    it("a thrown-shape/empty RPC result is save_failed", async () => {
+      const { res, text } = await postWithRpc("draft", { data: null, error: null });
+      expect(res.status).toBe(500);
+      expect(JSON.parse(text).code).toBe("save_failed");
+    });
+  });
 });

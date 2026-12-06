@@ -10,6 +10,10 @@ import {
   HostGenManualEntry,
   type HostGenManualQuestionInput,
 } from "@/components/host/gen";
+import {
+  manualSaveErrorCopy,
+  type ManualSaveErrorCode,
+} from "@/lib/host/manualSaveMessages";
 import type { ThemeKey } from "@/lib/theme/tokens";
 
 export interface HostSetupManualClientProps {
@@ -50,9 +54,11 @@ export function HostSetupManualClient({
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
-          error?: string;
+          code?: ManualSaveErrorCode;
         };
-        throw new Error(body.error ?? "Could not save your questions.");
+        setError(manualSaveErrorCopy(body.code ?? "save_failed"));
+        setSubmitting(false);
+        return;
       }
       try {
         window.sessionStorage.removeItem(draftKey);
@@ -61,8 +67,8 @@ export function HostSetupManualClient({
       }
       router.push(`/host/setup/${nightId}`);
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save.");
+    } catch {
+      setError(manualSaveErrorCopy("save_failed"));
       setSubmitting(false);
     }
   }
