@@ -11,7 +11,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const routerPush = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush }) }));
 
 type Handler = (msg: { payload: unknown }) => unknown;
 
@@ -392,8 +393,14 @@ describe("pick screen: paused screen only for a build that is really stopped", (
     expect(
       screen.getByText('We only found 4 good questions about "Movies from 2026."'),
     ).toBeInTheDocument();
-    expectFailureButtons(["Try a bigger topic", "Type them myself"]);
+    expectFailureButtons(["Try a bigger topic", "Keep these 4 + write 3 more"]);
     expect(screen.queryByText("not_enough_good_questions")).not.toBeInTheDocument();
+
+    routerPush.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Keep these 4 + write 3 more" }));
+    expect(routerPush).toHaveBeenCalledWith(
+      "/host/setup/night-1/pick/category-1/manual?keep=1",
+    );
   });
 
   it("(i) a stopped job whose row says ai_busy, no broadcast: the busy screen", async () => {

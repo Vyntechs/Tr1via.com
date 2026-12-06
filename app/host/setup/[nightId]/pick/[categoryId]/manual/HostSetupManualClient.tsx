@@ -22,6 +22,10 @@ export interface HostSetupManualClientProps {
   categoryName: string;
   categoryTopic: string;
   themeKey: string;
+  /** Keep mode: the paused build's questions, pre-filled into rows 1..N. */
+  initial?: HostGenManualQuestionInput[];
+  /** Keep mode: ids of the kept questions, in the same order as `initial`. */
+  keptIds?: string[];
 }
 
 export function HostSetupManualClient({
@@ -30,9 +34,16 @@ export function HostSetupManualClient({
   categoryName,
   categoryTopic,
   themeKey,
+  initial,
+  keptIds,
 }: HostSetupManualClientProps) {
   const router = useRouter();
-  const draftKey = `host-manual:${nightId}:${categoryId}`;
+  // The editor reads a saved draft before `initial`, so keep mode uses its
+  // own key (naming the kept ids): an old blank draft can't hide the pre-fill.
+  const keepMode = keptIds !== undefined && keptIds.length > 0;
+  const draftKey = keepMode
+    ? `host-manual:${nightId}:${categoryId}:keep:${keptIds.join(",")}`
+    : `host-manual:${nightId}:${categoryId}`;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,6 +97,7 @@ export function HostSetupManualClient({
       isSubmitting={submitting}
       errorMessage={error}
       draftKey={draftKey}
+      initial={keepMode ? initial : undefined}
     />
   );
 }

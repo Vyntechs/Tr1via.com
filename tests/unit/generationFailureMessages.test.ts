@@ -27,8 +27,19 @@ describe("generationFailureCopy (approved wording)", () => {
         "Why: there aren't many well-known facts on this topic. We couldn't confirm the rest were true, so we threw them out.",
         "The board needs 7. You have 4.",
       ],
-      buttons: "bigger_topic_or_type",
+      buttons: "keep_or_bigger_topic",
+      keepLabel: "Keep these 4 + write 3 more",
     });
+  });
+  it("not_enough_good_questions with 1 found: same Keep wording, no singular variant", () => {
+    const copy = c("not_enough_good_questions", 1);
+    expect(copy.buttons).toBe("keep_or_bigger_topic");
+    expect(copy.keepLabel).toBe("Keep these 1 + write 6 more");
+  });
+  it("not_enough_good_questions with 0 found: no Keep, Type them myself stays", () => {
+    const copy = c("not_enough_good_questions", 0);
+    expect(copy.buttons).toBe("bigger_topic_or_type");
+    expect(copy.keepLabel).toBeUndefined();
   });
   it("singular when found = 1", () => {
     const copy = c("not_enough_good_questions", 1);

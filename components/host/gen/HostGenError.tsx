@@ -5,6 +5,8 @@
 // buttons that copy names:
 //   • Try again          → onRetry (re-POST /api/categories/[id]/generate)
 //   • Type them myself   → onEnterManually (manual entry)
+//   • Keep these N + write M more → onKeep (manual entry pre-filled with
+//                          the questions the build already made)
 //   • Try a bigger topic → onBack (back to setup to pick another topic)
 //   • OK                 → onBack
 // Plus a quiet "Back to setup" exit (onBack) on every screen, when given.
@@ -34,6 +36,8 @@ export interface HostGenErrorProps {
   onRetry?: () => void;
   /** Called when the host taps "Type them myself". */
   onEnterManually?: () => void;
+  /** Called when the host taps "Keep these N + write M more". */
+  onKeep?: () => void;
   /** Called when the host taps "Try a bigger topic", "OK" or "Back to setup". */
   onBack?: () => void;
   /** True while the retry POST is in flight (disables Try again). */
@@ -58,6 +62,7 @@ function HostGenErrorInner({
   copy,
   onRetry,
   onEnterManually,
+  onKeep,
   onBack,
   isRetrying = false,
 }: Omit<HostGenErrorProps, "themeKey">) {
@@ -113,14 +118,21 @@ function HostGenErrorInner({
       Type them myself
     </button>
   );
+  const biggerTopic = (
+    <button key="bigger" type="button" onClick={onBack} style={primaryStyle(false)}>
+      Try a bigger topic
+    </button>
+  );
   const buttons =
     copy.buttons === "bigger_topic_or_type"
-      ? [
-          <button key="bigger" type="button" onClick={onBack} style={primaryStyle(false)}>
-            Try a bigger topic
-          </button>,
-          typeThem,
-        ]
+      ? [biggerTopic, typeThem]
+      : copy.buttons === "keep_or_bigger_topic"
+        ? [
+            biggerTopic,
+            <button key="keep" type="button" onClick={onKeep} style={secondaryStyle}>
+              {copy.keepLabel}
+            </button>,
+          ]
       : copy.buttons === "retry_only"
         ? [tryAgain]
         : copy.buttons === "ok_only"

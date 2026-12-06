@@ -1470,6 +1470,13 @@ export function HostSetupPickClient({
     );
   }
 
+  // Keep the questions the paused build already made and type only the rest.
+  function handleKeep() {
+    router.push(
+      `/host/setup/${nightId}/pick/${categoryId}/manual?keep=1`,
+    );
+  }
+
   // ── rename (PATCH /api/categories/[id]) ─────────────────────────────
   // Renaming is allowed in any state — draft, generating, review, ready.
   // The mutation only touches `categories.name`; `categories.topic` (the
@@ -1717,6 +1724,7 @@ export function HostSetupPickClient({
             })
           }
           onEnterManually={handleEnterManually}
+          onKeep={handleKeep}
           onBack={() => router.push(`/host/setup/${nightId}`)}
           isRetrying={retrying}
         />
