@@ -99,7 +99,7 @@ export function useGenerationStatus({
   // We track when the current "generating" window started so the
   // timeout resets cleanly across regenerate cycles.
   const startedAtRef = useRef<number | null>(null);
-  // Consecutive failed polls; reset by any successful poll.
+  // Consecutive failed ticks; reset by any fully successful tick.
   const failedPollsRef = useRef(0);
   const isOffline = () =>
     (typeof navigator !== "undefined" && navigator.onLine === false) ||
@@ -129,6 +129,17 @@ export function useGenerationStatus({
 
     const tick = async () => {
       if (cancelled) return;
+      // One failure flag per tick: a tick fails if EITHER status check threw
+      // or came back with an error. The consecutive counter moves by exactly
+      // one per tick, and only a tick where everything succeeded resets it.
+      let tickFailed = false;
+      let committed = false;
+      const commit = () => {
+        if (committed || cancelled) return;
+        committed = true;
+        failedPollsRef.current = tickFailed ? failedPollsRef.current + 1 : 0;
+        if (offlineRef) offlineRef.current = isOffline();
+      };
       // Idle time = now minus the latest sign of life. A heartbeat or an
       // inserted question (lastActivityAt) keeps this small; only true silence
       // lets it grow past timeoutMs. Falls back to the window start when no
@@ -142,32 +153,33 @@ export function useGenerationStatus({
       // Re-check the category in the DB. The broadcast might've missed
       // landing — the DB is authoritative.
       try {
-        const { data } = await supa
+        const { data, error } = await supa
           .from("categories")
           .select("state")
           .eq("id", categoryId)
           .maybeSingle();
         if (cancelled) return;
-        failedPollsRef.current = 0;
-        if (offlineRef) offlineRef.current = isOffline();
+        // supabase-js reports network failures as { error } without throwing.
+        if (error) tickFailed = true;
         const row = (data ?? null) as { state?: string } | null;
         const dbState = (row?.state ?? null) as
           | CategoryRow["state"]
           | null;
         if (dbState === "draft") {
           // The job rolled the category back. That means it errored out.
+          commit();
           setStatus({ kind: "rolled-back" });
           return;
         }
         if (dbState === "review" || dbState === "ready") {
           // The job finished but we missed the broadcast. Tell the parent to
           // refetch durable rows and leave the loading screen.
+          commit();
           setStatus({ kind: "completed", state: dbState });
           return;
         }
       } catch {
-        failedPollsRef.current += 1;
-        if (offlineRef) offlineRef.current = isOffline();
+        tickFailed = true;
         // Best-effort. A network blip here doesn't escalate to a failure
         // banner on its own — the timeout below will catch it.
       }
@@ -180,9 +192,8 @@ export function useGenerationStatus({
           categoryId,
         );
         if (cancelled) return;
-        failedPollsRef.current = 0;
-        if (offlineRef) offlineRef.current = isOffline();
         if (job) {
+          commit();
           const progress = generationProgressFromRow(job);
           if (progress.phase === "needs_attention") {
             setStatus({ kind: "needs-attention", progress });
@@ -192,12 +203,12 @@ export function useGenerationStatus({
           return;
         }
       } catch {
-        failedPollsRef.current += 1;
-        if (offlineRef) offlineRef.current = isOffline();
+        tickFailed = true;
         // Older environments may not have the additive progress table yet.
         // Preserve the existing category-state and idle-timeout fallback.
       }
 
+      commit();
       if (since >= timeoutMs && loadedCount === 0) {
         // Past the safety window with nothing landed. Treat as failure.
         setStatus({ kind: "timeout", offline: isOffline() });
