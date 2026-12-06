@@ -4,6 +4,12 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { StreamIdleTimeoutError } from "./generate-questions";
+import {
+  questionGenerationReportInsertFromSnapshot,
+  type QuestionGenerationReportAccumulator,
+  type QuestionGenerationReportContext,
+  type QuestionGenerationReportInsert,
+} from "./question-generation-report";
 
 export type GenerationFailureCause =
   | "not_enough_good_questions"
@@ -79,4 +85,91 @@ export function parseGenerationFailureCause(
 ): GenerationFailureCause | null {
   if (typeof value !== "string") return null;
   return GENERATION_FAILURE_CAUSES.find((c) => c === value) ?? null;
+}
+
+/** What the host is told: the cause, or "new_set_failed" for a reroll that
+ *  came up short (the host's earlier set is still there). */
+export type HostServerCause = GenerationFailureCause | "new_set_failed";
+
+export interface GenerationJobFailureDeps {
+  persistReport: (insert: QuestionGenerationReportInsert) => Promise<void>;
+  failJob: (input: {
+    categoryId: string;
+    attempt: number;
+    restoreState: "review" | null;
+    error: string;
+  }) => Promise<boolean>;
+  broadcast: (payload: {
+    serverNow: string;
+    attempt: number;
+    error: string;
+    cause: HostServerCause;
+  }) => Promise<void>;
+  log: (line: string) => void;
+  now: () => Date;
+}
+
+/**
+ * Ends a failed build: stores a "failed" report (with the rejected questions
+ * and the cause), marks the job failed with the cause code, then tells the
+ * host. Only the cause code leaves this function; the error's message is
+ * never read.
+ */
+export async function handleGenerationJobFailure(
+  deps: GenerationJobFailureDeps,
+  input: {
+    err: unknown;
+    categoryId: string;
+    attempt: number;
+    isReroll: boolean;
+    report: QuestionGenerationReportAccumulator;
+    reportContext: QuestionGenerationReportContext;
+  },
+): Promise<void> {
+  const cause = classifyGenerationFailure(input.err);
+  const hostCause: HostServerCause =
+    input.isReroll && cause === "not_enough_good_questions"
+      ? "new_set_failed"
+      : cause;
+  deps.log(`[generate] job failed: cause=${cause}`);
+
+  // Best-effort: a lost report must never keep the job from being failed.
+  try {
+    const snapshot = input.report.snapshot("failed");
+    await deps.persistReport(
+      questionGenerationReportInsertFromSnapshot(input.reportContext, {
+        ...snapshot,
+        report: { ...snapshot.report, failureCause: cause },
+      }),
+    );
+  } catch {
+    /* best-effort */
+  }
+
+  // First-run failures stay resumable in `generating`: certified rows are
+  // durable and the next click fills only the shortfall. Rerolls go back to
+  // the host's complete, usable pool.
+  let applied: boolean;
+  try {
+    applied = await deps.failJob({
+      categoryId: input.categoryId,
+      attempt: input.attempt,
+      restoreState: input.isReroll ? "review" : null,
+      error: hostCause,
+    });
+  } catch {
+    return;
+  }
+  if (!applied) return;
+
+  try {
+    await deps.broadcast({
+      serverNow: deps.now().toISOString(),
+      attempt: input.attempt,
+      error: hostCause,
+      cause: hostCause,
+    });
+  } catch {
+    /* best-effort */
+  }
 }

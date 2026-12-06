@@ -49,8 +49,14 @@ import {
   createQuestionGenerationReportAccumulator,
   hostAuditSummaryFromSnapshot,
   questionGenerationReportInsertFromSnapshot,
+  type QuestionGenerationReportAccumulator,
   type QuestionGenerationReportContext,
 } from "@/lib/ai/question-generation-report";
+import { persistQuestionGenerationReport } from "@/lib/ai/question-generation-report-store";
+import {
+  handleGenerationJobFailure,
+  NotEnoughQuestionsError,
+} from "@/lib/ai/generation-failure";
 import {
   beginQuestionGeneration,
   claimQuestionGenerationResume,
@@ -272,6 +278,12 @@ export async function POST(
         ? "reroll"
         : "initial",
   };
+  // Created here, not inside the job, so a failed build can still store what
+  // it tried (rounds, rejected questions) alongside its cause.
+  const qualityReport = createQuestionGenerationReportAccumulator({
+    requestedCount: 20,
+    verifyPasses: 2,
+  });
   after(async () => {
     // Question engine switch: read the host's setting ONCE per build. Any
     // read problem (missing table on a preview, error, no row, unknown value)
@@ -307,41 +319,30 @@ export async function POST(
         attempt: job.attempt,
         startedAtMs,
         reportContext: { ...reportContext, questionEngine },
+        qualityReport,
       },
     ).catch(async (err) => {
       if (err instanceof GenerationAttemptSupersededError) return;
-      const internalMessage =
-        err instanceof Error ? err.message : "unknown generation error";
-      console.error("[generate] job failed:", internalMessage);
-      const hostMessage = parsed.data.keptIds
-        ? "Another set could not be finished. Your usable questions are still safe."
-        : "The question builder paused before it finished.";
-
-      // First-run failures remain resumable in `generating`: certified rows
-      // are durable and the next click fills only the shortfall. Rerolls keep
-      // their older atomic behavior because the host already has a complete,
-      // usable pool and should stay on it.
-      try {
-        const applied = await failQuestionGeneration(rpcClient, {
+      // Only a cause code is stored, logged and sent; never err.message.
+      await handleGenerationJobFailure(
+        {
+          persistReport: (insert) =>
+            persistQuestionGenerationReport(admin, insert),
+          failJob: (input) => failQuestionGeneration(rpcClient, input),
+          broadcast: (payload) =>
+            broadcastToCategory(categoryId, "error", payload),
+          log: (line) => console.error(line),
+          now: () => new Date(),
+        },
+        {
+          err,
           categoryId,
           attempt: job.attempt,
-          restoreState: parsed.data.keptIds ? "review" : null,
-          error: hostMessage,
-        });
-        if (!applied) return;
-      } catch {
-        /* best-effort */
-        return;
-      }
-      try {
-        await broadcastToCategory(categoryId, "error", {
-          serverNow: new Date().toISOString(),
-          attempt: job.attempt,
-          error: hostMessage,
-        });
-      } catch {
-        /* best-effort */
-      }
+          isReroll: Boolean(parsed.data.keptIds),
+          report: qualityReport,
+          reportContext: { ...reportContext, questionEngine },
+        },
+      );
     });
   });
 
@@ -385,6 +386,8 @@ async function runGenerationJob(opts: {
   /** When the request began (ms); Vercel's time limit counts from here. */
   startedAtMs: number;
   reportContext: QuestionGenerationReportContext;
+  /** Owned by POST so its failure path can store a failed-build report. */
+  qualityReport: QuestionGenerationReportAccumulator;
   /** The question writer. Absent = Classic's generateQuestions. Only the
    *  "new" engine passes one (generateQuestionsNew). */
   writeQuestions?: typeof generateQuestions;
@@ -395,10 +398,7 @@ async function runGenerationJob(opts: {
   const admin = getSupabaseAdmin();
   const jobClient = admin as unknown as GenerationJobClient;
   const rpcClient = admin as unknown as GenerationRpcClient;
-  const qualityReport = createQuestionGenerationReportAccumulator({
-    requestedCount: 20,
-    verifyPasses: 2,
-  });
+  const qualityReport = opts.qualityReport;
   // Photos this attempt knows are already on its certified questions. The
   // database refuses a job row with more photos than certified questions. A
   // restart inherits the row of the run that was cut off, which may already say
@@ -889,9 +889,7 @@ async function runGenerationJob(opts: {
         `estUsd=${cost.usd.toFixed(4)}`,
     );
     if (generated.length < MIN_PLAYABLE_QUESTIONS) {
-      throw new Error(
-        `${MIN_PLAYABLE_QUESTIONS - generated.length} certified question choices are still needed`,
-      );
+      throw new NotEnoughQuestionsError(generated.length);
     }
     qualityReport.recordAcceptedQuestions(generated);
 
