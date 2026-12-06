@@ -17,6 +17,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  deriveInitialGenerationCause,
   deriveInitialGenerationMessage,
   explainGenerationFailure,
 } from "@/lib/host/generationFailureMessages";
@@ -88,5 +89,27 @@ describe("explainGenerationFailure (timeout copy)", () => {
     });
     expect(msg.length).toBeGreaterThan(0);
     expect(msg).not.toMatch(/60 seconds/);
+  });
+});
+
+describe("deriveInitialGenerationCause", () => {
+  it("returns ai_stopped for a rolled-back draft with zero questions", () => {
+    expect(
+      deriveInitialGenerationCause({
+        initialState: "draft" as State,
+        initialQuestionCount: 0,
+      }),
+    ).toBe("ai_stopped");
+  });
+  it("returns null for every other state", () => {
+    expect(
+      deriveInitialGenerationCause({ initialState: "draft" as State, initialQuestionCount: 5 }),
+    ).toBeNull();
+    expect(
+      deriveInitialGenerationCause({ initialState: "generating" as State, initialQuestionCount: 0 }),
+    ).toBeNull();
+    expect(
+      deriveInitialGenerationCause({ initialState: "review" as State, initialQuestionCount: 20 }),
+    ).toBeNull();
   });
 });

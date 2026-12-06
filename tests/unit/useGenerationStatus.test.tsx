@@ -10,6 +10,10 @@ import type { CategoryRow } from "@/lib/supabase/types";
 const supaMock = vi.hoisted(() => {
   let nextState: CategoryRow["state"] | null = "generating";
   let nextJob: Record<string, unknown> | null = null;
+  let failing = false;
+  const setFailing = (f: boolean) => {
+    failing = f;
+  };
   const setNextState = (s: CategoryRow["state"] | null) => {
     nextState = s;
   };
@@ -20,7 +24,9 @@ const supaMock = vi.hoisted(() => {
     from: vi.fn((table: string) => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
-          maybeSingle: vi.fn(async () => ({
+          maybeSingle: vi.fn(async () => {
+            if (failing) throw new Error("network down");
+            return {
             data:
               table === "question_generation_jobs"
                 ? nextJob
@@ -28,7 +34,8 @@ const supaMock = vi.hoisted(() => {
                   ? { state: nextState }
                   : null,
             error: null,
-          })),
+            };
+          }),
         })),
       })),
     })),
@@ -37,6 +44,7 @@ const supaMock = vi.hoisted(() => {
     getSupabaseBrowser: () => client,
     setNextState,
     setNextJob,
+    setFailing,
   };
 });
 
@@ -54,9 +62,11 @@ describe("useGenerationStatus", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     supaMock.setNextState("generating");
     supaMock.setNextJob(null);
+    supaMock.setFailing(false);
   });
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it("waits beyond the route's 300-second ceiling before declaring a silent worker dead", () => {
@@ -311,5 +321,55 @@ describe("useGenerationStatus", () => {
       await Promise.resolve();
     });
     expect(result.current.kind).toBe("ok");
+  });
+
+  describe("offline detection on timeout", () => {
+    const run = (offlineRef?: { current: boolean }) =>
+      renderHook(() =>
+        useGenerationStatus({
+          categoryId: "cat-1",
+          state: "generating",
+          loadedCount: 0,
+          timeoutMs: 1_000,
+          pollIntervalMs: 200,
+          offlineRef,
+        }),
+      );
+    const advance = async () => {
+      await act(async () => {
+        vi.advanceTimersByTime(1_500);
+        await Promise.resolve();
+      });
+    };
+
+    it("is offline after consecutive failed polls", async () => {
+      supaMock.setFailing(true);
+      const ref = { current: false };
+      const { result } = run(ref);
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: true });
+      });
+      expect(ref.current).toBe(true);
+    });
+
+    it("is offline when the browser reports offline", async () => {
+      vi.stubGlobal("navigator", { onLine: false });
+      const { result } = run();
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: true });
+      });
+    });
+
+    it("is not offline when polls succeed", async () => {
+      const ref = { current: true };
+      const { result } = run(ref);
+      await advance();
+      await waitFor(() => {
+        expect(result.current).toEqual({ kind: "timeout", offline: false });
+      });
+      expect(ref.current).toBe(false);
+    });
   });
 });

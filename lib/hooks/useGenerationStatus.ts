@@ -28,7 +28,7 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
 import type { CategoryRow } from "@/lib/supabase/types";
 import {
@@ -40,7 +40,7 @@ import {
 
 export type GenerationStatus =
   | { kind: "ok" }
-  | { kind: "timeout" }
+  | { kind: "timeout"; offline: boolean }
   | { kind: "rolled-back" }
   | { kind: "progress"; progress: GenerationJobProgress }
   | { kind: "needs-attention"; progress: GenerationJobProgress }
@@ -75,7 +75,15 @@ export interface UseGenerationStatusOptions {
   pollIntervalMs?: number;
   /** Disable the hook entirely (useful in tests / SSR). */
   disabled?: boolean;
+  /**
+   * Optional ref the hook keeps current with "the host looks offline"
+   * (browser says offline, or 2+ polls in a row failed). Lets a caller's own
+   * silence timer read the same signal the `timeout` status carries.
+   */
+  offlineRef?: MutableRefObject<boolean>;
 }
+
+const OFFLINE_AFTER_FAILED_POLLS = 2;
 
 export function useGenerationStatus({
   categoryId,
@@ -85,11 +93,17 @@ export function useGenerationStatus({
   timeoutMs = GENERATION_STALL_TIMEOUT_MS,
   pollIntervalMs = 5_000,
   disabled = false,
+  offlineRef,
 }: UseGenerationStatusOptions): GenerationStatus {
   const [status, setStatus] = useState<GenerationStatus>({ kind: "ok" });
   // We track when the current "generating" window started so the
   // timeout resets cleanly across regenerate cycles.
   const startedAtRef = useRef<number | null>(null);
+  // Consecutive failed polls; reset by any successful poll.
+  const failedPollsRef = useRef(0);
+  const isOffline = () =>
+    (typeof navigator !== "undefined" && navigator.onLine === false) ||
+    failedPollsRef.current >= OFFLINE_AFTER_FAILED_POLLS;
 
   useEffect(() => {
     if (disabled || !categoryId) {
@@ -134,6 +148,8 @@ export function useGenerationStatus({
           .eq("id", categoryId)
           .maybeSingle();
         if (cancelled) return;
+        failedPollsRef.current = 0;
+        if (offlineRef) offlineRef.current = isOffline();
         const row = (data ?? null) as { state?: string } | null;
         const dbState = (row?.state ?? null) as
           | CategoryRow["state"]
@@ -150,6 +166,8 @@ export function useGenerationStatus({
           return;
         }
       } catch {
+        failedPollsRef.current += 1;
+        if (offlineRef) offlineRef.current = isOffline();
         // Best-effort. A network blip here doesn't escalate to a failure
         // banner on its own — the timeout below will catch it.
       }
@@ -162,6 +180,8 @@ export function useGenerationStatus({
           categoryId,
         );
         if (cancelled) return;
+        failedPollsRef.current = 0;
+        if (offlineRef) offlineRef.current = isOffline();
         if (job) {
           const progress = generationProgressFromRow(job);
           if (progress.phase === "needs_attention") {
@@ -172,13 +192,15 @@ export function useGenerationStatus({
           return;
         }
       } catch {
+        failedPollsRef.current += 1;
+        if (offlineRef) offlineRef.current = isOffline();
         // Older environments may not have the additive progress table yet.
         // Preserve the existing category-state and idle-timeout fallback.
       }
 
       if (since >= timeoutMs && loadedCount === 0) {
         // Past the safety window with nothing landed. Treat as failure.
-        setStatus({ kind: "timeout" });
+        setStatus({ kind: "timeout", offline: isOffline() });
         return;
       }
     };
@@ -195,7 +217,7 @@ export function useGenerationStatus({
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [categoryId, state, loadedCount, lastActivityAt, timeoutMs, pollIntervalMs, disabled]);
+  }, [categoryId, state, loadedCount, lastActivityAt, timeoutMs, pollIntervalMs, disabled, offlineRef]);
 
   return status;
 }
