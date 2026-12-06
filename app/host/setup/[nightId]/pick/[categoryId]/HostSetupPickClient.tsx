@@ -54,7 +54,7 @@ import {
 import {
   parseGenerationFailureCause,
   type HostServerCause,
-} from "@/lib/ai/generation-failure";
+} from "@/lib/ai/generation-failure-cause";
 import {
   canonicalPickedAfterRefetch,
   mergePickedAfterRefetch,

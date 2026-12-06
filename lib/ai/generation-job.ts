@@ -1,7 +1,7 @@
 import {
   parseGenerationFailureCause,
   type HostServerCause,
-} from "./generation-failure";
+} from "./generation-failure-cause";
 
 export type GenerationJobPhase =
   | "queued"

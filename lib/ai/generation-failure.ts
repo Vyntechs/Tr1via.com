@@ -5,26 +5,24 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { StreamIdleTimeoutError } from "./generate-questions";
 import {
+  GENERATION_FAILURE_CAUSES,
+  parseGenerationFailureCause,
+  type GenerationFailureCause,
+  type HostServerCause,
+} from "./generation-failure-cause";
+import {
   questionGenerationReportInsertFromSnapshot,
   type QuestionGenerationReportAccumulator,
   type QuestionGenerationReportContext,
   type QuestionGenerationReportInsert,
 } from "./question-generation-report";
 
-export type GenerationFailureCause =
-  | "not_enough_good_questions"
-  | "ai_busy"
-  | "ai_stopped"
-  | "save_failed"
-  | "unknown";
-
-export const GENERATION_FAILURE_CAUSES: readonly GenerationFailureCause[] = [
-  "not_enough_good_questions",
-  "ai_busy",
-  "ai_stopped",
-  "save_failed",
-  "unknown",
-];
+export {
+  GENERATION_FAILURE_CAUSES,
+  parseGenerationFailureCause,
+  type GenerationFailureCause,
+  type HostServerCause,
+};
 
 /** The build ended with too few questions that passed the checks. */
 export class NotEnoughQuestionsError extends Error {
@@ -78,18 +76,6 @@ export function classifyGenerationFailure(err: unknown): GenerationFailureCause 
 
   return "unknown";
 }
-
-/** Exact code match only; anything else (old free-text messages) is null. */
-export function parseGenerationFailureCause(
-  value: string | null | undefined,
-): GenerationFailureCause | null {
-  if (typeof value !== "string") return null;
-  return GENERATION_FAILURE_CAUSES.find((c) => c === value) ?? null;
-}
-
-/** What the host is told: the cause, or "new_set_failed" for a reroll that
- *  came up short (the host's earlier set is still there). */
-export type HostServerCause = GenerationFailureCause | "new_set_failed";
 
 export interface GenerationJobFailureDeps {
   persistReport: (insert: QuestionGenerationReportInsert) => Promise<void>;

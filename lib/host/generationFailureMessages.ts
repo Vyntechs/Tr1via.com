@@ -14,7 +14,7 @@
 // Pure (no React, no fetches). Raw error text never passes through here.
 
 import type { CategoryRow } from "@/lib/supabase/types";
-import type { HostServerCause } from "@/lib/ai/generation-failure";
+import type { HostServerCause } from "@/lib/ai/generation-failure-cause";
 
 export interface DeriveInitialGenerationMessageInput {
   initialState: CategoryRow["state"];
