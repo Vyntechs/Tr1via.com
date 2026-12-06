@@ -1,48 +1,41 @@
 // HOST · GENERATE · failure state
 //
-// Rendered when Claude generation didn't finish — either the background
-// job reported an `error` broadcast, or the host has been staring at the
-// "pulling questions" spinner past the safety timeout (60s default with
-// zero rows landed). Two actions:
-//   • Try again      → re-POST /api/categories/[id]/generate
-//   • Enter manually → router.push(.../manual)
+// Rendered when a question build didn't finish. Shows the owner-approved
+// copy for one cause (lib/host/generationFailureMessages.ts) and exactly the
+// buttons that copy names:
+//   • Try again          → onRetry (re-POST /api/categories/[id]/generate)
+//   • Type them myself   → onEnterManually (manual entry)
+//   • Try a bigger topic → onBack (back to setup to pick another topic)
+//   • OK                 → onBack
 //
-// The component is purely presentational. Polling / timeout logic lives
-// in the parent client (lib/hooks/useGenerationStatus.ts).
+// Purely presentational: it never receives raw error text. Polling /
+// timeout logic lives in the parent client.
 
 "use client";
 
-import {
-  Display,
-  Eyebrow,
-  ThemeProvider,
-  useTheme,
-} from "@/components/system";
+import type { CSSProperties } from "react";
+import { Display, ThemeProvider, useTheme } from "@/components/system";
 import { LaptopShell } from "@/components/shells";
 import { useMediaQuery } from "@/components/system/useMediaQuery";
 import { categoryColor } from "@/lib/theme/categories";
 import type { ThemeKey } from "@/lib/theme/tokens";
+import type { FailureCopy } from "@/lib/host/generationFailureMessages";
 
 export interface HostGenErrorProps {
   themeKey?: ThemeKey;
-  /** LaptopShell title (e.g. "generation didn't work · pixar movies"). */
+  /** LaptopShell title. Defaults to "questions · {topic}". */
   shellTitle?: string;
-  /** Topic / category name — drives accent color and breadcrumb. */
+  /** Topic / category name — drives accent color. */
   topic?: string;
-  /**
-   * Specific failure message from the API. We do NOT show internal stack
-   * traces here; the parent should already have mapped (e.g.) HTTP 5xx →
-   * "Anthropic is busy — try again." If null we fall back to a generic
-   * message.
-   */
-  message?: string | null;
+  /** The approved copy for this failure's cause (headline, lines, buttons). */
+  copy: FailureCopy;
   /** Called when the host taps "Try again". */
   onRetry?: () => void;
-  /** Called when the host taps "Enter manually". */
+  /** Called when the host taps "Type them myself". */
   onEnterManually?: () => void;
-  /** Called when the host taps "Back to setup". */
+  /** Called when the host taps "Try a bigger topic" or "OK". */
   onBack?: () => void;
-  /** True while the retry POST is in flight (disables the Try again button). */
+  /** True while the retry POST is in flight (disables Try again). */
   isRetrying?: boolean;
 }
 
@@ -59,9 +52,9 @@ export function HostGenError(props: HostGenErrorProps) {
 }
 
 function HostGenErrorInner({
-  shellTitle = "generation paused",
+  shellTitle,
   topic = "Pixar Movies",
-  message,
+  copy,
   onRetry,
   onEnterManually,
   onBack,
@@ -70,10 +63,73 @@ function HostGenErrorInner({
   const { t } = useTheme();
   const mobile = useMediaQuery("(max-width: 860px)");
   const cc = categoryColor(topic, t.accent);
-  const friendlyMessage =
-    message?.trim().length
-      ? message
-      : "The question builder paused before it finished. Your completed work is safe.";
+  // The shell has no title bar today; kept for API parity with the other
+  // generate screens.
+  void (shellTitle ?? `questions · ${topic.toLowerCase()}`);
+
+  const primaryStyle = (disabled: boolean): CSSProperties => ({
+    flex: mobile ? "1 1 100%" : "1 1 220px",
+    minHeight: mobile ? 52 : undefined,
+    padding: "14px 22px",
+    borderRadius: 12,
+    border: "none",
+    background: t.accent,
+    color: "#FFF",
+    fontSize: 14,
+    fontWeight: 700,
+    fontFamily: "var(--font-sans)",
+    cursor: disabled ? "default" : "pointer",
+    opacity: disabled ? 0.7 : 1,
+    boxShadow: `0 12px 26px -12px ${t.accent}88`,
+  });
+  const secondaryStyle: CSSProperties = {
+    flex: mobile ? "1 1 100%" : "1 1 220px",
+    minHeight: mobile ? 48 : undefined,
+    padding: "14px 22px",
+    borderRadius: 12,
+    border: `1px solid ${t.ink}`,
+    background: "transparent",
+    color: t.ink,
+    fontSize: 14,
+    fontWeight: 700,
+    fontFamily: "var(--font-sans)",
+    cursor: "pointer",
+  };
+
+  const tryAgain = (
+    <button
+      key="retry"
+      type="button"
+      onClick={onRetry}
+      disabled={isRetrying}
+      style={primaryStyle(isRetrying)}
+    >
+      Try again
+    </button>
+  );
+  const typeThem = (
+    <button key="type" type="button" onClick={onEnterManually} style={secondaryStyle}>
+      Type them myself
+    </button>
+  );
+  const buttons =
+    copy.buttons === "bigger_topic_or_type"
+      ? [
+          <button key="bigger" type="button" onClick={onBack} style={primaryStyle(false)}>
+            Try a bigger topic
+          </button>,
+          typeThem,
+        ]
+      : copy.buttons === "retry_only"
+        ? [tryAgain]
+        : copy.buttons === "ok_only"
+          ? [
+              <button key="ok" type="button" onClick={onBack} style={primaryStyle(false)}>
+                OK
+              </button>,
+            ]
+          : [tryAgain, typeThem];
+
   return (
     <LaptopShell>
       <div
@@ -90,6 +146,7 @@ function HostGenErrorInner({
         <div
           role="alert"
           aria-live="assertive"
+          data-testid="host-gen-error"
           style={{
             width: "100%",
             maxWidth: 720,
@@ -99,72 +156,42 @@ function HostGenErrorInner({
             animation: "tr1via-rise .45s cubic-bezier(.2,.7,.3,1) both",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 99,
-                background: cc,
-              }}
-            />
-            <Eyebrow color={cc} size={11}>
-              {topic.toUpperCase()} · GENERATION PAUSED
-            </Eyebrow>
-          </div>
+          <span
+            aria-hidden="true"
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: 99,
+              background: cc,
+            }}
+          />
 
           <Display
-            size={mobile ? 36 : 48}
+            size={mobile ? 30 : 40}
             color={t.ink}
             tracking={-0.03}
             style={{ display: "block" }}
           >
-            Your finished work is safe.
+            {copy.headline}
           </Display>
 
           <div
             style={{
-              padding: "16px 18px",
-              borderRadius: 12,
-              background: t.dark ? "rgba(156,47,47,.16)" : "rgba(156,47,47,.08)",
-              border: `1px solid ${t.dark ? "rgba(255,140,120,.28)" : "rgba(156,47,47,.30)"}`,
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
               color: t.ink,
-              fontSize: 14,
+              fontSize: 15,
               lineHeight: 1.55,
               fontWeight: 500,
             }}
           >
-            {friendlyMessage}
+            {copy.lines.map((line) => (
+              <p key={line} style={{ margin: 0 }}>
+                {line}
+              </p>
+            ))}
           </div>
-
-          <ul
-            style={{
-              listStyle: "none",
-              padding: 0,
-              margin: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              color: t.inkMid,
-              fontSize: 13,
-              lineHeight: 1.55,
-            }}
-          >
-            <li>
-              <strong style={{ color: t.ink, fontWeight: 600 }}>
-                Continue
-              </strong>{" "}
-              — pick up from the certified choices already finished. TR1VIA
-              will build and check only what is still missing.
-            </li>
-            <li>
-              <strong style={{ color: t.ink, fontWeight: 600 }}>
-                Enter manually
-              </strong>{" "}
-              — type your 7 questions yourself. You stay in control of the
-              order and the point values 100 to 700.
-            </li>
-          </ul>
 
           <div
             style={{
@@ -174,67 +201,7 @@ function HostGenErrorInner({
               flexWrap: "wrap",
             }}
           >
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={isRetrying}
-              style={{
-                flex: mobile ? "1 1 100%" : "1 1 220px",
-                minHeight: mobile ? 52 : undefined,
-                padding: "14px 22px",
-                borderRadius: 12,
-                border: "none",
-                background: t.accent,
-                color: "#FFF",
-                fontSize: 14,
-                fontWeight: 700,
-                fontFamily: "var(--font-sans)",
-                cursor: isRetrying ? "default" : "pointer",
-                opacity: isRetrying ? 0.7 : 1,
-                boxShadow: `0 12px 26px -12px ${t.accent}88`,
-              }}
-            >
-              {isRetrying ? "Continuing…" : "Continue  ↻"}
-            </button>
-            <button
-              type="button"
-              onClick={onEnterManually}
-              style={{
-                flex: mobile ? "1 1 100%" : "1 1 220px",
-                minHeight: mobile ? 48 : undefined,
-                padding: "14px 22px",
-                borderRadius: 12,
-                border: `1px solid ${t.ink}`,
-                background: "transparent",
-                color: t.ink,
-                fontSize: 14,
-                fontWeight: 700,
-                fontFamily: "var(--font-sans)",
-                cursor: "pointer",
-              }}
-            >
-              Enter manually  →
-            </button>
-            {onBack && (
-              <button
-                type="button"
-                onClick={onBack}
-                style={{
-                  flex: "0 0 auto",
-                  padding: "14px 18px",
-                  borderRadius: 12,
-                  border: `1px solid ${t.line}`,
-                  background: "transparent",
-                  color: t.inkMid,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  fontFamily: "var(--font-sans)",
-                  cursor: "pointer",
-                }}
-              >
-                Back to setup
-              </button>
-            )}
+            {buttons}
           </div>
         </div>
       </div>

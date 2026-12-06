@@ -93,7 +93,7 @@ describe("HostSetupPickClient automatic generation recovery", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves attempt three on the Continue recovery screen", async () => {
+  it("leaves attempt three on the recovery screen (no recorded cause reads as the AI stopped)", async () => {
     status.current = {
       kind: "needs-attention",
       progress: {
@@ -124,6 +124,12 @@ describe("HostSetupPickClient automatic generation recovery", () => {
     await waitFor(() => {
       expect(screen.getByRole("alert")).toBeInTheDocument();
     });
-    expect(screen.getByRole("button", { name: /continue/i })).toBeInTheDocument();
+    // progress.failureCause is absent (an older row): same as null.
+    expect(
+      screen.getByText("The AI stopped answering partway through, so we stopped waiting."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Generation needs attention.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Type them myself" })).toBeInTheDocument();
   });
 });
