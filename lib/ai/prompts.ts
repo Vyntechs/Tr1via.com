@@ -107,6 +107,9 @@ Shapes that DO NOT work:
   - Questions whose answer is obvious from the question's wording
   - Two-part questions ("which of these did X and also Y") — too long to
     read on TV under time pressure
+  - Subjective wording in the prompt ("best", "greatest", "favorite",
+    "famous", "popular", "iconic", "legendary", "often called") unless
+    quoting an official award title like "Academy Award for Best Picture"
 
 ## Every option must be the same kind of thing the prompt asks for
 

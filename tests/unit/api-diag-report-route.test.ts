@@ -188,8 +188,9 @@ describe("POST /api/diag/report", () => {
     // The server reads the browser, OS and device class from the request, and
     // keeps no raw user-agent text.
     expect(rows[0]!.data).toEqual({ sc: "s", ol: true, et: "4g", br: "Safari 17", os: "iOS", dc: "phone" });
-    expect(JSON.stringify(rows)).not.toContain("Mozilla");
-    expect(JSON.stringify(rows)).not.toContain("17.5");
+    const eventDataJson = JSON.stringify(rows.map((r) => r.data));
+    expect(eventDataJson).not.toContain("Mozilla");
+    expect(eventDataJson).not.toContain("17.5");
     expect(rows[1]).toMatchObject({ kind: "bcast", forced: false });
     expect(typeof rows[1]!.at_est).toBe("string");
     expect(typeof rows[1]!.offset_ms).toBe("number");

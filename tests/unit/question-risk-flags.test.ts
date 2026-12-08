@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { riskFlagsForQuestion } from "@/lib/ai/question-risk-flags";
+import {
+  blockingRiskFlagsForQuestion,
+  riskFlagsForQuestion,
+} from "@/lib/ai/question-risk-flags";
 
 const base = {
   prompt: "Which movie features a character named Buzz Lightyear?",
@@ -57,5 +60,57 @@ describe("riskFlagsForQuestion", () => {
         prompt: "Which movie features a character named Buzz Lightyear?",
       }),
     ).not.toContain("image_required");
+  });
+});
+
+describe("blockingRiskFlagsForQuestion", () => {
+  it("blocks subjective wording in the prompt", () => {
+    expect(
+      blockingRiskFlagsForQuestion({
+        ...base,
+        prompt: "Which iconic song is widely considered the greatest rock anthem?",
+      }),
+    ).toEqual(["subjective_wording"]);
+  });
+
+  it("does not block when subjective words appear only in factBlurb or options", () => {
+    expect(
+      blockingRiskFlagsForQuestion({
+        prompt: "Which song opens with the lyric: 'Just a small town girl'?",
+        options: [
+          "Don't Stop Believin'",
+          "My Favorite Things",
+          "Popular",
+          "The Best",
+        ],
+        factBlurb: "One of Journey's most famous and iconic arena-rock hits.",
+      }),
+    ).toEqual([]);
+  });
+
+  it("does not block objective award names or bestseller phrasing in the prompt", () => {
+    expect(
+      blockingRiskFlagsForQuestion({
+        ...base,
+        prompt:
+          "Which Looney Tunes short was the first to win an Academy Award for Best Animated Short Film?",
+      }),
+    ).toEqual([]);
+
+    expect(
+      blockingRiskFlagsForQuestion({
+        ...base,
+        prompt: "Which author wrote the best-selling novel of 1997?",
+      }),
+    ).toEqual([]);
+  });
+
+  it("still blocks image_required wording", () => {
+    expect(
+      blockingRiskFlagsForQuestion({
+        ...base,
+        prompt: "What does this sign mean?",
+      }),
+    ).toEqual(["image_required"]);
   });
 });
