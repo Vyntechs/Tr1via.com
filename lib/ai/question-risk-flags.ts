@@ -57,13 +57,39 @@ export function riskFlagsForQuestion(
   );
 }
 
+const SUBJECTIVE_PATTERN = RULES.find(
+  (rule) => rule.flag === "subjective_wording",
+)!.pattern;
+
+const IMAGE_REQUIRED_PATTERN = RULES.find(
+  (rule) => rule.flag === "image_required",
+)!.pattern;
+
+/** Objective proper-noun award titles and sales terms that contain "best". */
+const OBJECTIVE_BEST_PHRASE =
+  /\b(?:academy award|oscar|grammy|emmy|tony|golden globe|bafta)(?:\s+award)?\s+for\s+best\b|\bbest[- ]sell(?:er|ing)\b/gi;
+
 /** Deterministic risks that cannot be made safe by verifier confidence alone.
  * Other flags remain evidence for the audit ledger and are explicitly checked
- * by the verifier for adequate date/metric/geography context. */
+ * by the verifier for adequate date/metric/geography context.
+ *
+ * `subjective_wording` only blocks when it appears in the prompt itself (after
+ * stripping objective award titles like "Academy Award for Best ..."). Words
+ * like "famous" or "iconic" inside a factBlurb or option title are recorded in
+ * `riskFlagsForQuestion` for auditing without discarding verified questions. */
 export function blockingRiskFlagsForQuestion(
   question: RiskScanQuestion,
 ): QuestionRiskFlag[] {
-  return riskFlagsForQuestion(question).filter(
-    (flag) => flag === "image_required" || flag === "subjective_wording",
+  const flags: QuestionRiskFlag[] = [];
+  if (IMAGE_REQUIRED_PATTERN.test(scanText(question))) {
+    flags.push("image_required");
+  }
+  const promptWithoutObjectiveBest = question.prompt.replace(
+    OBJECTIVE_BEST_PHRASE,
+    "",
   );
+  if (SUBJECTIVE_PATTERN.test(promptWithoutObjectiveBest)) {
+    flags.push("subjective_wording");
+  }
+  return flags;
 }
