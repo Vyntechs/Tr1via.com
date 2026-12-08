@@ -8,6 +8,7 @@ import {
   WriterTimeCapError,
   classifyGenerationFailure,
   parseGenerationFailureCause,
+  safeFailureDetail,
 } from "@/lib/ai/generation-failure";
 import { StreamIdleTimeoutError } from "@/lib/ai/generate-questions";
 
@@ -29,6 +30,26 @@ describe("classifyGenerationFailure", () => {
   it("status-less overloaded_error is ai_busy", () => {
     const err = new Anthropic.APIError(undefined, {}, "x", undefined, "overloaded_error");
     expect(classifyGenerationFailure(err)).toBe("ai_busy");
+  });
+
+  it("status 500 internal server error is ai_stopped", () => {
+    expect(
+      classifyGenerationFailure(new Anthropic.InternalServerError(500, {}, "x", H)),
+    ).toBe("ai_stopped");
+    expect(classifyGenerationFailure(new Anthropic.APIError(502, {}, "x", H))).toBe(
+      "ai_stopped",
+    );
+  });
+
+  it("status-less api_error is ai_stopped", () => {
+    const err = new Anthropic.APIError(undefined, {}, "x", undefined, "api_error");
+    expect(classifyGenerationFailure(err)).toBe("ai_stopped");
+  });
+
+  it("status 400 bad request stays unknown", () => {
+    expect(
+      classifyGenerationFailure(new Anthropic.BadRequestError(400, {}, "x", H)),
+    ).toBe("unknown");
   });
 
   it("API connection timeout is ai_stopped", () => {
@@ -69,6 +90,43 @@ describe("classifyGenerationFailure", () => {
     const result = classifyGenerationFailure(new Error("sk-ant-FAKEKEY123"));
     expect(GENERATION_FAILURE_CAUSES).toContain(result);
     expect(JSON.stringify(result)).not.toContain("FAKEKEY");
+  });
+});
+
+describe("safeFailureDetail", () => {
+  it("captures Anthropic APIError class, status, and type without message", () => {
+    const err = new Anthropic.BadRequestError(
+      400,
+      { type: "error", error: { type: "invalid_request_error", message: "sk-ant-SECRET" } },
+      "sk-ant-SECRET",
+      H,
+    );
+    const detail = safeFailureDetail(err);
+    expect(detail).toEqual({
+      errorClass: "BadRequestError",
+      httpStatus: 400,
+    });
+    expect(JSON.stringify(detail)).not.toContain("SECRET");
+  });
+
+  it("captures status-less stream APIError type", () => {
+    const err = new Anthropic.APIError(undefined, {}, "secret", undefined, "api_error");
+    expect(safeFailureDetail(err)).toEqual({
+      errorClass: "APIError",
+      apiErrorType: "api_error",
+    });
+  });
+
+  it("captures plain Error class and non-Error typeof without leaking value", () => {
+    expect(safeFailureDetail(new TypeError("sk-ant-SECRET"))).toEqual({
+      errorClass: "TypeError",
+    });
+    expect(safeFailureDetail("sk-ant-SECRET")).toEqual({
+      errorClass: "string",
+    });
+    expect(safeFailureDetail(null)).toEqual({
+      errorClass: "null",
+    });
   });
 });
 

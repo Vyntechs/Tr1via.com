@@ -12,6 +12,7 @@ import {
 } from "./generation-failure-cause";
 import {
   questionGenerationReportInsertFromSnapshot,
+  type GenerationFailureDetail,
   type QuestionGenerationReportAccumulator,
   type QuestionGenerationReportContext,
   type QuestionGenerationReportInsert,
@@ -21,6 +22,7 @@ export {
   GENERATION_FAILURE_CAUSES,
   parseGenerationFailureCause,
   type GenerationFailureCause,
+  type GenerationFailureDetail,
   type HostServerCause,
 };
 
@@ -56,6 +58,12 @@ export function classifyGenerationFailure(err: unknown): GenerationFailureCause 
   if (err instanceof Anthropic.APIError) {
     if (err.status === 429 || err.status === 529) return "ai_busy";
     if (err.type === "overloaded_error") return "ai_busy";
+    if (
+      (typeof err.status === "number" && err.status >= 500) ||
+      err.type === "api_error"
+    ) {
+      return "ai_stopped";
+    }
   }
 
   if (
@@ -75,6 +83,26 @@ export function classifyGenerationFailure(err: unknown): GenerationFailureCause 
   }
 
   return "unknown";
+}
+
+/**
+ * Extracts sanitized diagnostic metadata for the database report only.
+ * Never reads `err.message`, stack traces, headers, or thrown strings so
+ * nothing sensitive can leak into stored reports.
+ */
+export function safeFailureDetail(err: unknown): GenerationFailureDetail {
+  if (!(err instanceof Error)) {
+    return { errorClass: err === null ? "null" : typeof err };
+  }
+  const errorClass = err.constructor?.name || err.name || "Error";
+  if (err instanceof Anthropic.APIError) {
+    return {
+      errorClass,
+      ...(typeof err.status === "number" ? { httpStatus: err.status } : {}),
+      ...(typeof err.type === "string" ? { apiErrorType: err.type } : {}),
+    };
+  }
+  return { errorClass };
 }
 
 export interface GenerationJobFailureDeps {
@@ -113,6 +141,7 @@ export async function handleGenerationJobFailure(
   },
 ): Promise<void> {
   const cause = classifyGenerationFailure(input.err);
+  const failureDetail = safeFailureDetail(input.err);
   const hostCause: HostServerCause =
     input.isReroll && cause === "not_enough_good_questions"
       ? "new_set_failed"
@@ -125,7 +154,7 @@ export async function handleGenerationJobFailure(
     await deps.persistReport(
       questionGenerationReportInsertFromSnapshot(input.reportContext, {
         ...snapshot,
-        report: { ...snapshot.report, failureCause: cause },
+        report: { ...snapshot.report, failureCause: cause, failureDetail },
       }),
     );
   } catch {

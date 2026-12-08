@@ -206,6 +206,13 @@ The host is a real person whose name is on the night. A wrong answer
 costs her trust with paying players. Skip a question rather than emit
 one you are not certain of.
 
+## Music and lyric questions ("Name that tune")
+
+For song, music, or "Name that tune" topics, NEVER quote long verbatim song
+lyrics. Keep any quoted lyric to a brief iconic hook (at most ~6–8 words),
+and mix in song-clue, artist, album, or opening-motif questions so the batch
+stays fun and does not recite copyrighted lyrics.
+
 ## Original mode must work without an image
 
 Every question must be fully answerable without seeing an image or photo.

@@ -54,8 +54,11 @@ import {
 } from "@/lib/ai/question-generation-report";
 import { persistQuestionGenerationReport } from "@/lib/ai/question-generation-report-store";
 import {
+  classifyGenerationFailure,
+  GenerationSaveError,
   handleGenerationJobFailure,
   NotEnoughQuestionsError,
+  safeFailureDetail,
 } from "@/lib/ai/generation-failure";
 import {
   beginQuestionGeneration,
@@ -877,6 +880,22 @@ async function runGenerationJob(opts: {
         // First runs checkpoint every certified batch. Rerolls remain atomic so
         // the host's complete current pool never mixes with a partial new one.
         onAccepted: opts.keptIds ? undefined : persistCertifiedBatch,
+        // If a refill round throws after we already have a playable set (>= 7)
+        // of certified questions, finish gracefully as a partial review instead
+        // of stranding the host on an error screen. Superseded attempts and DB
+        // save errors always propagate.
+        minAcceptableOnRefillError: MIN_PLAYABLE_QUESTIONS,
+        shouldRethrowOnRefillError: (err) =>
+          err instanceof GenerationAttemptSupersededError ||
+          err instanceof GenerationSaveError,
+        onRefillError: ({ round, keptCount, error }) => {
+          const cause = classifyGenerationFailure(error);
+          const detail = safeFailureDetail(error);
+          qualityReport.recordRefillFailure({ round, keptCount, cause, detail });
+          console.warn(
+            `[generate] refill round ${round} failed (cause=${cause}, errorClass=${detail.errorClass}); finishing with ${keptCount} certified questions`,
+          );
+        },
       });
     } finally {
       // Stop any queued throttled `written` write so it can't land after the

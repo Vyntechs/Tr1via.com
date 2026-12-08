@@ -96,6 +96,20 @@ export interface CollectVerifiedOptions {
   onRoundComplete?: (
     event: CollectVerifiedRoundEvent,
   ) => void | Promise<void>;
+  /**
+   * Optional: if a generate/verify call throws when `clean.length` is already
+   * at least this many certified questions, stop refilling and return what we
+   * have instead of failing the whole build.
+   */
+  minAcceptableOnRefillError?: number;
+  /** Errors that must always propagate (e.g. superseded attempt, DB save error). */
+  shouldRethrowOnRefillError?: (err: unknown) => boolean;
+  /** Optional: observe a swallowed refill error so callers can record it. */
+  onRefillError?: (event: {
+    round: number;
+    keptCount: number;
+    error: unknown;
+  }) => void;
 }
 
 export async function collectVerifiedQuestions(
@@ -113,35 +127,57 @@ export async function collectVerifiedQuestions(
     // one extra question + its verify passes, not a whole fresh batch.
     const need = opts.target - clean.length;
     const certifiedSoFar = clean.length;
-    const batch = await opts.generate([...seenPrompts], need, {
-      onWritten: (writtenInBatch) =>
-        opts.onWritten?.(
-          Math.min(opts.target, certifiedSoFar + Math.max(0, writtenInBatch)),
-        ),
-    });
-    if (batch.length === 0) {
-      await opts.onRoundComplete?.({
-        round: round + 1,
-        requested: need,
-        generated: 0,
-        accepted: 0,
-        rejected: [],
-      });
-      break;
-    }
-    for (const q of batch) seenPrompts.push(q.prompt);
+    const canFinishOnRefillError =
+      opts.minAcceptableOnRefillError !== undefined &&
+      clean.length >= opts.minAcceptableOnRefillError;
 
-    // Distinct verify passes, run concurrently. The pass identity lets the
-    // caller make pass 0 blind and later passes adversarial instead of asking
-    // the same anchored model question twice.
-    const passResults = await Promise.all(
-      Array.from({ length: passes }, (_, passIndex) =>
-        opts.verify(batch, passIndex, {
-          onChecked: (checked, total) =>
-            opts.onChecked?.(checked, total, passIndex === 0 ? 1 : 2),
-        }),
-      ),
-    );
+    let batch: GeneratedQuestion[];
+    let passResults: AnswerVerdict[][];
+    try {
+      batch = await opts.generate([...seenPrompts], need, {
+        onWritten: (writtenInBatch) =>
+          opts.onWritten?.(
+            Math.min(opts.target, certifiedSoFar + Math.max(0, writtenInBatch)),
+          ),
+      });
+      if (batch.length === 0) {
+        await opts.onRoundComplete?.({
+          round: round + 1,
+          requested: need,
+          generated: 0,
+          accepted: 0,
+          rejected: [],
+        });
+        break;
+      }
+      for (const q of batch) seenPrompts.push(q.prompt);
+
+      // Distinct verify passes, run concurrently. The pass identity lets the
+      // caller make pass 0 blind and later passes adversarial instead of asking
+      // the same anchored model question twice.
+      passResults = await Promise.all(
+        Array.from({ length: passes }, (_, passIndex) =>
+          opts.verify(batch, passIndex, {
+            onChecked: (checked, total) =>
+              opts.onChecked?.(checked, total, passIndex === 0 ? 1 : 2),
+          }),
+        ),
+      );
+    } catch (err) {
+      if (
+        canFinishOnRefillError &&
+        !opts.shouldRethrowOnRefillError?.(err)
+      ) {
+        opts.onRefillError?.({
+          round: round + 1,
+          keptCount: clean.length,
+          error: err,
+        });
+        break;
+      }
+      throw err;
+    }
+
     const classification = classifyVerifiedQuestions(batch, passResults);
     const accepted: GeneratedQuestion[] = [];
     for (const index of classification.acceptedIndexes) {

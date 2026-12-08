@@ -78,9 +78,22 @@ export async function PATCH(
   }
 
   const admin = getSupabaseAdmin();
+  let syncTopic = false;
+  if (owned.category.state !== "ready") {
+    const { count, error: countError } = await admin
+      .from("questions")
+      .select("id", { count: "exact", head: true })
+      .eq("category_id", id);
+    if (!countError && count === 0) {
+      syncTopic = true;
+    }
+  }
+  const patch = syncTopic
+    ? { name: parsed.name, topic: parsed.name }
+    : { name: parsed.name };
   const { data, error } = await admin
     .from("categories")
-    .update({ name: parsed.name })
+    .update(patch)
     .eq("id", id)
     .select("id, name")
     .single();
