@@ -44,6 +44,19 @@ export interface QuestionRiskTrace {
   flags: QuestionRiskFlag[];
 }
 
+export interface GenerationFailureDetail {
+  errorClass: string;
+  httpStatus?: number;
+  apiErrorType?: string;
+}
+
+export interface RefillFailureTrace {
+  round: number;
+  keptCount: number;
+  cause: GenerationFailureCause;
+  detail: GenerationFailureDetail;
+}
+
 export interface QuestionGenerationReportJson {
   reasonCounts: Partial<Record<QuestionRejectionReason, number>>;
   rounds: GenerationRoundTrace[];
@@ -51,6 +64,10 @@ export interface QuestionGenerationReportJson {
   riskFlags: QuestionRiskTrace[];
   /** Set only on a failed build: why it stopped (a code, never a message). */
   failureCause?: GenerationFailureCause;
+  /** Sanitized error metadata (class/status/type, never raw message) for DB diagnostics. */
+  failureDetail?: GenerationFailureDetail;
+  /** Set when a refill round failed after enough certified questions were already kept. */
+  refillFailure?: RefillFailureTrace;
 }
 
 export interface QuestionGenerationReportSnapshot {
@@ -127,6 +144,7 @@ export interface QuestionGenerationReportAccumulator {
   recordAcceptedQuestions(questions: GeneratedQuestion[]): void;
   recordImageTargets(count: number): void;
   recordImageAttached(): void;
+  recordRefillFailure(trace: RefillFailureTrace): void;
   snapshot(status: QuestionGenerationStatus): QuestionGenerationReportSnapshot;
 }
 
@@ -145,6 +163,7 @@ export function createQuestionGenerationReportAccumulator(input: {
   let imageTargetCount = 0;
   let imageAttachedCount = 0;
   let acceptedQuestionCount: number | null = null;
+  let refillFailure: RefillFailureTrace | undefined;
 
   const countReason = (reason: QuestionRejectionReason) => {
     reasonCounts[reason] = (reasonCounts[reason] ?? 0) + 1;
@@ -186,6 +205,9 @@ export function createQuestionGenerationReportAccumulator(input: {
     recordImageAttached() {
       imageAttachedCount += 1;
     },
+    recordRefillFailure(trace) {
+      refillFailure = trace;
+    },
     snapshot(status) {
       const generatedCount =
         rounds.reduce((sum, round) => sum + round.generated, 0) +
@@ -225,6 +247,7 @@ export function createQuestionGenerationReportAccumulator(input: {
           rounds,
           invalidCandidates,
           riskFlags,
+          ...(refillFailure ? { refillFailure } : {}),
         },
       };
     },

@@ -92,7 +92,9 @@ describe("handleGenerationJobFailure", () => {
       expect(calls.persistReport).toHaveLength(1);
       const insert = calls.persistReport[0]!;
       expect(insert.status).toBe("failed");
-      expect((insert.report as unknown as QuestionGenerationReportJson).failureCause).toBe(cause);
+      const reportJson = insert.report as unknown as QuestionGenerationReportJson;
+      expect(reportJson.failureCause).toBe(cause);
+      expect(reportJson.failureDetail?.errorClass).toBeTruthy();
       expect(insert.category_id).toBe("cat-1");
 
       expect(calls.failJob).toEqual([

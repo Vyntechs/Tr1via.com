@@ -422,3 +422,73 @@ it("reports live writing counts that continue from what is already certified, an
     [1, 1, 2],
   ]);
 });
+
+it("returns already-certified questions when a refill round throws and enough are kept", async () => {
+  const refillErrors: Array<{ round: number; keptCount: number; error: unknown }> = [];
+  let round = 0;
+  const out = await collectVerifiedQuestions({
+    target: 10,
+    maxRounds: 3,
+    verifyPasses: 1,
+    minAcceptableOnRefillError: 7,
+    generate: async (_avoid, need) => {
+      round += 1;
+      if (round === 1) {
+        return Array.from({ length: need }, (_, i) => q(`r1-${i}`));
+      }
+      throw new Error("content filter blocked refill");
+    },
+    verify: async (batch) =>
+      batch.map((_, i) => (i < 8 ? ok(i) : wrong(i))),
+    onRefillError: (event) => refillErrors.push(event),
+  });
+
+  expect(out).toHaveLength(8);
+  expect(refillErrors).toHaveLength(1);
+  expect(refillErrors[0]).toMatchObject({ round: 2, keptCount: 8 });
+});
+
+it("still throws on refill error when fewer than minAcceptableOnRefillError are kept", async () => {
+  let round = 0;
+  await expect(
+    collectVerifiedQuestions({
+      target: 10,
+      maxRounds: 3,
+      verifyPasses: 1,
+      minAcceptableOnRefillError: 7,
+      generate: async (_avoid, need) => {
+        round += 1;
+        if (round === 1) {
+          return Array.from({ length: need }, (_, i) => q(`r1-${i}`));
+        }
+        throw new Error("content filter blocked refill");
+      },
+      verify: async (batch) =>
+        batch.map((_, i) => (i < 4 ? ok(i) : wrong(i))),
+    }),
+  ).rejects.toThrow("content filter blocked refill");
+});
+
+it("rethrows refill errors flagged by shouldRethrowOnRefillError even when enough are kept", async () => {
+  class SupersededError extends Error {}
+  let round = 0;
+  await expect(
+    collectVerifiedQuestions({
+      target: 10,
+      maxRounds: 3,
+      verifyPasses: 1,
+      minAcceptableOnRefillError: 7,
+      shouldRethrowOnRefillError: (err) => err instanceof SupersededError,
+      generate: async (_avoid, need) => {
+        round += 1;
+        if (round === 1) {
+          return Array.from({ length: need }, (_, i) => q(`r1-${i}`));
+        }
+        throw new SupersededError("fenced out");
+      },
+      verify: async (batch) =>
+        batch.map((_, i) => (i < 8 ? ok(i) : wrong(i))),
+    }),
+  ).rejects.toThrow("fenced out");
+});
+
