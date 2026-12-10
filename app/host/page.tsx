@@ -21,7 +21,7 @@ import type { HostRow } from "@/lib/supabase/types";
 import { HostHomeClient } from "./HostHomeClient";
 import { fetchResetPreview } from "@/lib/api/resetNightCounts";
 import { isNightToday } from "@/lib/host/tonightDate";
-import { bucketNights, nightStage, type StageGame } from "@/lib/host/nightStage";
+import { bucketNights, nightRan, nightStage, type StageGame } from "@/lib/host/nightStage";
 import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
 import { withoutEmptyTwinNights } from "@/lib/host/loadNightTwinContent";
 import { loadHostNights } from "@/lib/host/loadHostNights";
@@ -62,6 +62,12 @@ export default async function HostHomePage() {
   // A failed lookup throws rather than showing an empty dashboard.
   const summaries = await loadHostNights(admin, host.id);
   const allNights = summaries.map((s) => s.night);
+
+  // The host flag is only set when she presses "Done" at the very end of a
+  // show, which almost nobody does. A host who has run any night (before twin
+  // filtering) is a returning host whatever the flag says.
+  const hasRunANight = summaries.some((s) => nightRan(s.night, s.games));
+  const isFirstNightComplete = host.is_first_night_complete || hasRunANight;
 
   // Hide empty twin nights (a second night made by a repeated tap, never
   // used) so the host sees one night to continue, and the headline is the
@@ -161,7 +167,7 @@ export default async function HostHomePage() {
       hostName={host.display_name}
       hostSubtitle={host.default_venue ?? "Independent"}
       defaultVenue={host.default_venue ?? DEFAULT_VENUE_FALLBACK}
-      isFirstNightComplete={host.is_first_night_complete}
+      isFirstNightComplete={isFirstNightComplete}
       isFounder={host.role === "founder"}
       isPaywallBypassed={host.is_paywall_bypassed}
       subscriptionStatus={host.subscription_status}

@@ -260,7 +260,10 @@ export function HostHomeClient({
         <OnboardingFirstDashboard
           hostName={hostName.split(" ")[0] ?? hostName}
           venueLabel={defaultVenue}
-          onSetup={createNightAndGo}
+          // A night she already built (it is in setup; a live one never gets
+          // here) opens instead of making a second, empty one.
+          ctaLabel={tonight ? "Continue setup" : undefined}
+          onSetup={tonight ? () => goToTonight(tonight.nightId) : createNightAndGo}
           isSettingUp={submitting}
         />
         {error && <ErrorToast message={error} onDismiss={() => setError(null)} />}
