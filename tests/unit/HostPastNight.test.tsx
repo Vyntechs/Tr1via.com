@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, cleanup, within } from "@testing-library/react";
+import { render, screen, cleanup } from "@testing-library/react";
 import { HostPastNight } from "@/components/host/HostPastNight";
 import type { PastNight, PastNightGame } from "@/lib/host/loadPastNight";
 
@@ -39,9 +39,18 @@ describe("HostPastNight", () => {
     const correct = document.querySelectorAll('[data-correct="true"]');
     expect(correct).toHaveLength(12);
     expect(correct[0].textContent).toContain("Blue");
-    expect(within(correct[0] as HTMLElement).getByText("Answer")).toBeDefined();
+    expect(correct[0].textContent).toContain("Answer: ");
+    expect(correct[0].textContent).toContain("Answer: Blue");
     const back = screen.getByRole("link", { name: /Back to your nights/ });
     expect(back.getAttribute("href")).toBe("/host");
+  });
+
+  it("puts a decorative chevron in every topic summary", () => {
+    render(<HostPastNight night={night()} themeKey="june" />);
+    const chevrons = screen.getAllByTestId("topic-chevron");
+    expect(chevrons).toHaveLength(12);
+    expect(chevrons[0].getAttribute("aria-hidden")).toBe("true");
+    expect(chevrons[0].closest("summary")).not.toBeNull();
   });
 
   it("has no button; only the back link and summaries are interactive", () => {

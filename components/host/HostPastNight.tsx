@@ -6,11 +6,12 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { LaptopShell } from "@/components/shells";
 import { Numeric, ThemeProvider, useTheme } from "@/components/system";
 import { useMediaQuery } from "@/components/system/useMediaQuery";
-import type { PastNight, PastNightGame } from "@/lib/host/loadPastNight";
+import type { PastNight, PastNightGame, PastNightTopic } from "@/lib/host/loadPastNight";
 import type { ThemeKey } from "@/lib/theme/tokens";
 
 export interface HostPastNightProps {
@@ -116,8 +117,20 @@ function GameSection({ game }: { game: PastNightGame }) {
           </p>
         ) : (
           game.topics.map((topic) => (
-            <details
-              key={topic.id}
+            <TopicDetails key={topic.id} topic={topic} />
+          ))
+        )}
+      </div>
+    </section>
+  );
+}
+
+function TopicDetails({ topic }: { topic: PastNightTopic }) {
+  const { t } = useTheme();
+  const [open, setOpen] = useState(false);
+  return (
+      <details
+        onToggle={(e) => setOpen(e.currentTarget.open)}
               style={{
                 border: `1px solid ${t.line}`,
                 borderRadius: 12,
@@ -137,7 +150,21 @@ function GameSection({ game }: { game: PastNightGame }) {
                   color: t.ink,
                 }}
               >
-                {topic.name}
+                <span
+                  data-testid="topic-chevron"
+                  aria-hidden="true"
+                  style={{
+                    display: "inline-block",
+                    flex: "none",
+                    marginRight: 10,
+                    color: t.accent,
+                    transform: open ? "rotate(90deg)" : "none",
+                    transition: "transform 120ms",
+                  }}
+                >
+                  ▸
+                </span>
+                <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{topic.name}</span>
               </summary>
               <div style={{ padding: "4px 18px 18px", display: "flex", flexDirection: "column", gap: 18 }}>
                 {topic.questions.length === 0 ? (
@@ -151,7 +178,7 @@ function GameSection({ game }: { game: PastNightGame }) {
                         <Numeric size={13} color={t.inkMute}>
                           {q.pointValue}
                         </Numeric>
-                        <span style={{ fontSize: 15, color: t.ink, fontWeight: 500 }}>
+                        <span style={{ fontSize: 15, color: t.ink, fontWeight: 500, minWidth: 0, overflowWrap: "anywhere" }}>
                           {q.prompt}
                         </span>
                       </div>
@@ -163,6 +190,9 @@ function GameSection({ game }: { game: PastNightGame }) {
                               key={i}
                               data-correct={correct ? "true" : undefined}
                               style={{
+                                position: "relative",
+                                minWidth: 0,
+                                overflowWrap: "anywhere",
                                 padding: "3px 0",
                                 fontSize: 14,
                                 color: correct ? t.accent : t.inkMid,
@@ -182,7 +212,7 @@ function GameSection({ game }: { game: PastNightGame }) {
                                       whiteSpace: "nowrap",
                                     }}
                                   >
-                                    Answer
+                                    Answer:{" "}
                                   </span>
                                 </>
                               )}
@@ -195,10 +225,6 @@ function GameSection({ game }: { game: PastNightGame }) {
                   ))
                 )}
               </div>
-            </details>
-          ))
-        )}
-      </div>
-    </section>
+      </details>
   );
 }
