@@ -76,7 +76,7 @@ export interface HostDashboardProps {
    *  "Still in setup" with a "Continue setup" link. */
   inSetup?: HostDashboardSetupNight[];
   /** Lifetime totals shown on the right-hand eyebrow. */
-  lifetime?: { nights: number; questions: number };
+  lifetime?: { nights: number; questions: number | null };
   /** If present, tonight is highlighted with a Set-up/Resume CTA. */
   tonight?: HostDashboardTonight | null;
   /** Called when the host taps the headline CTA. */
@@ -163,7 +163,9 @@ function HostDashboardInner({
     : "TONIGHT · WED MAY 27";
   const tonightVenue = tonight?.venue ?? "Soul Fire Pizza";
   const lifetimeLabel = lifetime
-    ? `${lifetime.nights} NIGHTS · ${lifetime.questions.toLocaleString()} QUESTIONS`
+    ? lifetime.questions === null
+      ? `${lifetime.nights} NIGHTS`
+      : `${lifetime.nights} NIGHTS · ${lifetime.questions.toLocaleString()} QUESTIONS`
     : "78 NIGHTS · 2,140 QUESTIONS";
   const roomCode = tonight ? formatRoomCode(tonight.roomCode) : "K9 · PR4M";
   const ctaLabel = !tonight

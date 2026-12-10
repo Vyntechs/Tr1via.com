@@ -44,7 +44,7 @@ export interface HostHomeClientProps {
   /** How many past nights exist in all (previousGames is capped). */
   pastNightTotal?: number;
   inSetup: HostDashboardSetupNight[];
-  lifetime: { nights: number; questions: number };
+  lifetime: { nights: number; questions: number | null };
   tonight: HostDashboardTonight | null;
 }
 

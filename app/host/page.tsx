@@ -24,6 +24,7 @@ import { isNightToday } from "@/lib/host/tonightDate";
 import { bucketNights, nightRan, nightStage, type StageGame } from "@/lib/host/nightStage";
 import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
 import { withoutEmptyTwinNights } from "@/lib/host/loadNightTwinContent";
+import { loadQuestionCount } from "@/lib/host/loadQuestionCount";
 import { loadHostNights } from "@/lib/host/loadHostNights";
 import { sortNewestPlayedFirst } from "@/lib/host/sortByPlayed";
 import { loadPlayerCountsOrNull } from "@/lib/host/loadPlayerCountsSafe";
@@ -46,11 +47,16 @@ export default async function HostHomePage() {
   // The host row (created via /(host)/auth/onboarding-complete on first
   // sign-in). We use the admin client so a brand-new auth user with no row
   // yet doesn't 500 — we just route them to the onboarding form below.
-  const { data: hostRow } = await admin
+  const { data: hostRow, error: hostError } = await admin
     .from("hosts")
     .select("*")
     .eq("user_id", user.id)
     .maybeSingle();
+  if (hostError) {
+    // A database hiccup is not "no account": do not send her to onboarding.
+    console.error("[host] host lookup failed", hostError.message);
+    throw new Error("host lookup failed");
+  }
   if (!hostRow) {
     // No hosts row → send to onboarding. The /onboarding page (or login
     // sequence) creates it via the existing route handler.
@@ -123,7 +129,12 @@ export default async function HostHomePage() {
   ).length;
 
   // Lifetime totals for the eyebrow on the right of the past-nights list.
-  const lifetime = await fetchLifetimeTotals(host.id);
+  // Nights come from the nights already loaded; the question count is one
+  // request and is null (left off the label) when it fails.
+  const lifetime = {
+    nights: summaries.filter((s) => nightRan(s.night, s.games)).length,
+    questions: await loadQuestionCount(admin, host.id),
+  };
 
   const tonightIsLive = headlinerStage === "live";
 
@@ -178,42 +189,4 @@ export default async function HostHomePage() {
       tonight={tonight}
     />
   );
-}
-
-async function fetchLifetimeTotals(
-  hostId: string,
-): Promise<{ nights: number; questions: number }> {
-  const admin = getSupabaseAdmin();
-  const { count: nightCount } = await admin
-    .from("nights")
-    .select("id", { count: "exact", head: true })
-    .eq("host_id", hostId)
-    .not("opened_at", "is", null);
-  // Questions: rough estimate — pull all categories for this host's games
-  // and use category_count + 7 ≈ questions per game. For now we count
-  // actual questions in categories tied to games owned by the host.
-  const { data: hostGames } = await admin
-    .from("games")
-    .select("id, nights!inner(host_id)")
-    .eq("nights.host_id", hostId);
-  type HostGameRow = { id: string; nights?: unknown };
-  const gameRows = (hostGames as HostGameRow[] | null) ?? [];
-  const gameIds = gameRows.map((g) => g.id);
-  let questionCount = 0;
-  if (gameIds.length > 0) {
-    const { data: cats } = await admin
-      .from("categories")
-      .select("id")
-      .in("game_id", gameIds);
-    const catIds = ((cats ?? []) as Array<{ id: string }>).map((c) => c.id);
-    if (catIds.length > 0) {
-      const { count } = await admin
-        .from("questions")
-        .select("id", { count: "exact", head: true })
-        .in("category_id", catIds)
-        .eq("is_picked", true);
-      questionCount = count ?? 0;
-    }
-  }
-  return { nights: nightCount ?? 0, questions: questionCount };
 }
