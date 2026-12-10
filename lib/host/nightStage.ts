@@ -37,12 +37,25 @@ function ms(iso: string | null): number {
   return iso ? new Date(iso).getTime() : Number.NEGATIVE_INFINITY;
 }
 
-/** Most recent time anything happened on the night (opened or a game started). */
-function lastActivityMs(night: StageNight, games: StageGame[]): number {
+/** A night ran if it was opened or any of its games started. */
+export function nightRan(night: StageNight, games: StageGame[]): boolean {
+  return !!night.opened_at || games.some((g) => !!g.started_at);
+}
+
+/** Most recent time anything happened on the night (opened or a game started);
+ *  for a night that never ran, when it was created. */
+export function nightLastActivityMs(night: StageNight, games: StageGame[]): number {
+  if (!nightRan(night, games)) return ms(night.created_at);
   return Math.max(ms(night.opened_at), ...games.map((g) => ms(g.started_at)));
 }
 
-/** nights newest-created first. past = every other night with opened_at, newest played first. */
+/**
+ * nights newest-created first. Headliner: the live night with the latest
+ * activity within LIVE_FRESH_MS of now, else the newest-created unfinished
+ * night, else none. past = every other night that ran (opened or a game
+ * started), latest activity first. inSetup = every other night that never
+ * ran, newest created first.
+ */
 export function bucketNights<T extends StageNight>(
   nights: T[],
   gamesByNight: Map<string, StageGame[]>,
@@ -51,12 +64,17 @@ export function bucketNights<T extends StageNight>(
   const gamesOf = (n: T) => gamesByNight.get(n.id) ?? [];
   const stages = new Map(nights.map((n) => [n.id, nightStage(n, gamesOf(n))]));
 
-  // 1) the most recently opened live night that moved within LIVE_FRESH_MS.
+  // 1) the live night with the latest activity, if within LIVE_FRESH_MS.
   let headliner: T | null = null;
+  let headlinerAt = Number.NEGATIVE_INFINITY;
   for (const n of nights) {
     if (stages.get(n.id) !== "live") continue;
-    if (now.getTime() - lastActivityMs(n, gamesOf(n)) > LIVE_FRESH_MS) continue;
-    if (!headliner || ms(n.opened_at) > ms(headliner.opened_at)) headliner = n;
+    const at = nightLastActivityMs(n, gamesOf(n));
+    if (now.getTime() - at > LIVE_FRESH_MS) continue;
+    if (at > headlinerAt) {
+      headliner = n;
+      headlinerAt = at;
+    }
   }
   // 2) the newest-created night that is not finished.
   if (!headliner) {
@@ -65,9 +83,9 @@ export function bucketNights<T extends StageNight>(
 
   const others = nights.filter((n) => n !== headliner);
   const past = others
-    .filter((n) => n.opened_at)
-    .sort((a, b) => ms(b.opened_at) - ms(a.opened_at));
-  const inSetup = others.filter((n) => !n.opened_at);
+    .filter((n) => nightRan(n, gamesOf(n)))
+    .sort((a, b) => nightLastActivityMs(b, gamesOf(b)) - nightLastActivityMs(a, gamesOf(a)));
+  const inSetup = others.filter((n) => !nightRan(n, gamesOf(n)));
 
   return {
     headliner,

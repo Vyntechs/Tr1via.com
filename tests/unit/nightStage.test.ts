@@ -93,4 +93,34 @@ describe("bucketNights", () => {
     expect(b.inSetup.map((n) => n.id)).toEqual(["s1"]);
     expect(b.past.map((n) => n.id)).toEqual(["c", "a"]);
   });
+
+  it("a never-opened night whose game started 10 minutes ago headlines over a newer unopened night", () => {
+    const started = night({ id: "started", created_at: "2026-12-02T15:00:00Z" });
+    const games = new Map([["started", [game(1, "live", "2026-12-10T00:50:00Z")]]]);
+    const b = bucketNights([nextWeek, started], games, now);
+    expect(b.headliner?.id).toBe("started");
+    expect(b.headlinerStage).toBe("live");
+    expect(b.inSetup.map((n) => n.id)).toEqual(["next-week"]);
+  });
+
+  it("a never-opened night with finished started games is past, not setup", () => {
+    const done = night({ id: "done", created_at: "2026-12-02T15:00:00Z" });
+    const games = new Map([["done", [game(1, "done", "2026-12-03T01:00:00Z"), game(2, "done", "2026-12-03T02:00:00Z")]]]);
+    const b = bucketNights([nextWeek, done], games, now);
+    expect(b.headliner?.id).toBe("next-week");
+    expect(b.past.map((n) => n.id)).toEqual(["done"]);
+    expect(b.inSetup).toEqual([]);
+  });
+
+  it("of two fresh live nights, the one with the later activity headlines", () => {
+    const early = night({ id: "early", created_at: "2026-12-09T10:00:00Z", opened_at: "2026-12-09T20:00:00Z" });
+    const late = night({ id: "late", created_at: "2026-12-01T10:00:00Z", opened_at: "2026-12-09T19:00:00Z" });
+    const games = new Map([
+      ["early", [game(1, "live", "2026-12-09T20:05:00Z")]],
+      ["late", [game(1, "live", "2026-12-10T00:40:00Z")]],
+    ]);
+    const b = bucketNights([early, late], games, now);
+    expect(b.headliner?.id).toBe("late");
+    expect(b.past.map((n) => n.id)).toEqual(["early"]);
+  });
 });
