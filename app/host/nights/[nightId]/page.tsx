@@ -5,7 +5,12 @@
 import { notFound, redirect } from "next/navigation";
 import { requireOwnedNight } from "@/lib/api/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { LIVE_FRESH_MS, nightLastActivityMs, nightStage } from "@/lib/host/nightStage";
+import {
+  LIVE_FRESH_MS,
+  nightJustEnded,
+  nightLastActivityMs,
+  nightStage,
+} from "@/lib/host/nightStage";
 import { hostRunPath } from "@/lib/host/hostRunPath";
 import { loadPastNight } from "@/lib/host/loadPastNight";
 import { resolveTheme } from "@/lib/theme/resolveTheme";
@@ -31,7 +36,7 @@ export default async function PastNightPage({
   const admin = getSupabaseAdmin();
   const { data: gameRows, error } = await admin
     .from("games")
-    .select("game_no, state, started_at")
+    .select("game_no, state, started_at, ended_at")
     .eq("night_id", night.id)
     .order("game_no", { ascending: true });
   if (error) throw new Error(`games lookup failed: ${error.message}`);
@@ -39,6 +44,7 @@ export default async function PastNightPage({
     game_no: number;
     state: string;
     started_at: string | null;
+    ended_at: string | null;
   }>;
   const stage = nightStage(night, games);
   if (stage === "setup") redirect(`/host/setup/${night.id}`);
@@ -56,6 +62,9 @@ export default async function PastNightPage({
     <HostPastNight
       night={await loadPastNight(admin, night)}
       themeKey={resolveTheme(night, host)}
+      consolePath={
+        nightJustEnded(night, games, new Date()) ? hostRunPath(night.id) : undefined
+      }
     />
   );
 }

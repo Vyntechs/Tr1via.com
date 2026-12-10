@@ -104,6 +104,39 @@ describe("past night page", () => {
     expect(loader.loadPastNight).toHaveBeenCalled();
   });
 
+  describe("way back to the live console", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-09T02:00:00Z"));
+    });
+    const ended = (at: string) => [
+      { game_no: 1, state: "done", started_at: at, ended_at: at },
+      { game_no: 2, state: "done", started_at: at, ended_at: at },
+    ];
+    it("passes consolePath for a night that ended 10 minutes ago", async () => {
+      auth.requireOwnedNight.mockResolvedValue({ ok: true, night: { ...night, opened_at: "2026-12-09T00:30:00Z" }, host: {} });
+      gamesResult.rows = ended("2026-12-09T01:50:00Z");
+      const el = (await call()) as unknown as { props: Record<string, unknown> };
+      expect(el.props.consolePath).toBe("/host/live/N");
+    });
+    it("passes no consolePath for a night that ended days ago", async () => {
+      auth.requireOwnedNight.mockResolvedValue({ ok: true, night: { ...night, opened_at: "2026-12-05T00:30:00Z" }, host: {} });
+      gamesResult.rows = ended("2026-12-05T01:50:00Z");
+      const el = (await call()) as unknown as { props: Record<string, unknown> };
+      expect(el.props.consolePath).toBeUndefined();
+    });
+    it("passes no consolePath for a closed night", async () => {
+      auth.requireOwnedNight.mockResolvedValue({
+        ok: true,
+        night: { ...night, opened_at: "2026-12-09T00:30:00Z", closed_at: "2026-12-09T01:55:00Z" },
+        host: {},
+      });
+      gamesResult.rows = ended("2026-12-09T01:50:00Z");
+      const el = (await call()) as unknown as { props: Record<string, unknown> };
+      expect(el.props.consolePath).toBeUndefined();
+    });
+  });
+
   it("is not found (not a login redirect) when the night belongs to another host", async () => {
     auth.requireOwnedNight.mockResolvedValue({ ok: false, status: 403 });
     await expect(call()).rejects.toThrow("NOT_FOUND");

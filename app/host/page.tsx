@@ -3,13 +3,15 @@
 // Server Component. We:
 //   1. Resolve the signed-in user's `hosts` row (middleware has already
 //      enforced auth).
-//   2. If `is_first_night_complete` is false and nothing is live → render
-//      the onboarding "first dashboard" with a single "Set up Wednesday" CTA.
-//      (A first-time host whose night is live gets the normal dashboard so
-//      she has a way back into her game — see HostHomeClient.)
-//   3. Otherwise → render the normal HostDashboard with the host's past
-//      nights + an optional "tonight" headliner (the most-recent non-done
-//      night, if any).
+//   2. A host is first-time when her `is_first_night_complete` flag is false
+//      AND none of her nights ever ran (opened, or a game started). A host
+//      whose night has run is returning whatever the flag says.
+//   3. A first-timer whose night is still in setup gets the welcome screen,
+//      with "Continue setup" to that night. A first-timer whose night is live
+//      gets the normal dashboard (see HostHomeClient).
+//   4. Everyone else gets the normal HostDashboard with her past nights and
+//      an optional "tonight" headliner, which comes from bucketNights (the
+//      live night if one is running, else the newest unfinished night).
 //
 // Both branches need to POST /api/nights when the host taps the CTA; that
 // happens client-side via the HostHomeClient wrapper below.
@@ -21,9 +23,10 @@ import type { HostRow } from "@/lib/supabase/types";
 import { HostHomeClient } from "./HostHomeClient";
 import { fetchResetPreview } from "@/lib/api/resetNightCounts";
 import { isNightToday } from "@/lib/host/tonightDate";
-import { classifyNights } from "@/lib/host/classifyNights";
+import { bucketNights, nightRan, nightStage, type StageGame } from "@/lib/host/nightStage";
 import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
 import { withoutEmptyTwinNights } from "@/lib/host/loadNightTwinContent";
+import { loadQuestionCount } from "@/lib/host/loadQuestionCount";
 import { loadHostNights } from "@/lib/host/loadHostNights";
 import { sortNewestPlayedFirst } from "@/lib/host/sortByPlayed";
 import { loadPlayerCountsOrNull } from "@/lib/host/loadPlayerCountsSafe";
@@ -46,11 +49,16 @@ export default async function HostHomePage() {
   // The host row (created via /(host)/auth/onboarding-complete on first
   // sign-in). We use the admin client so a brand-new auth user with no row
   // yet doesn't 500 — we just route them to the onboarding form below.
-  const { data: hostRow } = await admin
+  const { data: hostRow, error: hostError } = await admin
     .from("hosts")
     .select("*")
     .eq("user_id", user.id)
     .maybeSingle();
+  if (hostError) {
+    // A database hiccup is not "no account": do not send her to onboarding.
+    console.error("[host] host lookup failed", hostError.message);
+    throw new Error("host lookup failed");
+  }
   if (!hostRow) {
     // No hosts row → send to onboarding. The /onboarding page (or login
     // sequence) creates it via the existing route handler.
@@ -62,6 +70,12 @@ export default async function HostHomePage() {
   // A failed lookup throws rather than showing an empty dashboard.
   const summaries = await loadHostNights(admin, host.id);
   const allNights = summaries.map((s) => s.night);
+
+  // The host flag is only set when she presses "Done" at the very end of a
+  // show, which almost nobody does. A host who has run any night (before twin
+  // filtering) is a returning host whatever the flag says.
+  const hasRunANight = summaries.some((s) => nightRan(s.night, s.games));
+  const isFirstNightComplete = host.is_first_night_complete || hasRunANight;
 
   // Hide empty twin nights (a second night made by a repeated tap, never
   // used) so the host sees one night to continue, and the headline is the
@@ -76,16 +90,22 @@ export default async function HostHomePage() {
   const topicsFor = (id: string): [string[], string[]] =>
     summaryById.get(id)?.topicsByGame ?? [[], []];
 
-  // Classify nights by opened_at — the reliable "this night actually ran"
-  // signal (closed_at is empty across all prod data today). tonightRow is the
-  // most-recent night; this matches the old .find(!closed_at) while closed_at
-  // is unset (true for every prod night now — a closed-night headliner is a
-  // Phase-2 follow-up).
-  const { tonight: tonightRow, previousGames, inSetup } = classifyNights(nights);
+  // One rule (nightStage / bucketNights) picks the big button: the live
+  // night if one is running, else the newest unfinished night. A finished
+  // night is never the headliner.
+  const gamesByNight = new Map<string, StageGame[]>(
+    [...summaryById].map(([id, s]) => [id, s.games]),
+  );
+  const {
+    headliner: tonightRow,
+    headlinerStage,
+    past,
+    inSetup,
+  } = bucketNights(nights, gamesByNight, new Date());
 
   // The home page shows the most recent 8 of each bucket; /host/nights lists
   // every past night.
-  const previousNights = sortNewestPlayedFirst(previousGames).slice(0, 8);
+  const previousNights = sortNewestPlayedFirst(past).slice(0, 8);
   const inSetupNights = inSetup.slice(0, 8);
   const lookupIds = [...previousNights, ...inSetupNights].map((n) => n.id);
   const playersByNight = await loadPlayerCountsOrNull(admin, lookupIds);
@@ -104,17 +124,21 @@ export default async function HostHomePage() {
     cats: topicsFor(n.id).flat(),
   }));
 
-  // Lifetime totals for the eyebrow on the right of the past-nights list.
-  const lifetime = await fetchLifetimeTotals(host.id);
+  // Every night past setup, the same count /host/nights lists (a live
+  // headliner included).
+  const pastNightTotal = nights.filter(
+    (n) => nightStage(n, gamesByNight.get(n.id) ?? []) !== "setup",
+  ).length;
 
-  // "Live" = the room was opened OR a game on it has started. Every real
-  // show today opens the room first, but a game can be started from the live
-  // console without that step, and a host who did so must still get the
-  // "Control live game" way back from this page (not "Continue setup" or the
-  // first-time welcome screen). Reset-to-setup clears both signals.
-  const tonightIsLive = tonightRow
-    ? Boolean(tonightRow.opened_at) || (await hasStartedGame(tonightRow.id))
-    : false;
+  // Lifetime totals for the eyebrow on the right of the past-nights list.
+  // Nights come from the nights already loaded; the question count is one
+  // request and is null (left off the label) when it fails.
+  const lifetime = {
+    nights: summaries.filter((s) => nightRan(s.night, s.games)).length,
+    questions: await loadQuestionCount(admin, host.id),
+  };
+
+  const tonightIsLive = headlinerStage === "live";
 
   const resetPreview =
     tonightRow && tonightIsLive
@@ -156,64 +180,15 @@ export default async function HostHomePage() {
       hostName={host.display_name}
       hostSubtitle={host.default_venue ?? "Independent"}
       defaultVenue={host.default_venue ?? DEFAULT_VENUE_FALLBACK}
-      isFirstNightComplete={host.is_first_night_complete}
+      isFirstNightComplete={isFirstNightComplete}
       isFounder={host.role === "founder"}
       isPaywallBypassed={host.is_paywall_bypassed}
       subscriptionStatus={host.subscription_status}
       previousGames={previousRows}
-      pastNightTotal={previousGames.length}
+      pastNightTotal={pastNightTotal}
       inSetup={inSetupRows}
       lifetime={lifetime}
       tonight={tonight}
     />
   );
-}
-
-async function hasStartedGame(nightId: string): Promise<boolean> {
-  const admin = getSupabaseAdmin();
-  const { data } = await admin
-    .from("games")
-    .select("id")
-    .eq("night_id", nightId)
-    .not("started_at", "is", null)
-    .limit(1);
-  return (data ?? []).length > 0;
-}
-
-async function fetchLifetimeTotals(
-  hostId: string,
-): Promise<{ nights: number; questions: number }> {
-  const admin = getSupabaseAdmin();
-  const { count: nightCount } = await admin
-    .from("nights")
-    .select("id", { count: "exact", head: true })
-    .eq("host_id", hostId)
-    .not("opened_at", "is", null);
-  // Questions: rough estimate — pull all categories for this host's games
-  // and use category_count + 7 ≈ questions per game. For now we count
-  // actual questions in categories tied to games owned by the host.
-  const { data: hostGames } = await admin
-    .from("games")
-    .select("id, nights!inner(host_id)")
-    .eq("nights.host_id", hostId);
-  type HostGameRow = { id: string; nights?: unknown };
-  const gameRows = (hostGames as HostGameRow[] | null) ?? [];
-  const gameIds = gameRows.map((g) => g.id);
-  let questionCount = 0;
-  if (gameIds.length > 0) {
-    const { data: cats } = await admin
-      .from("categories")
-      .select("id")
-      .in("game_id", gameIds);
-    const catIds = ((cats ?? []) as Array<{ id: string }>).map((c) => c.id);
-    if (catIds.length > 0) {
-      const { count } = await admin
-        .from("questions")
-        .select("id", { count: "exact", head: true })
-        .in("category_id", catIds)
-        .eq("is_picked", true);
-      questionCount = count ?? 0;
-    }
-  }
-  return { nights: nightCount ?? 0, questions: questionCount };
 }

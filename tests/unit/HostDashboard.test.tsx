@@ -131,8 +131,38 @@ describe("HostDashboard past nights", () => {
     expect(link.getAttribute("href")).toBe("/host/nights");
   });
 
+  it("has no see-all link beside \"No nights yet\" (total counts only a live headliner)", () => {
+    render(<HostDashboard themeKey="house" previousGames={[]} pastNightTotal={1} />);
+    expect(screen.queryByTestId("host-all-nights-link")).toBeNull();
+  });
+
+  it("offers 'See all 9 nights' when 8 rows are shown and 9 exist", () => {
+    const rows = Array.from({ length: 8 }, (_, i) => past(`n${i}`));
+    render(<HostDashboard themeKey="house" previousGames={rows} pastNightTotal={9} />);
+    expect(screen.getByTestId("host-all-nights-link").textContent).toBe("See all 9 nights");
+  });
+
+  it("has no see-all link when 3 rows are shown and 3 exist", () => {
+    const rows = Array.from({ length: 3 }, (_, i) => past(`n${i}`));
+    render(<HostDashboard themeKey="house" previousGames={rows} pastNightTotal={3} />);
+    expect(screen.queryByTestId("host-all-nights-link")).toBeNull();
+  });
+
   it("has no see-all link when every night is already shown", () => {
     render(<HostDashboard themeKey="house" previousGames={[past("a")]} pastNightTotal={1} />);
     expect(screen.queryByTestId("host-all-nights-link")).toBeNull();
+  });
+});
+
+describe("HostDashboard lifetime label", () => {
+  it("shows nights and questions when both are known", () => {
+    render(<HostDashboard themeKey="house" lifetime={{ nights: 12, questions: 1234 }} />);
+    expect(screen.getByText(/12 NIGHTS · 1,234 QUESTIONS/)).toBeDefined();
+  });
+
+  it("shows only nights when the question count is unknown", () => {
+    render(<HostDashboard themeKey="house" lifetime={{ nights: 12, questions: null }} />);
+    expect(screen.getByText("12 NIGHTS")).toBeDefined();
+    expect(screen.queryByText(/QUESTIONS/)).toBeNull();
   });
 });

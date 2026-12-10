@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { classifyNights } from "@/lib/host/classifyNights";
 import {
   hiddenEmptyTwinIds as hide,
   twinCandidateIds as candidates,
@@ -7,8 +6,16 @@ import {
   type TwinGame,
   type TwinNight,
 } from "@/lib/host/nightTwins";
+import { bucketNights } from "@/lib/host/nightStage";
 
-// The venue the home page buttons send for this host.
+// The real home-page rule, with no games and a clock a day after the nights above.
+const NOW = new Date("2026-10-09T12:00:00Z");
+function classifyNights(nights: TwinNight[]) {
+  const stageNights = nights.map((n) => ({ ...n, closed_at: n.closed_at ?? null }));
+  const { headliner, inSetup } = bucketNights(stageNights, new Map(), NOW);
+  return { tonight: headliner, inSetup };
+}
+
 const RULE = { defaultVenue: "Soul Fire Pizza" };
 const twinCandidateIds = (nights: TwinNight[]) => candidates(nights, RULE);
 const hiddenEmptyTwinIds = (nights: TwinNight[], content: Record<string, NightContent>) =>

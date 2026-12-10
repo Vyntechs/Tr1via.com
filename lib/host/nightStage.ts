@@ -12,6 +12,7 @@ export interface StageGame {
   game_no: number;
   state: string;
   started_at: string | null;
+  ended_at?: string | null;
 }
 
 /** A live night counts as "happening now" for this long after it last moved. */
@@ -24,6 +25,21 @@ export function nightStage(night: StageNight, games: StageGame[]): NightStage {
   if (g2 ? g2.state === "done" : g1?.state === "done") return "finished";
   if (night.opened_at || games.some((g) => g.started_at)) return "live";
   return "setup";
+}
+
+/**
+ * The show just ended but the host has not closed the night: the live console
+ * is still in its finale (winner card, Close night, Undo). Finished, not
+ * closed, and the latest of opened/started/ended is within LIVE_FRESH_MS.
+ */
+export function nightJustEnded(night: StageNight, games: StageGame[], now: Date): boolean {
+  if (nightStage(night, games) !== "finished" || night.closed_at) return false;
+  const latest = Math.max(
+    ms(night.opened_at),
+    ...games.map((g) => ms(g.started_at)),
+    ...games.map((g) => ms(g.ended_at ?? null)),
+  );
+  return now.getTime() - latest <= LIVE_FRESH_MS;
 }
 
 export interface NightBuckets<T> {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bucketNights,
+  nightJustEnded,
   nightStage,
   type StageGame,
   type StageNight,
@@ -9,8 +10,13 @@ import {
 function night(over: Partial<StageNight> & { id: string }): StageNight {
   return { created_at: "2026-12-01T12:00:00Z", opened_at: null, closed_at: null, ...over };
 }
-function game(game_no: number, state: string, started_at: string | null = null): StageGame {
-  return { game_no, state, started_at };
+function game(
+  game_no: number,
+  state: string,
+  started_at: string | null = null,
+  ended_at: string | null = null,
+): StageGame {
+  return { game_no, state, started_at, ended_at };
 }
 
 describe("nightStage", () => {
@@ -131,5 +137,34 @@ describe("bucketNights", () => {
     expect(b.headliner?.id).toBe("next-week");
     expect(b.past.map((n) => n.id)).toEqual(["closed"]);
     expect(b.inSetup).toEqual([]);
+  });
+});
+
+describe("nightJustEnded", () => {
+  const now = new Date("2026-12-09T02:00:00Z");
+  const opened = night({ id: "a", opened_at: "2026-12-09T00:30:00Z" });
+  it("is true for a finished, unclosed night that ended 10 minutes ago", () => {
+    const games = [
+      game(1, "done", "2026-12-09T00:40:00Z", "2026-12-09T01:20:00Z"),
+      game(2, "done", "2026-12-09T01:30:00Z", "2026-12-09T01:50:00Z"),
+    ];
+    expect(nightJustEnded(opened, games, now)).toBe(true);
+  });
+  it("is false when it ended 3 days ago", () => {
+    const o = night({ id: "a", opened_at: "2026-12-06T00:30:00Z" });
+    const games = [
+      game(1, "done", "2026-12-06T00:40:00Z", "2026-12-06T01:20:00Z"),
+      game(2, "done", "2026-12-06T01:30:00Z", "2026-12-06T01:50:00Z"),
+    ];
+    expect(nightJustEnded(o, games, now)).toBe(false);
+  });
+  it("is false once the night is closed", () => {
+    const c = night({ id: "a", opened_at: "2026-12-09T00:30:00Z", closed_at: "2026-12-09T01:55:00Z" });
+    const games = [game(1, "done", "2026-12-09T00:40:00Z"), game(2, "done", "2026-12-09T01:30:00Z", "2026-12-09T01:50:00Z")];
+    expect(nightJustEnded(c, games, now)).toBe(false);
+  });
+  it("is false while the night is still live", () => {
+    const games = [game(1, "done", "2026-12-09T00:40:00Z"), game(2, "live", "2026-12-09T01:30:00Z")];
+    expect(nightJustEnded(opened, games, now)).toBe(false);
   });
 });

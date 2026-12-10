@@ -22,6 +22,8 @@ export interface OnboardingFirstDashboardProps {
   venueLabel?: string;
   /** CTA label override (e.g. "Set up Wednesday"). */
   ctaLabel?: string;
+  /** She already has a night in setup: say so, and drop the "about a minute" pitch. */
+  resumeNight?: boolean;
   /** Called when the host taps the "Set up Wednesday" CTA. */
   onSetup?: () => void;
   /** True while the underlying POST /api/nights is in flight. */
@@ -33,6 +35,7 @@ export function OnboardingFirstDashboard({
   hostName,
   venueLabel,
   ctaLabel,
+  resumeNight,
   onSetup,
   isSettingUp,
 }: OnboardingFirstDashboardProps) {
@@ -41,6 +44,7 @@ export function OnboardingFirstDashboard({
       hostName={hostName}
       venueLabel={venueLabel}
       ctaLabel={ctaLabel}
+      resumeNight={resumeNight}
       onSetup={onSetup}
       isSettingUp={isSettingUp}
     />
@@ -55,6 +59,8 @@ interface OnboardingFirstDashboardInnerProps {
   hostName?: string;
   venueLabel?: string;
   ctaLabel?: string;
+  /** She already has a night in setup: say so, and drop the "about a minute" pitch. */
+  resumeNight?: boolean;
   onSetup?: () => void;
   isSettingUp?: boolean;
 }
@@ -63,6 +69,7 @@ function OnboardingFirstDashboardInner({
   hostName = "Linda",
   venueLabel = "Soul Fire Pizza",
   ctaLabel = "Set up Wednesday",
+  resumeNight = false,
   onSetup,
   isSettingUp = false,
 }: OnboardingFirstDashboardInnerProps) {
@@ -144,8 +151,17 @@ function OnboardingFirstDashboardInner({
               maxWidth: 560,
             }}
           >
-            About a minute to set up your first Wednesday at {venueLabel}. Type your six
-            topics; we&apos;ll do the rest.
+            {resumeNight ? (
+              <>
+                Your night at {venueLabel} is started and saved. Pick up where you left
+                off.
+              </>
+            ) : (
+              <>
+                About a minute to set up your first Wednesday at {venueLabel}. Type your
+                six topics; we&apos;ll do the rest.
+              </>
+            )}
           </div>
 
           <button
@@ -174,6 +190,7 @@ function OnboardingFirstDashboardInner({
             }}
           >
             {isSettingUp ? "Setting up…" : ctaLabel}
+            {!resumeNight && (
             <span
               style={{
                 fontFamily: "var(--font-mono)",
@@ -184,6 +201,7 @@ function OnboardingFirstDashboardInner({
             >
               ~60 seconds
             </span>
+            )}
           </button>
 
           {/* Three small expectations cards — never preachy */}

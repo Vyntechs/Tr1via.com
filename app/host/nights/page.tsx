@@ -26,11 +26,16 @@ export default async function HostNightsPage() {
   if (!user) redirect("/login");
 
   const admin = getSupabaseAdmin();
-  const { data: hostRow } = await admin
+  const { data: hostRow, error: hostError } = await admin
     .from("hosts")
     .select("*")
     .eq("user_id", user.id)
     .maybeSingle();
+  if (hostError) {
+    // A database hiccup is not "no account": do not send her to onboarding.
+    console.error("[host] host lookup failed", hostError.message);
+    throw new Error("host lookup failed");
+  }
   if (!hostRow) redirect("/host/onboarding");
   const host = hostRow as HostRow;
 

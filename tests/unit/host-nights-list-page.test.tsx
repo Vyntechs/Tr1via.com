@@ -169,4 +169,11 @@ describe("/host/nights", () => {
     adminHolder.admin = makeFakeAdmin(makeWorld([]));
     await expect(HostNightsPage()).rejects.toThrow("REDIRECT:/login");
   });
+
+  it("a failed host lookup throws and does not send her to onboarding", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    adminHolder.admin = makeFakeAdmin(makeWorld([]), { errors: { hosts: { message: "db down" } } });
+    await expect(HostNightsPage()).rejects.toThrow("host lookup failed");
+    expect(nav.redirect).not.toHaveBeenCalled();
+  });
 });

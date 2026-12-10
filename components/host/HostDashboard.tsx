@@ -54,7 +54,7 @@ export interface HostDashboardTonight {
   roomCode: string;
   themeKey: ThemeKey;
   /** "setup" or "live" — drives the headline CTA. */
-  status: "setup" | "live" | "done";
+  status: "setup" | "live";
   /** Counts surfaced into ResetGameConfirmModal. Populated server-side
    *  only when the night is in 'live' status; null otherwise. */
   resetPreview?: ResetPreview | null;
@@ -76,7 +76,7 @@ export interface HostDashboardProps {
    *  "Still in setup" with a "Continue setup" link. */
   inSetup?: HostDashboardSetupNight[];
   /** Lifetime totals shown on the right-hand eyebrow. */
-  lifetime?: { nights: number; questions: number };
+  lifetime?: { nights: number; questions: number | null };
   /** If present, tonight is highlighted with a Set-up/Resume CTA. */
   tonight?: HostDashboardTonight | null;
   /** Called when the host taps the headline CTA. */
@@ -163,7 +163,9 @@ function HostDashboardInner({
     : "TONIGHT · WED MAY 27";
   const tonightVenue = tonight?.venue ?? "Soul Fire Pizza";
   const lifetimeLabel = lifetime
-    ? `${lifetime.nights} NIGHTS · ${lifetime.questions.toLocaleString()} QUESTIONS`
+    ? lifetime.questions === null
+      ? `${lifetime.nights} NIGHTS`
+      : `${lifetime.nights} NIGHTS · ${lifetime.questions.toLocaleString()} QUESTIONS`
     : "78 NIGHTS · 2,140 QUESTIONS";
   const roomCode = tonight ? formatRoomCode(tonight.roomCode) : "K9 · PR4M";
   const ctaLabel = !tonight
@@ -172,9 +174,7 @@ function HostDashboardInner({
       ? compact
         ? "Control live game"
         : "Show game on this laptop/TV"
-      : tonight.status === "done"
-        ? "See tonight's recap"
-        : "Continue setup";
+      : "Continue setup";
   const ctaCreates = !tonight;
   const ctaBusy = ctaCreates && isSettingUp;
   function handleCta() {
@@ -505,7 +505,9 @@ function HostDashboardInner({
               )}
             </div>
 
-            {pastNightTotal !== undefined && pastNightTotal > previousGames.length && (
+            {pastNightTotal !== undefined &&
+              previousGames.length > 0 &&
+              pastNightTotal > previousGames.length && (
               <Link
                 href="/host/nights"
                 data-testid="host-all-nights-link"

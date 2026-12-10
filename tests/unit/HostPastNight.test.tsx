@@ -85,4 +85,16 @@ describe("HostPastNight", () => {
     render(<HostPastNight night={night({ playerCount: 1 })} themeKey="june" />);
     expect(screen.getByText("Wed Dec 2 · 1 player")).toBeDefined();
   });
+
+  it("shows the way back to the live console only when consolePath is given", () => {
+    const { unmount } = render(<HostPastNight night={night()} themeKey="june" />);
+    expect(screen.queryByText(/This night just ended/)).toBeNull();
+    expect(screen.queryByRole("link", { name: "Back to the live console" })).toBeNull();
+    unmount();
+    render(<HostPastNight night={night()} themeKey="june" consolePath="/host/live/N" />);
+    expect(
+      screen.getByText("This night just ended. To undo the last step or close the night, go back to the live console."),
+    ).toBeDefined();
+    expect(screen.getByRole("link", { name: "Back to the live console" }).getAttribute("href")).toBe("/host/live/N");
+  });
 });

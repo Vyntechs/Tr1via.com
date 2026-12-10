@@ -142,3 +142,48 @@ describe("HostHomeClient live-night entry", () => {
     expect(screen.queryByRole("button", { name: /control live game/i })).not.toBeInTheDocument();
   });
 });
+
+describe("HostHomeClient first-time host with a night already built", () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => {
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ nightId: "n-brand-new" }) });
+    vi.stubGlobal("fetch", fetchMock);
+    setPhoneViewport(false);
+  });
+
+  const firstTime = { ...props, isFirstNightComplete: false };
+
+  it("reads Continue setup and opens that night's setup without creating a night", () => {
+    render(
+      <ThemeProvider themeKey="house">
+        <HostHomeClient
+          {...firstTime}
+          tonight={{ ...props.tonight, nightId: "n-built", status: "setup" as const }}
+        />
+      </ThemeProvider>,
+    );
+    const btn = screen.getByTestId("onboarding-setup-btn");
+    expect(btn.textContent).toMatch(/Continue setup/);
+    expect(btn.textContent).not.toMatch(/60 seconds/);
+    expect(screen.getByText(/is started and saved\. Pick up where you left/)).toBeTruthy();
+    expect(screen.queryByText(/About a minute/)).toBeNull();
+    fireEvent.click(btn);
+    expect(push).toHaveBeenCalledWith("/host/setup/n-built");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("with no night yet it still reads Set up Wednesday and POSTs /api/nights", () => {
+    render(
+      <ThemeProvider themeKey="house">
+        <HostHomeClient {...firstTime} tonight={null} />
+      </ThemeProvider>,
+    );
+    const btn = screen.getByTestId("onboarding-setup-btn");
+    expect(btn.textContent).toMatch(/Set up Wednesday/);
+    expect(btn.textContent).toMatch(/60 seconds/);
+    expect(screen.getByText(/About a minute/)).toBeTruthy();
+    fireEvent.click(btn);
+    expect(fetchMock).toHaveBeenCalledWith("/api/nights", expect.objectContaining({ method: "POST" }));
+  });
+});
