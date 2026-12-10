@@ -17,19 +17,22 @@ import type { ThemeKey } from "@/lib/theme/tokens";
 export interface HostPastNightProps {
   night: PastNight;
   themeKey: ThemeKey;
+  /** Set right after the show ends, while the live console still has Undo
+   *  and Close night: shows the way back to it. */
+  consolePath?: string;
 }
 
-export function HostPastNight({ night, themeKey }: HostPastNightProps) {
+export function HostPastNight({ night, themeKey, consolePath }: HostPastNightProps) {
   return (
     <ThemeProvider themeKey={themeKey}>
-      <HostPastNightInner night={night} />
+      <HostPastNightInner night={night} consolePath={consolePath} />
     </ThemeProvider>
   );
 }
 
 const ORDINALS = ["1st", "2nd", "3rd"];
 
-function HostPastNightInner({ night }: { night: PastNight }) {
+function HostPastNightInner({ night, consolePath }: { night: PastNight; consolePath?: string }) {
   const { t } = useTheme();
   const compact = useMediaQuery("(max-width: 860px)");
   const players = `${night.playerCount} ${night.playerCount === 1 ? "player" : "players"}`;
@@ -50,6 +53,40 @@ function HostPastNightInner({ night }: { night: PastNight }) {
           boxSizing: "border-box",
         }}
       >
+        {consolePath && (
+          <div
+            data-testid="just-ended-notice"
+            style={{
+              border: `1px solid ${t.line}`,
+              borderRadius: 12,
+              background: t.paper,
+              padding: "14px 18px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+              gap: 4,
+            }}
+          >
+            <p style={{ margin: 0, fontSize: 15, color: t.ink }}>
+              This night just ended. To undo the last step or close the night, go back to the live console.
+            </p>
+            <Link
+              href={consolePath}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: 44,
+                color: t.accent,
+                fontSize: 14,
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
+            >
+              Back to the live console
+            </Link>
+          </div>
+        )}
+
         <div>
           <Link
             href="/host"
