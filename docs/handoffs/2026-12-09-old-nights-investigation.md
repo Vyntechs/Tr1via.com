@@ -50,3 +50,33 @@ Plan: `docs/superpowers/plans/2026-12-09-past-nights-and-home-safety.md` (3 pull
 
 ## Next command
 `cd "/Users/bnipps/Developer/tr1via " && git checkout feat/past-nights && npx vitest run tests/unit/proof-old-nights` (expect 4 failed, 1 passed), then do the preview check above.
+
+---
+
+## Update 2026-12-10: Part 1 shipped, Part 2 in a pull request
+
+**Part 1** (PR #238) was merged with the owner's approval on Thu 2026-12-10 ~07:00 CT (no show running) and deployed to production (commit `4864f85`). Before merging, the new nights query shape was checked against the production API (HTTP 200) and the schema (one foreign key each way, every selected column exists). No runtime errors in the first hour. Still owed: the owner loading `/host`, `/host/nights` and one past night signed in, on a phone.
+
+**Part 2** is on `feat/home-safety` (from `4864f85`):
+
+- The big button follows the night that is live now; a finished night never takes it (`bucketNights`; `classifyNights` deleted).
+- A host is "returning" once any of her nights has run, with or without the Done button. A first-timer who already built a night gets "Continue setup" for that night instead of a button that makes a second, empty night.
+- A failed host lookup shows the error screen instead of sending a real host to onboarding (`/host` and `/host/nights`).
+- The question total is one bounded count request (`lib/host/loadQuestionCount.ts`); if it fails the label drops the figure instead of showing a wrong one.
+- Right after a show ends, the past-night page shows "Back to the live console" (Undo / Close night stay reachable) for 18 hours or until the night is closed.
+
+Proof: `tsc` clean; full suite 4,156 pass / 2 fail (the two `sdk-wire-capture*` files, failing on main); `npm run build` succeeds; the four leftover proof tests in the untracked `tests/unit/proof-old-nights/` now pass (P4a was removed with `classifyNights`; its case is covered by the page test). The count query shape returned HTTP 200 from the production API; a direct SQL count for the host who reported the bug is 2,498 picked questions, which the home page should show after deploy.
+
+Rulings made in Part 2 (cost if wrong):
+1. `/host/nights` still lists every night past setup, including a live one; the home "See all N" count uses the same rule and only shows when there are rows. Cost: none expected.
+2. "Returning host" uses "any night ran" (opened or a game started), not only `opened_at`. Cost: a host mid-first-show sees the Upgrade chip and What's new button.
+3. The error screen and nights-load failure were already shipped in Part 1; Part 2 only added the host-lookup failure.
+4. A just-ended night stays in Previous nights with a link back to the console, rather than keeping the big button. Cost: one extra tap to reach Undo after the show.
+
+Next-work additions:
+- A room opened more than 18 hours before the show, when a newer night also exists, loses the big button to the newer night, and its past-night page has no console link. Rare; consider a "resume this night" link for any unfinished night.
+- First-time welcome screen has no "plan a different night" option when a night is already in setup.
+- The welcome screen's eyebrow and three cards still read as first-night copy when she is continuing a night.
+- `lifetime.nights` (ran) and the "See all N" total (past setup) can differ by a closed-never-run night.
+
+**Next command** (after the owner merges Part 2, not on a show day): `git fetch origin && git checkout -b feat/topic-history origin/main`, then Part 3 of `docs/superpowers/plans/2026-12-09-past-nights-and-home-safety.md` (Tasks 9-11).
