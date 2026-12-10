@@ -250,6 +250,16 @@ describe("host home: a returning host is recognised", () => {
     expect(p.isFirstNightComplete).toBe(false);
   });
 
+  it("a host whose first show just finished (flag never set) gets the dashboard, not the welcome screen", async () => {
+    const p: any = await loose(
+      [{ id: "first", created_at: daysAgo(1), opened_at: daysAgo(1), games: [{ state: "done" }, { state: "done" }] }],
+      { is_first_night_complete: false },
+    );
+    expect(p.tonight).toBeNull();
+    expect(p.isFirstNightComplete).toBe(true);
+    expect(p.previousGames[0].nightId).toBe("first");
+  });
+
   it("a host whose flag is true is not a first-timer", async () => {
     const p = await loose([], { is_first_night_complete: true });
     expect(p.isFirstNightComplete).toBe(true);

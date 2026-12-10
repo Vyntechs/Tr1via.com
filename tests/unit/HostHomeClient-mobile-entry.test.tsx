@@ -165,6 +165,9 @@ describe("HostHomeClient first-time host with a night already built", () => {
     );
     const btn = screen.getByTestId("onboarding-setup-btn");
     expect(btn.textContent).toMatch(/Continue setup/);
+    expect(btn.textContent).not.toMatch(/60 seconds/);
+    expect(screen.getByText(/is started and saved\. Pick up where you left/)).toBeTruthy();
+    expect(screen.queryByText(/About a minute/)).toBeNull();
     fireEvent.click(btn);
     expect(push).toHaveBeenCalledWith("/host/setup/n-built");
     expect(fetchMock).not.toHaveBeenCalled();
@@ -178,6 +181,8 @@ describe("HostHomeClient first-time host with a night already built", () => {
     );
     const btn = screen.getByTestId("onboarding-setup-btn");
     expect(btn.textContent).toMatch(/Set up Wednesday/);
+    expect(btn.textContent).toMatch(/60 seconds/);
+    expect(screen.getByText(/About a minute/)).toBeTruthy();
     fireEvent.click(btn);
     expect(fetchMock).toHaveBeenCalledWith("/api/nights", expect.objectContaining({ method: "POST" }));
   });
