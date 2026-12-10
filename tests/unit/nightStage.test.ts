@@ -123,4 +123,13 @@ describe("bucketNights", () => {
     expect(b.headliner?.id).toBe("late");
     expect(b.past.map((n) => n.id)).toEqual(["early"]);
   });
+
+  it("a closed night that never ran is past, not setup", () => {
+    const closed = night({ id: "closed", created_at: "2026-12-02T15:00:00Z", closed_at: "2026-12-03T00:00:00Z" });
+    const games = new Map([["closed", [game(1, "ready"), game(2, "ready")]]]);
+    const b = bucketNights([nextWeek, closed], games, now);
+    expect(b.headliner?.id).toBe("next-week");
+    expect(b.past.map((n) => n.id)).toEqual(["closed"]);
+    expect(b.inSetup).toEqual([]);
+  });
 });

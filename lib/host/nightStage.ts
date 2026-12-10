@@ -52,9 +52,9 @@ export function nightLastActivityMs(night: StageNight, games: StageGame[]): numb
 /**
  * nights newest-created first. Headliner: the live night with the latest
  * activity within LIVE_FRESH_MS of now, else the newest-created unfinished
- * night, else none. past = every other night that ran (opened or a game
- * started), latest activity first. inSetup = every other night that never
- * ran, newest created first.
+ * night, else none. past = every other night whose stage is live or
+ * finished, latest activity first. inSetup = every other night whose stage is
+ * setup, newest created first.
  */
 export function bucketNights<T extends StageNight>(
   nights: T[],
@@ -83,9 +83,9 @@ export function bucketNights<T extends StageNight>(
 
   const others = nights.filter((n) => n !== headliner);
   const past = others
-    .filter((n) => nightRan(n, gamesOf(n)))
+    .filter((n) => stages.get(n.id) !== "setup")
     .sort((a, b) => nightLastActivityMs(b, gamesOf(b)) - nightLastActivityMs(a, gamesOf(a)));
-  const inSetup = others.filter((n) => !nightRan(n, gamesOf(n)));
+  const inSetup = others.filter((n) => stages.get(n.id) === "setup");
 
   return {
     headliner,
