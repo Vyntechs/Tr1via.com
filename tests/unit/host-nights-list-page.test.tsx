@@ -71,6 +71,25 @@ describe("/host/nights", () => {
     expect(screen.getByText("Nights you run will show up here.")).toBeDefined();
   });
 
+  it("never lists another host's night", async () => {
+    adminHolder.admin = makeFakeAdmin(
+      makeWorld([
+        { id: "theirs", hostId: "h2", created_at: daysAgo(3), opened_at: daysAgo(3) },
+        { id: "mine", created_at: daysAgo(5), opened_at: daysAgo(5) },
+        { id: "mine-new", created_at: daysAgo(0) },
+      ]),
+    );
+    render(await HostNightsPage());
+    expect(screen.queryByTestId("past-night-theirs")).toBeNull();
+    expect(screen.getByTestId("past-night-mine")).toBeDefined();
+    expect(screen.getByText("1 night")).toBeDefined();
+  });
+
+  it("sends a signed-in user with no host row to onboarding", async () => {
+    adminHolder.admin = makeFakeAdmin({ ...makeWorld([]), hosts: [] });
+    await expect(HostNightsPage()).rejects.toThrow("REDIRECT:/host/onboarding");
+  });
+
   it("sends a signed-out visitor to log in", async () => {
     auth.user = null;
     adminHolder.admin = makeFakeAdmin(makeWorld([]));

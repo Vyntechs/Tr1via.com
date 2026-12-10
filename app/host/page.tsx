@@ -25,6 +25,7 @@ import { classifyNights } from "@/lib/host/classifyNights";
 import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
 import { withoutEmptyTwinNights } from "@/lib/host/loadNightTwinContent";
 import { loadHostNights } from "@/lib/host/loadHostNights";
+import { sortNewestPlayedFirst } from "@/lib/host/sortByPlayed";
 import { loadPlayerCountsByNight } from "@/lib/host/loadPlayerCounts";
 import { formatNightDay, formatNightDayLong, nightPlayedAt } from "@/lib/host/nightDates";
 
@@ -84,7 +85,7 @@ export default async function HostHomePage() {
 
   // The home page shows the most recent 8 of each bucket; /host/nights lists
   // every past night.
-  const previousNights = previousGames.slice(0, 8);
+  const previousNights = sortNewestPlayedFirst(previousGames).slice(0, 8);
   const inSetupNights = inSetup.slice(0, 8);
   const lookupIds = [...previousNights, ...inSetupNights].map((n) => n.id);
   const playersByNight = await loadPlayerCountsByNight(admin, lookupIds);

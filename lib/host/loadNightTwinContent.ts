@@ -4,6 +4,7 @@
 // nothing is hidden.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { chunk } from "@/lib/host/chunk";
 import {
   hiddenEmptyTwinIds,
   twinCandidateIds,
@@ -38,26 +39,26 @@ export async function loadNightTwinContent(
   nightIds: string[],
 ): Promise<Record<string, NightContent>> {
   if (nightIds.length === 0) return {};
-  const { data: games, error: gamesError } = await admin
-    .from("games")
-    .select("*")
-    .in("night_id", nightIds);
-  if (gamesError) return {};
-  const gameRows = (games ?? []) as TwinGame[];
-  let catRows: Array<{ game_id: string }> = [];
-  if (gameRows.length > 0) {
-    const { data: cats, error: catsError } = await admin
-      .from("categories")
-      .select("game_id")
-      .in("game_id", gameRows.map((g) => String(g.id)));
-    if (catsError) return {};
-    catRows = (cats ?? []) as Array<{ game_id: string }>;
+  // Every lookup goes 50 ids at a time; any failing chunk returns {} so
+  // nothing is hidden.
+  const gameRows: TwinGame[] = [];
+  for (const ids of chunk(nightIds)) {
+    const { data, error } = await admin.from("games").select("*").in("night_id", ids);
+    if (error) return {};
+    gameRows.push(...((data ?? []) as TwinGame[]));
   }
-  const { data: players, error: playersError } = await admin
-    .from("players")
-    .select("night_id")
-    .in("night_id", nightIds);
-  if (playersError) return {};
+  const catRows: Array<{ game_id: string }> = [];
+  for (const ids of chunk(gameRows.map((g) => String(g.id)))) {
+    const { data, error } = await admin.from("categories").select("game_id").in("game_id", ids);
+    if (error) return {};
+    catRows.push(...((data ?? []) as Array<{ game_id: string }>));
+  }
+  const players: Array<{ night_id: string }> = [];
+  for (const ids of chunk(nightIds)) {
+    const { data, error } = await admin.from("players").select("night_id").in("night_id", ids);
+    if (error) return {};
+    players.push(...((data ?? []) as Array<{ night_id: string }>));
+  }
 
   const result: Record<string, NightContent> = {};
   for (const id of nightIds) result[id] = { categories: 0, players: 0, games: [] };
@@ -67,7 +68,7 @@ export async function loadNightTwinContent(
     const nightId = nightOfGame.get(c.game_id);
     if (nightId && result[nightId]) result[nightId].categories += 1;
   }
-  for (const p of (players ?? []) as Array<{ night_id: string }>) {
+  for (const p of players) {
     if (result[p.night_id]) result[p.night_id].players += 1;
   }
   return result;

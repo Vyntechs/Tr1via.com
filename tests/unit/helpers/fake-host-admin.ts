@@ -113,6 +113,8 @@ export const HOST_ROW = {
 
 export interface NightSpec {
   id: string;
+  /** Owner; defaults to the signed-in host "h1". */
+  hostId?: string;
   created_at: string;
   opened_at?: string | null;
   scheduled_at?: string | null;
@@ -129,7 +131,7 @@ export function makeWorld(specs: NightSpec[], hostOverrides: Record<string, unkn
   for (const s of specs) {
     nights.push({
       id: s.id,
-      host_id: "h1",
+      host_id: s.hostId ?? "h1",
       venue_name: "Soul Fire Pizza",
       room_code: "ABC123",
       theme_key: "house",

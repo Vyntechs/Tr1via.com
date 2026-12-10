@@ -99,4 +99,55 @@ describe("host home page: empty twin lookup", () => {
     expect(shown.map((n) => n.id)).toEqual(ALL_IDS);
     expect(log).toHaveBeenCalledTimes(1);
   });
+
+  describe("with 120 nights", () => {
+    // 60 twin pairs a day apart: "a<k>" is built, "b<k>" is its empty twin 1 s older.
+    const MANY: TwinNight[] = Array.from({ length: 60 }, (_, k) => {
+      const t = Date.UTC(2026, 0, 1) + k * 86_400_000;
+      return [
+        night(`a${k}`, new Date(t).toISOString()),
+        night(`b${k}`, new Date(t - 1000).toISOString()),
+      ];
+    })
+      .flat()
+      .sort((x, y) => y.created_at.localeCompare(x.created_at));
+
+    function recordingAdmin(failTable?: string) {
+      const sizes: number[] = [];
+      const seen: Record<string, number> = {};
+      const admin = {
+        from: (table: string) => ({
+          select: () => ({
+            in: (_col: string, ids: string[]) => {
+              sizes.push(ids.length);
+              seen[table] = (seen[table] ?? 0) + 1;
+              // Only the second request to the failing table errors.
+              if (table === failTable && seen[table] === 2) return Promise.resolve({ data: null, error: { message: "x" } });
+              return Promise.resolve({
+                data: table === "games" ? ids.flatMap(freshGames) : [],
+                error: null,
+              });
+            },
+          }),
+        }),
+      };
+      return { admin, sizes };
+    }
+
+    it("never sends more than 50 ids in one filter, and hides the same twins", async () => {
+      const { admin, sizes } = recordingAdmin();
+      const shown = await withoutEmptyTwinNights(admin as never, MANY, RULE);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(50);
+      expect(sizes.length).toBeGreaterThan(3);
+      expect(shown).toHaveLength(60);
+      expect(shown.every((n) => n.id.startsWith("a"))).toBe(true);
+    });
+
+    it("one failing chunk hides nothing", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const { admin } = recordingAdmin("players");
+      const shown = await withoutEmptyTwinNights(admin as never, MANY, RULE);
+      expect(shown).toHaveLength(120);
+    });
+  });
 });

@@ -33,7 +33,9 @@ import HostHomePage from "@/app/host/page";
 import { makeFakeAdmin, makeWorld, daysAgo, type NightSpec } from "./helpers/fake-host-admin";
 
 type HomeProps = {
-  previousGames: Array<{ topicsByGame: [string[], string[]]; date: string }>;
+  previousGames: Array<{ nightId: string; topicsByGame: [string[], string[]]; date: string }>;
+  inSetup: Array<{ nightId: string }>;
+  tonight: { nightId: string } | null;
   pastNightTotal: number;
 };
 
@@ -80,5 +82,31 @@ describe("host home: past nights", () => {
       },
     ]);
     expect(p.previousGames[0].date).toBe("Wed Dec 2");
+  });
+
+  it("shows the 8 most recently played nights, even when creation order differs", async () => {
+    const specs: NightSpec[] = [{ id: "new", created_at: daysAgo(0) }];
+    for (let i = 1; i <= 10; i++) {
+      specs.push({ id: `old${i}`, created_at: daysAgo(i * 7), opened_at: daysAgo(i * 7) });
+    }
+    // Created longest ago, but played yesterday: must lead the list.
+    specs[10] = { id: "old10", created_at: daysAgo(70), opened_at: daysAgo(1) };
+    const p = await props(specs);
+    expect(p.previousGames.map((r) => r.nightId)).toEqual([
+      "old10", "old1", "old2", "old3", "old4", "old5", "old6", "old7",
+    ]);
+  });
+
+  it("never shows another host's night", async () => {
+    const p = await props([
+      { id: "other-live", hostId: "h2", created_at: daysAgo(0), opened_at: daysAgo(0) },
+      { id: "other-setup", hostId: "h2", created_at: daysAgo(1) },
+      { id: "mine-new", created_at: daysAgo(2) },
+      { id: "mine-old", created_at: daysAgo(9), opened_at: daysAgo(9) },
+    ]);
+    expect(p.tonight?.nightId).toBe("mine-new");
+    expect(p.previousGames.map((r) => r.nightId)).toEqual(["mine-old"]);
+    expect(p.inSetup).toEqual([]);
+    expect(p.pastNightTotal).toBe(1);
   });
 });

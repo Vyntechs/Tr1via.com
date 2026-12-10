@@ -8,6 +8,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { HostRow } from "@/lib/supabase/types";
 import { classifyNights } from "@/lib/host/classifyNights";
 import { loadHostNights } from "@/lib/host/loadHostNights";
+import { sortNewestPlayedFirst } from "@/lib/host/sortByPlayed";
 import { loadPlayerCountsByNight } from "@/lib/host/loadPlayerCounts";
 import { formatNightDay, nightPlayedAt } from "@/lib/host/nightDates";
 import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
@@ -42,9 +43,7 @@ export default async function HostNightsPage() {
   const summaryById = new Map(summaries.map((s) => [s.night.id, s]));
 
   const { previousGames } = classifyNights(nights);
-  const past = [...previousGames].sort((a, b) =>
-    nightPlayedAt(b).localeCompare(nightPlayedAt(a)),
-  );
+  const past = sortNewestPlayedFirst(previousGames);
   const players = await loadPlayerCountsByNight(
     admin,
     past.map((n) => n.id),

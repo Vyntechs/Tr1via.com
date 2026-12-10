@@ -5,21 +5,20 @@
 // not read as "0 players".
 
 import type { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { chunk } from "@/lib/host/chunk";
 
 type SupabaseAdmin = ReturnType<typeof getSupabaseAdmin>;
-
-const CHUNK = 50;
 
 export async function loadPlayerCountsByNight(
   admin: SupabaseAdmin,
   nightIds: string[],
 ): Promise<Record<string, number>> {
   const result: Record<string, number> = {};
-  for (let i = 0; i < nightIds.length; i += CHUNK) {
+  for (const ids of chunk(nightIds)) {
     const { data, error } = await admin
       .from("players")
       .select("id, night_id")
-      .in("night_id", nightIds.slice(i, i + CHUNK))
+      .in("night_id", ids)
       .is("removed_at", null);
     if (error) throw new Error(`players lookup failed: ${error.message}`);
     for (const r of (data ?? []) as Array<{ id: string; night_id: string }>) {
