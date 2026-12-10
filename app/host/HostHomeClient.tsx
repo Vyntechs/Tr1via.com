@@ -41,6 +41,8 @@ export interface HostHomeClientProps {
   isPaywallBypassed?: boolean;
   subscriptionStatus?: string | null;
   previousGames: HostDashboardPastNight[];
+  /** How many past nights exist in all (previousGames is capped). */
+  pastNightTotal?: number;
   inSetup: HostDashboardSetupNight[];
   lifetime: { nights: number; questions: number };
   tonight: HostDashboardTonight | null;
@@ -55,6 +57,7 @@ export function HostHomeClient({
   isPaywallBypassed = false,
   subscriptionStatus = null,
   previousGames,
+  pastNightTotal,
   inSetup,
   lifetime,
   tonight,
@@ -271,6 +274,7 @@ export function HostHomeClient({
         hostName={hostName}
         hostSubtitle={hostSubtitle}
         previousGames={previousGames}
+        pastNightTotal={pastNightTotal}
         inSetup={inSetup}
         lifetime={lifetime}
         tonight={tonight}

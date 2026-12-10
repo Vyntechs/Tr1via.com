@@ -87,3 +87,52 @@ describe("HostDashboard still-in-setup section", () => {
     expect(screen.queryByText("STILL IN SETUP")).toBeNull();
   });
 });
+
+describe("HostDashboard past nights", () => {
+  const past = (id: string, over: Record<string, unknown> = {}) => ({
+    nightId: id,
+    date: "Wed Dec 2",
+    venue: "Soul Fire Pizza",
+    topicsByGame: [["Birds", "Cheese"], ["Rivers"]] as [string[], string[]],
+    players: 11,
+    ...over,
+  });
+
+  it("each past row is a link to that night, named by date and venue", () => {
+    render(<HostDashboard themeKey="house" previousGames={[past("n-old")]} />);
+    const link = screen.getByRole("link", { name: /^Wed Dec 2\s*Soul Fire Pizza/ });
+    expect(link.getAttribute("data-testid")).toBe("past-night-n-old");
+    expect(link.getAttribute("href")).toBe("/host/nights/n-old");
+  });
+
+  it("shows each game's topics on its own labelled line", () => {
+    render(<HostDashboard themeKey="house" previousGames={[past("n-old")]} />);
+    const row = screen.getByTestId("past-night-n-old");
+    expect(row.textContent).toContain("Game 1");
+    expect(row.textContent).toContain("Birds · Cheese");
+    expect(row.textContent).toContain("Game 2");
+    expect(row.textContent).toContain("Rivers");
+  });
+
+  it("a game with no topics says so", () => {
+    render(
+      <HostDashboard
+        themeKey="house"
+        previousGames={[past("n-old", { topicsByGame: [["Birds"], []] })]}
+      />,
+    );
+    expect(screen.getByTestId("past-night-n-old").textContent).toContain("No topics");
+  });
+
+  it("offers every night when more exist than are shown", () => {
+    render(<HostDashboard themeKey="house" previousGames={[past("a")]} pastNightTotal={29} />);
+    const link = screen.getByTestId("host-all-nights-link");
+    expect(link.textContent).toBe("See all 29 nights");
+    expect(link.getAttribute("href")).toBe("/host/nights");
+  });
+
+  it("has no see-all link when every night is already shown", () => {
+    render(<HostDashboard themeKey="house" previousGames={[past("a")]} pastNightTotal={1} />);
+    expect(screen.queryByTestId("host-all-nights-link")).toBeNull();
+  });
+});

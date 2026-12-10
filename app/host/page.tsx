@@ -14,23 +14,19 @@
 // Both branches need to POST /api/nights when the host taps the CTA; that
 // happens client-side via the HostHomeClient wrapper below.
 
-import { oneCategoryPerSlot } from "@/lib/host/oneCategoryPerSlot";
-import { loadPickedCountsForDoubledSlots } from "@/lib/host/loadSlotPickedCounts";
 import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import type {
-  HostRow,
-  NightRow,
-  GameRow,
-  CategoryRow,
-} from "@/lib/supabase/types";
+import type { HostRow } from "@/lib/supabase/types";
 import { HostHomeClient } from "./HostHomeClient";
 import { fetchResetPreview } from "@/lib/api/resetNightCounts";
 import { isNightToday } from "@/lib/host/tonightDate";
 import { classifyNights } from "@/lib/host/classifyNights";
 import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
 import { withoutEmptyTwinNights } from "@/lib/host/loadNightTwinContent";
+import { loadHostNights } from "@/lib/host/loadHostNights";
+import { loadPlayerCountsByNight } from "@/lib/host/loadPlayerCounts";
+import { formatNightDay, formatNightDayLong, nightPlayedAt } from "@/lib/host/nightDates";
 
 export const dynamic = "force-dynamic";
 
@@ -61,13 +57,10 @@ export default async function HostHomePage() {
   }
   const host = hostRow as HostRow;
 
-  // Pull all nights for this host so we can derive: past nights + tonight.
-  const { data: nightRows } = await admin
-    .from("nights")
-    .select("*")
-    .eq("host_id", host.id)
-    .order("created_at", { ascending: false });
-  const allNights = (nightRows ?? []) as NightRow[];
+  // Every night this host has, with its games and topic names, in one query.
+  // A failed lookup throws rather than showing an empty dashboard.
+  const summaries = await loadHostNights(admin, host.id);
+  const allNights = summaries.map((s) => s.night);
 
   // Hide empty twin nights (a second night made by a repeated tap, never
   // used) so the host sees one night to continue, and the headline is the
@@ -75,6 +68,12 @@ export default async function HostHomePage() {
   // any category or player; if the lookup fails in any way, nothing is hidden.
   const twinRule = { defaultVenue: host.default_venue ?? DEFAULT_VENUE_FALLBACK };
   const nights = await withoutEmptyTwinNights(admin, allNights, twinRule);
+  const kept = new Set(nights.map((n) => n.id));
+  const summaryById = new Map(
+    summaries.filter((s) => kept.has(s.night.id)).map((s) => [s.night.id, s]),
+  );
+  const topicsFor = (id: string): [string[], string[]] =>
+    summaryById.get(id)?.topicsByGame ?? [[], []];
 
   // Classify nights by opened_at — the reliable "this night actually ran"
   // signal (closed_at is empty across all prod data today). tonightRow is the
@@ -83,26 +82,25 @@ export default async function HostHomePage() {
   // Phase-2 follow-up).
   const { tonight: tonightRow, previousGames, inSetup } = classifyNights(nights);
 
-  // Bound the per-night lookups to the most recent 8 of each bucket so the
-  // dashboard query stays cheap (same cap the old code used).
+  // The home page shows the most recent 8 of each bucket; /host/nights lists
+  // every past night.
   const previousNights = previousGames.slice(0, 8);
   const inSetupNights = inSetup.slice(0, 8);
   const lookupIds = [...previousNights, ...inSetupNights].map((n) => n.id);
-  const categoriesByNight = await fetchCategoriesByNight(lookupIds);
-  const playersByNight = await fetchPlayerCountByNight(lookupIds);
+  const playersByNight = await loadPlayerCountsByNight(admin, lookupIds);
 
   const previousRows = previousNights.map((n) => ({
     nightId: n.id,
-    date: formatNightDate(n),
+    date: formatNightDay(nightPlayedAt(n)),
     venue: n.venue_name,
-    cats: categoriesByNight[n.id] ?? [],
+    topicsByGame: topicsFor(n.id),
     players: playersByNight[n.id] ?? 0,
   }));
   const inSetupRows = inSetupNights.map((n) => ({
     nightId: n.id,
-    date: formatNightDate(n),
+    date: formatNightDay(nightPlayedAt(n)),
     venue: n.venue_name,
-    cats: categoriesByNight[n.id] ?? [],
+    cats: topicsFor(n.id).flat(),
   }));
 
   // Lifetime totals for the eyebrow on the right of the past-nights list.
@@ -126,8 +124,8 @@ export default async function HostHomePage() {
     ? {
         nightId: tonightRow.id,
         venue: tonightRow.venue_name,
-        date: formatNightDate(tonightRow),
-        dateLong: formatNightDateLong(tonightRow),
+        date: formatNightDay(nightPlayedAt(tonightRow)),
+        dateLong: formatNightDayLong(nightPlayedAt(tonightRow)),
         isToday: isNightToday(
           tonightRow.scheduled_at ?? tonightRow.created_at,
           new Date(),
@@ -165,38 +163,12 @@ export default async function HostHomePage() {
       isPaywallBypassed={host.is_paywall_bypassed}
       subscriptionStatus={host.subscription_status}
       previousGames={previousRows}
+      pastNightTotal={previousGames.length}
       inSetup={inSetupRows}
       lifetime={lifetime}
       tonight={tonight}
     />
   );
-}
-
-function formatNightDate(n: NightRow): string {
-  const iso = n.scheduled_at ?? n.created_at;
-  const d = new Date(iso);
-  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${days[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}`;
-}
-
-/** "Wednesday night" — long-form, plain-English day name suffixed with
- *  "night" because trivia is an evening event. Drives the prominent
- *  date subtitle the first host asked for after PR I removed the placeholder
- *  time. */
-function formatNightDateLong(n: NightRow): string {
-  const iso = n.scheduled_at ?? n.created_at;
-  const d = new Date(iso);
-  const days = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ];
-  return `${days[d.getDay()]} night`;
 }
 
 async function hasStartedGame(nightId: string): Promise<boolean> {
@@ -208,59 +180,6 @@ async function hasStartedGame(nightId: string): Promise<boolean> {
     .not("started_at", "is", null)
     .limit(1);
   return (data ?? []).length > 0;
-}
-
-async function fetchCategoriesByNight(
-  nightIds: string[],
-): Promise<Record<string, string[]>> {
-  if (nightIds.length === 0) return {};
-  const admin = getSupabaseAdmin();
-  const { data: games } = await admin
-    .from("games")
-    .select("id, night_id")
-    .in("night_id", nightIds);
-  const gameRows = (games ?? []) as Pick<GameRow, "id" | "night_id">[];
-  const gameIds = gameRows.map((g) => g.id);
-  if (gameIds.length === 0) return {};
-  const { data: cats } = await admin
-    .from("categories")
-    .select("id, name, game_id, position, state, created_at")
-    .in("game_id", gameIds)
-    .order("position", { ascending: true });
-  // One name per board slot, even if the data still holds a doubled slot.
-  const allCatRows = (cats ?? []) as Pick<CategoryRow, "id" | "name" | "game_id" | "position" | "state" | "created_at">[];
-  const catRows = oneCategoryPerSlot(
-    allCatRows,
-    await loadPickedCountsForDoubledSlots(admin, allCatRows),
-  );
-
-  const gameIdToNightId = new Map(gameRows.map((g) => [g.id, g.night_id]));
-  const result: Record<string, string[]> = {};
-  for (const c of catRows) {
-    const nightId = gameIdToNightId.get(c.game_id);
-    if (!nightId) continue;
-    if (!result[nightId]) result[nightId] = [];
-    if (result[nightId].length < 6) result[nightId].push(c.name);
-  }
-  return result;
-}
-
-async function fetchPlayerCountByNight(
-  nightIds: string[],
-): Promise<Record<string, number>> {
-  if (nightIds.length === 0) return {};
-  const admin = getSupabaseAdmin();
-  const { data } = await admin
-    .from("players")
-    .select("id, night_id")
-    .in("night_id", nightIds)
-    .is("removed_at", null);
-  const rows = (data ?? []) as Array<{ id: string; night_id: string }>;
-  const result: Record<string, number> = {};
-  for (const r of rows) {
-    result[r.night_id] = (result[r.night_id] ?? 0) + 1;
-  }
-  return result;
 }
 
 async function fetchLifetimeTotals(
