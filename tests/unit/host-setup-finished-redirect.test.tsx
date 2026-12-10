@@ -37,7 +37,7 @@ import SetupManualPage from "@/app/host/setup/[nightId]/pick/[categoryId]/manual
 type Row = Record<string, unknown>;
 
 // Minimal in-memory admin: eq / in filters; order, limit, select are no-ops.
-function fakeAdmin(tables: Record<string, Row[]>) {
+function fakeAdmin(tables: Record<string, Row[]>, failing: string[] = []) {
   return {
     from(table: string) {
       const filters: Array<(r: Row) => boolean> = [];
@@ -52,7 +52,9 @@ function fakeAdmin(tables: Record<string, Row[]>) {
       b.is = (c: string, v: unknown) => (filters.push((r) => (r[c] ?? null) === v), b);
       b.maybeSingle = async () => ({ data: rows()[0] ?? null, error: null });
       b.then = (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) =>
-        Promise.resolve({ data: rows(), error: null }).then(res, rej);
+        Promise.resolve(
+          failing.includes(table) ? { data: null, error: { message: `${table} down` } } : { data: rows(), error: null },
+        ).then(res, rej);
       return b;
     },
   };
@@ -71,7 +73,7 @@ const NIGHT = {
 const HOST = { id: "h1", default_theme_key: null };
 const done = { state: "done", started_at: "2026-10-01T01:00:00Z" };
 
-function world(games: Array<{ state: string; started_at: string | null }>) {
+function world(games: Array<{ state: string; started_at: string | null }>, failing: string[] = []) {
   adminHolder.admin = fakeAdmin({
     games: games.map((g, i) => ({ id: `g${i + 1}`, night_id: "n1", game_no: i + 1, ...g })),
     categories: [],
@@ -79,7 +81,7 @@ function world(games: Array<{ state: string; started_at: string | null }>) {
     players: [],
     topic_suggestions: [],
     questions: [],
-  });
+  }, failing);
   auth.requireOwnedNight.mockResolvedValue({ ok: true, night: NIGHT, host: HOST });
   auth.requireOwnedCategory.mockResolvedValue({
     ok: true,
@@ -138,5 +140,21 @@ describe.each(pages)("%s page", (_name, render) => {
     world([{ state: "live", started_at: "2026-10-01T01:00:00Z" }, { state: "draft", started_at: null }]);
     await expect(render()).resolves.toBeTruthy();
     expect(nav.redirect).not.toHaveBeenCalled();
+  });
+});
+
+describe("when the games lookup fails, the pages still open", () => {
+  it.each(pages)("%s page renders, no redirect", async (name, render) => {
+    world([done, done], ["games"]);
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await expect(render()).resolves.toBeTruthy();
+      expect(nav.redirect).not.toHaveBeenCalled();
+      if (name !== "overview") {
+        expect(errorSpy).toHaveBeenCalledWith("[redirectIfNightFinished] games lookup failed", "games down");
+      }
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });
