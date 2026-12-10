@@ -16,6 +16,7 @@ import { buildTopTopicSuggestions, type TopicSuggestionSourceRow } from "@/lib/h
 import type { CategoryRow, GameRow } from "@/lib/supabase/types";
 import { oneCategoryPerSlot } from "@/lib/host/oneCategoryPerSlot";
 import { loadPickedCountsForDoubledSlots } from "@/lib/host/loadSlotPickedCounts";
+import { redirectIfNightFinished } from "@/lib/host/redirectFinishedNight";
 import { HostSetupOverviewClient } from "./HostSetupOverviewClient";
 
 export const dynamic = "force-dynamic";
@@ -34,27 +35,25 @@ export default async function SetupOverviewPage({
   const { night, host } = owned;
 
   const admin = getSupabaseAdmin();
-  const [{ data: gameRows }, { data: catRows }, { data: recentNightRows }] = await Promise.all([
-    admin
-      .from("games")
-      .select("*")
-      .eq("night_id", night.id)
-      .order("game_no", { ascending: true }),
-    // Categories live under games (not directly under night). We pull both
-    // games' categories in one shot via game_id IN (...).
-    (async () => {
-      const { data: g } = await admin
-        .from("games")
-        .select("id")
-        .eq("night_id", night.id);
-      const gameIds = ((g ?? []) as Array<{ id: string }>).map((r) => r.id);
-      if (gameIds.length === 0) return { data: [] };
-      return admin
-        .from("categories")
-        .select("*")
-        .in("game_id", gameIds)
-        .order("position", { ascending: true });
-    })(),
+  const { data: gameRows } = await admin
+    .from("games")
+    .select("*")
+    .eq("night_id", night.id)
+    .order("game_no", { ascending: true });
+  const games = (gameRows ?? []) as GameRow[];
+  // A night that is over has no editor (games are already loaded here).
+  await redirectIfNightFinished(admin, night, games);
+  const gameIds = games.map((g) => g.id);
+  const [{ data: catRows }, { data: recentNightRows }] = await Promise.all([
+    // Categories live under games (not directly under night): both games'
+    // categories in one shot via game_id IN (...).
+    gameIds.length === 0
+      ? Promise.resolve({ data: [] })
+      : admin
+          .from("categories")
+          .select("*")
+          .in("game_id", gameIds)
+          .order("position", { ascending: true }),
     admin
       .from("nights")
       .select("id")
@@ -62,7 +61,6 @@ export default async function SetupOverviewPage({
       .order("created_at", { ascending: false })
       .limit(8),
   ]);
-  const games = (gameRows ?? []) as GameRow[];
   // A slot doubled before the one-per-slot fix shows once: the row that every
   // other screen (TV, live console) also picks for that slot. Picked counts
   // are only looked up when a slot is actually doubled.

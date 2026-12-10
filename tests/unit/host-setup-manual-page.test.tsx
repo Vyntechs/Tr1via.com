@@ -116,7 +116,8 @@ describe("manual page keep mode", () => {
 
   it("without keep=1 it does not read questions and passes no initial", async () => {
     const el = (await call()) as unknown as { props: Record<string, unknown> };
-    expect(admin.getSupabaseAdmin).not.toHaveBeenCalled();
+    // The admin client is used only for the finished-night check (games).
+    expect(db.calls).not.toContainEqual(["from", "questions"]);
     expect(el.props.initial).toBeUndefined();
     expect(el.props.keptIds).toBeUndefined();
   });

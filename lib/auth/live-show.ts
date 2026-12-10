@@ -45,6 +45,7 @@
 // (never risk a show), the set-password route refuses to save.
 
 import "server-only";
+import { SHOW_TIME_ZONE } from "@/lib/host/showTimeZone";
 import type { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 type AdminClient = Pick<ReturnType<typeof getSupabaseAdmin>, "from">;
@@ -60,7 +61,7 @@ export const SHOW_WINDOW_MS = 12 * 60 * 60 * 1000;
  */
 export const RECENT_NIGHT_MS = 14 * 24 * 60 * 60 * 1000;
 /** The venues' local time, for "scheduled for today" and show day. */
-export const SHOW_TIME_ZONE = "America/Chicago";
+export { SHOW_TIME_ZONE };
 /** How far back her opened rooms are read to learn her show day(s). */
 export const SHOW_DAY_HISTORY_MS = 35 * 24 * 60 * 60 * 1000;
 

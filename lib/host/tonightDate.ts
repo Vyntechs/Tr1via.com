@@ -6,21 +6,30 @@
 // gate compares the night's date to the real clock so the word is only used
 // when it's true.
 //
-// Compares calendar day in the same zone as the dashboard's date formatting
-// (local Y/M/D), so the label stays consistent with the date shown next to it.
+// Compares calendar day in SHOW_TIME_ZONE (the zone every night date is shown
+// in), so the label is the same on any device.
+
+import { SHOW_TIME_ZONE } from "@/lib/host/showTimeZone";
+
+/** YYYY-MM-DD of an instant in SHOW_TIME_ZONE. */
+function showDay(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: SHOW_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
 
 /**
- * True when `nightDate` falls on the same calendar day as `now`.
+ * True when `nightDate` falls on the same calendar day as `now` in the
+ * venues' time zone.
  *
- * @param nightDate the night's effective date — `scheduled_at ?? created_at`,
- *   accepted as an ISO string (how the row stores it) or a Date.
+ * @param nightDate the night's effective date, as an ISO string (how the row
+ *   stores it) or a Date.
  * @param now the current moment.
  */
 export function isNightToday(nightDate: string | Date, now: Date): boolean {
   const d = nightDate instanceof Date ? nightDate : new Date(nightDate);
-  return (
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate()
-  );
+  return showDay(d) === showDay(now);
 }

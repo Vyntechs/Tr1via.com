@@ -6,7 +6,7 @@
 // on her earlier nights, newest first. No rows → no chips (the screen hides
 // the row rather than inventing any).
 
-import { SHOW_TIME_ZONE } from "@/lib/auth/live-show";
+import { SHOW_TIME_ZONE } from "@/lib/host/showTimeZone";
 import type { RecentTopic } from "@/components/host/gen/HostGenTopicEntry";
 
 /** How many chips the design shows. */

@@ -13,6 +13,7 @@ import Link from "next/link";
 import { LaptopShell } from "@/components/shells";
 import { Eyebrow, Numeric, Rule, ThemeProvider, useTheme } from "@/components/system";
 import { useMediaQuery } from "@/components/system/useMediaQuery";
+import { PastNightRow } from "@/components/host/PastNightRow";
 import { formatRoomCode } from "@/lib/game/room-code";
 import { TR1VIA_THEMES, type ThemeKey } from "@/lib/theme/tokens";
 import type { ResetPreview } from "@/lib/api/resetNightCounts";
@@ -22,10 +23,10 @@ export interface HostDashboardPastNight {
   /** Formatted display label (e.g. "Wed May 21"). */
   date: string;
   venue: string;
-  /** Category names — up to 6 surface, the rest are truncated by CSS. */
-  cats: string[];
-  /** Distinct players who joined the night. */
-  players: number;
+  /** Topic names, game 1 then game 2. */
+  topicsByGame: [string[], string[]];
+  /** Distinct players who joined the night; null = count unavailable. */
+  players: number | null;
 }
 
 export interface HostDashboardSetupNight {
@@ -68,6 +69,9 @@ export interface HostDashboardProps {
   /** Most-recent-first list of nights that actually ran (opened_at != null) —
    *  shown read-only under "Previous games". */
   previousGames?: HostDashboardPastNight[];
+  /** How many past nights exist in all. When it is more than `previousGames`
+   *  shows, a "See all N nights" link goes to /host/nights. */
+  pastNightTotal?: number;
   /** Nights created but never run (opened_at == null) — shown under
    *  "Still in setup" with a "Continue setup" link. */
   inSetup?: HostDashboardSetupNight[];
@@ -104,28 +108,28 @@ const DEMO_WEEKS: HostDashboardPastNight[] = [
     nightId: "demo-1",
     date: "Wed May 21",
     venue: "Soul Fire Pizza",
-    cats: ["Geography", "Music", "Animals", "Food", "Movies", "History"],
+    topicsByGame: [["Geography", "Music", "Animals"], ["Food", "Movies", "History"]],
     players: 28,
   },
   {
     nightId: "demo-2",
     date: "Wed May 14",
     venue: "Soul Fire Pizza",
-    cats: ["Sports", "TV", "Science", "U.S. States", "90s", "Local"],
+    topicsByGame: [["Sports", "TV", "Science"], ["U.S. States", "90s", "Local"]],
     players: 31,
   },
   {
     nightId: "demo-3",
     date: "Mon May 12",
     venue: "Mill House Tap",
-    cats: ["Beer", "Music", "Geography", "Food", "Movies", "Wild Cards"],
+    topicsByGame: [["Beer", "Music", "Geography"], ["Food", "Movies", "Wild Cards"]],
     players: 19,
   },
   {
     nightId: "demo-4",
     date: "Wed May 7",
     venue: "Soul Fire Pizza",
-    cats: ["Movies", "Music", "Animals", "Food", "History", "Sports"],
+    topicsByGame: [["Movies", "Music", "Animals"], ["Food", "History", "Sports"]],
     players: 26,
   },
 ];
@@ -134,6 +138,7 @@ function HostDashboardInner({
   hostName = "Linda Petrov",
   hostSubtitle = "Independent · 4 venues",
   previousGames = DEMO_WEEKS,
+  pastNightTotal,
   inSetup = [],
   lifetime,
   tonight = null,
@@ -479,46 +484,47 @@ function HostDashboardInner({
                 </div>
               ) : (
                 previousGames.map((w, i) => (
-                  <div
-                    key={`${w.date}-${w.venue}-${i}`}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: compact ? "1fr" : "120px 200px 1fr 100px",
-                      alignItems: compact ? "start" : "center",
-                      gap: compact ? 6 : 18,
-                      padding: "16px 18px",
-                      background: t.paper,
-                      borderRadius:
-                        i === 0
-                          ? "11px 11px 0 0"
+                  <PastNightRow
+                    key={w.nightId}
+                    nightId={w.nightId}
+                    date={w.date}
+                    venue={w.venue}
+                    topicsByGame={w.topicsByGame}
+                    players={w.players}
+                    position={
+                      previousGames.length === 1
+                        ? "only"
+                        : i === 0
+                          ? "first"
                           : i === previousGames.length - 1
-                            ? "0 0 11px 11px"
-                            : 0,
-                    }}
-                  >
-                    <Numeric size={13} color={t.inkMid}>
-                      {w.date}
-                    </Numeric>
-                    <span style={{ fontSize: 15, color: t.ink, fontWeight: 500 }}>
-                      {w.venue}
-                    </span>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px" }}>
-                      {w.cats.map((c) => (
-                        <span key={c} style={{ fontSize: 12, color: t.inkMid }}>
-                          {c}
-                        </span>
-                      ))}
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <Numeric size={15} color={t.ink}>
-                        {w.players}
-                      </Numeric>
-                      <span style={{ color: t.inkMute, fontSize: 11 }}> players</span>
-                    </div>
-                  </div>
+                            ? "last"
+                            : "middle"
+                    }
+                  />
                 ))
               )}
             </div>
+
+            {pastNightTotal !== undefined && pastNightTotal > previousGames.length && (
+              <Link
+                href="/host/nights"
+                data-testid="host-all-nights-link"
+                style={{
+                  alignSelf: "flex-start",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  minHeight: 44,
+                  marginTop: 8,
+                  color: t.accent,
+                  fontSize: 14,
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  cursor: "pointer",
+                }}
+              >
+                See all {pastNightTotal} nights
+              </Link>
+            )}
 
             {inSetup.length > 0 && (
               <>
