@@ -1,6 +1,6 @@
 // app/host/page.tsx: what the home page hands to HostHomeClient for past nights.
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
@@ -33,9 +33,9 @@ import HostHomePage from "@/app/host/page";
 import { makeFakeAdmin, makeWorld, daysAgo, type NightSpec } from "./helpers/fake-host-admin";
 
 type HomeProps = {
+  tonight: { nightId: string; isToday: boolean; date: string } | null;
   previousGames: Array<{ nightId: string; topicsByGame: [string[], string[]]; date: string }>;
   inSetup: Array<{ nightId: string }>;
-  tonight: { nightId: string } | null;
   pastNightTotal: number;
 };
 
@@ -48,6 +48,10 @@ async function props(specs: NightSpec[]) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("host home: past nights", () => {
@@ -108,5 +112,32 @@ describe("host home: past nights", () => {
     expect(p.previousGames.map((r) => r.nightId)).toEqual(["mine-old"]);
     expect(p.inSetup).toEqual([]);
     expect(p.pastNightTotal).toBe(1);
+  });
+});
+
+describe("host home: tonight and player counts", () => {
+  it("calls a night opened at 6:20pm Chicago 'today' when the date shown says Wed Dec 9", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T03:00:00Z"));
+    const p = await props([
+      { id: "tonight", created_at: "2026-12-05T15:00:00Z", opened_at: "2026-12-10T00:20:23Z" },
+    ]);
+    expect(p.tonight?.nightId).toBe("tonight");
+    expect(p.tonight?.date).toBe("Wed Dec 9");
+    expect(p.tonight?.isToday).toBe(true);
+  });
+
+  it("still shows the past nights, with the player count unknown (null), when the players lookup fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    adminHolder.admin = makeFakeAdmin(
+      makeWorld([
+        { id: "new", created_at: daysAgo(0) },
+        { id: "old", created_at: daysAgo(7), opened_at: daysAgo(7) },
+      ]),
+      { errors: { players: { message: "players down" } } },
+    );
+    const el = (await HostHomePage()) as { props: { previousGames: Array<{ nightId: string; players: number | null }> } };
+    expect(el.props.previousGames.map((r) => [r.nightId, r.players])).toEqual([["old", null]]);
+    expect(console.error).toHaveBeenCalledWith("[host] player counts failed", "players lookup failed: players down");
   });
 });

@@ -5,7 +5,8 @@
 import { notFound, redirect } from "next/navigation";
 import { requireOwnedNight } from "@/lib/api/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { nightStage } from "@/lib/host/nightStage";
+import { LIVE_FRESH_MS, nightLastActivityMs, nightStage } from "@/lib/host/nightStage";
+import { hostRunPath } from "@/lib/host/hostRunPath";
 import { loadPastNight } from "@/lib/host/loadPastNight";
 import { resolveTheme } from "@/lib/theme/resolveTheme";
 import { HostPastNight } from "@/components/host/HostPastNight";
@@ -20,8 +21,10 @@ export default async function PastNightPage({
   const { nightId } = await params;
   const owned = await requireOwnedNight(nightId);
   if (!owned.ok) {
-    if (owned.status === 404) notFound();
-    redirect("/login");
+    // Signed out goes to login; a missing night and another host's night are
+    // both "not found" (a 403 must not bounce her to login).
+    if (owned.status === 401) redirect("/login");
+    notFound();
   }
   const { night, host } = owned;
 
@@ -37,7 +40,17 @@ export default async function PastNightPage({
     state: string;
     started_at: string | null;
   }>;
-  if (nightStage(night, games) === "setup") redirect(`/host/setup/${night.id}`);
+  const stage = nightStage(night, games);
+  if (stage === "setup") redirect(`/host/setup/${night.id}`);
+  // A night running right now belongs on the live console: this page shows
+  // the correct answers, and the laptop may be mirrored to the venue TV. Only
+  // a live night nobody has touched for LIVE_FRESH_MS is treated as past.
+  if (
+    stage === "live" &&
+    new Date().getTime() - nightLastActivityMs(night, games) <= LIVE_FRESH_MS
+  ) {
+    redirect(hostRunPath(night.id));
+  }
 
   return (
     <HostPastNight

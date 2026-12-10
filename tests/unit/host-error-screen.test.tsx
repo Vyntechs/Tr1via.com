@@ -28,7 +28,7 @@ describe("host error screen", () => {
   it("says what happened in plain words, with a way to retry and a way home", () => {
     const err = Object.assign(new Error("boom-secret"), { digest: "digest-secret" });
     renderScreen(<HostError error={err} reset={vi.fn()} />);
-    expect(screen.getByRole("heading", { name: "We couldn't load your nights" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "We couldn't load this page" })).toBeDefined();
     expect(
       screen.getByText(
         "Your games and questions are safe. We had trouble reaching them just now. Try again, and if it keeps happening, text Brandon.",
@@ -44,6 +44,15 @@ describe("host error screen", () => {
     renderScreen(<HostError error={new Error("x")} reset={reset} />);
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(reset).toHaveBeenCalledTimes(1);
+  });
+
+  it("Try again calls unstable_retry, not reset, when Next provides it", () => {
+    const reset = vi.fn();
+    const unstable_retry = vi.fn();
+    renderScreen(<HostError error={new Error("x")} reset={reset} unstable_retry={unstable_retry} />);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(unstable_retry).toHaveBeenCalledTimes(1);
+    expect(reset).not.toHaveBeenCalled();
   });
 
   it("never shows the error message or digest, and logs the error once", () => {

@@ -25,8 +25,8 @@ export interface HostDashboardPastNight {
   venue: string;
   /** Topic names, game 1 then game 2. */
   topicsByGame: [string[], string[]];
-  /** Distinct players who joined the night. */
-  players: number;
+  /** Distinct players who joined the night; null = count unavailable. */
+  players: number | null;
 }
 
 export interface HostDashboardSetupNight {

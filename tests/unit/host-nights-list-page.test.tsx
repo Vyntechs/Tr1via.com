@@ -39,6 +39,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -69,6 +70,79 @@ describe("/host/nights", () => {
     adminHolder.admin = makeFakeAdmin(makeWorld([{ id: "new", created_at: daysAgo(0) }]));
     render(await HostNightsPage());
     expect(screen.getByText("Nights you run will show up here.")).toBeDefined();
+  });
+
+  it("lists a host's only night when it is finished", async () => {
+    adminHolder.admin = makeFakeAdmin(
+      makeWorld([
+        {
+          id: "done",
+          created_at: daysAgo(2),
+          opened_at: daysAgo(2),
+          games: [{ state: "done", started_at: daysAgo(2) }],
+        },
+      ]),
+    );
+    render(await HostNightsPage());
+    expect(screen.getByTestId("past-night-done").getAttribute("href")).toBe("/host/nights/done");
+    expect(screen.getByText("1 night")).toBeDefined();
+  });
+
+  it("lists the newest night too when it is live and fresh", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-08T12:00:00Z"));
+    adminHolder.admin = makeFakeAdmin(
+      makeWorld([
+        { id: "tonight", created_at: daysAgo(3), opened_at: "2026-12-08T10:00:00Z" },
+        { id: "older", created_at: daysAgo(9), opened_at: daysAgo(9) },
+      ]),
+    );
+    render(await HostNightsPage());
+    const ids = screen
+      .getAllByRole("link")
+      .map((l) => l.getAttribute("data-testid"))
+      .filter((t) => t?.startsWith("past-night-"));
+    expect(ids).toEqual(["past-night-tonight", "past-night-older"]);
+    expect(screen.getByTestId("past-night-tonight").getAttribute("href")).toBe(
+      "/host/nights/tonight",
+    );
+  });
+
+  it("does not list a night that was never opened", async () => {
+    adminHolder.admin = makeFakeAdmin(
+      makeWorld([
+        { id: "unopened", created_at: daysAgo(1) },
+        { id: "ran", created_at: daysAgo(8), opened_at: daysAgo(8) },
+      ]),
+    );
+    render(await HostNightsPage());
+    expect(screen.queryByTestId("past-night-unopened")).toBeNull();
+    expect(screen.getByTestId("past-night-ran")).toBeDefined();
+  });
+
+  it("still lists the nights, with no player count, when the players lookup fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    adminHolder.admin = makeFakeAdmin(
+      makeWorld([{ id: "ran", created_at: daysAgo(8), opened_at: daysAgo(8) }]),
+      { errors: { players: { message: "players down" } } },
+    );
+    render(await HostNightsPage());
+    const row = screen.getByTestId("past-night-ran");
+    expect(row.textContent).not.toMatch(/player/i);
+    expect(console.error).toHaveBeenCalledWith("[host] player counts failed", "players lookup failed: players down");
+    vi.restoreAllMocks();
+  });
+
+  it("shows the player count when the lookup works", async () => {
+    adminHolder.admin = makeFakeAdmin({
+      ...makeWorld([{ id: "ran", created_at: daysAgo(8), opened_at: daysAgo(8) }]),
+      players: [
+        { id: "p1", night_id: "ran", removed_at: null },
+        { id: "p2", night_id: "ran", removed_at: null },
+      ],
+    });
+    render(await HostNightsPage());
+    expect(screen.getByTestId("past-night-ran").textContent).toMatch(/2\s*players/);
   });
 
   it("never lists another host's night", async () => {

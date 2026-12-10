@@ -1,29 +1,42 @@
 // How many players joined each night (removed players not counted).
 //
-// Night ids go in chunks of 50 so the request URL stays small however many
-// nights a host has run. Throws on any Supabase error: a failed lookup must
-// not read as "0 players".
+// One head-count request per night (no player rows are fetched, so the API's
+// 1,000-row limit can never truncate a count), at most 8 in flight at a time.
+// Throws on any Supabase error: a failed lookup must not read as "0 players".
 
 import type { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { chunk } from "@/lib/host/chunk";
 
 type SupabaseAdmin = ReturnType<typeof getSupabaseAdmin>;
+
+const CONCURRENCY = 8;
 
 export async function loadPlayerCountsByNight(
   admin: SupabaseAdmin,
   nightIds: string[],
 ): Promise<Record<string, number>> {
   const result: Record<string, number> = {};
-  for (const ids of chunk(nightIds)) {
-    const { data, error } = await admin
-      .from("players")
-      .select("id, night_id")
-      .in("night_id", ids)
-      .is("removed_at", null);
-    if (error) throw new Error(`players lookup failed: ${error.message}`);
-    for (const r of (data ?? []) as Array<{ id: string; night_id: string }>) {
-      result[r.night_id] = (result[r.night_id] ?? 0) + 1;
+  let next = 0;
+  let failure: Error | null = null;
+
+  async function worker() {
+    while (!failure && next < nightIds.length) {
+      const id = nightIds[next++];
+      const { count, error } = await admin
+        .from("players")
+        .select("id", { count: "exact", head: true })
+        .eq("night_id", id)
+        .is("removed_at", null);
+      if (error) {
+        failure = failure ?? new Error(`players lookup failed: ${error.message}`);
+        return;
+      }
+      result[id] = count ?? 0;
     }
   }
+
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, nightIds.length) }, () => worker()),
+  );
+  if (failure) throw failure;
   return result;
 }

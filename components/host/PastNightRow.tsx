@@ -16,7 +16,8 @@ export interface PastNightRowProps {
   venue: string;
   /** Topic names, game 1 then game 2. */
   topicsByGame: [string[], string[]];
-  players: number;
+  /** null = the count could not be loaded; the cell is then left empty. */
+  players: number | null;
   /** Where the row sits in its group, for the rounded corners. */
   position: "first" | "middle" | "last" | "only";
 }
@@ -80,13 +81,17 @@ export function PastNightRow({
         ))}
       </div>
       <div style={{ textAlign: compact ? "left" : "right" }}>
-        <Numeric size={15} color={t.ink}>
-          {players}
-        </Numeric>
-        <span style={{ color: t.inkMute, fontSize: 11 }}>
-          {" "}
-          {players === 1 ? "player" : "players"}
-        </span>
+        {players !== null && (
+          <>
+            <Numeric size={15} color={t.ink}>
+              {players}
+            </Numeric>
+            <span style={{ color: t.inkMute, fontSize: 11 }}>
+              {" "}
+              {players === 1 ? "player" : "players"}
+            </span>
+          </>
+        )}
       </div>
       {!compact && (
         <span aria-hidden="true" style={{ color: t.accent, fontSize: 13, fontWeight: 600 }}>

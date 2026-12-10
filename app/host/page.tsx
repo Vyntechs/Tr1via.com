@@ -26,7 +26,7 @@ import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
 import { withoutEmptyTwinNights } from "@/lib/host/loadNightTwinContent";
 import { loadHostNights } from "@/lib/host/loadHostNights";
 import { sortNewestPlayedFirst } from "@/lib/host/sortByPlayed";
-import { loadPlayerCountsByNight } from "@/lib/host/loadPlayerCounts";
+import { loadPlayerCountsOrNull } from "@/lib/host/loadPlayerCountsSafe";
 import { formatNightDay, formatNightDayLong, nightPlayedAt } from "@/lib/host/nightDates";
 
 export const dynamic = "force-dynamic";
@@ -88,14 +88,14 @@ export default async function HostHomePage() {
   const previousNights = sortNewestPlayedFirst(previousGames).slice(0, 8);
   const inSetupNights = inSetup.slice(0, 8);
   const lookupIds = [...previousNights, ...inSetupNights].map((n) => n.id);
-  const playersByNight = await loadPlayerCountsByNight(admin, lookupIds);
+  const playersByNight = await loadPlayerCountsOrNull(admin, lookupIds);
 
   const previousRows = previousNights.map((n) => ({
     nightId: n.id,
     date: formatNightDay(nightPlayedAt(n)),
     venue: n.venue_name,
     topicsByGame: topicsFor(n.id),
-    players: playersByNight[n.id] ?? 0,
+    players: playersByNight ? (playersByNight[n.id] ?? 0) : null,
   }));
   const inSetupRows = inSetupNights.map((n) => ({
     nightId: n.id,
@@ -127,10 +127,7 @@ export default async function HostHomePage() {
         venue: tonightRow.venue_name,
         date: formatNightDay(nightPlayedAt(tonightRow)),
         dateLong: formatNightDayLong(nightPlayedAt(tonightRow)),
-        isToday: isNightToday(
-          tonightRow.scheduled_at ?? tonightRow.created_at,
-          new Date(),
-        ),
+        isToday: isNightToday(nightPlayedAt(tonightRow), new Date()),
         roomCode: tonightRow.room_code,
         themeKey: (tonightRow.theme_key as unknown) as
           | "house"

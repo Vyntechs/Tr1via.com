@@ -6,5 +6,5 @@ import { nightPlayedAt } from "@/lib/host/nightDates";
 type Playable = { opened_at: string | null; scheduled_at: string | null; created_at: string };
 
 export function sortNewestPlayedFirst<T extends Playable>(nights: readonly T[]): T[] {
-  return [...nights].sort((a, b) => nightPlayedAt(b).localeCompare(nightPlayedAt(a)));
+  return [...nights].sort((a, b) => Date.parse(nightPlayedAt(b)) - Date.parse(nightPlayedAt(a)));
 }

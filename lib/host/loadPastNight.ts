@@ -5,6 +5,8 @@
 // Server-only: it takes the service-role client because host sessions cannot
 // read correct_index. The caller has already proved the host owns the night.
 
+import "server-only";
+
 import type { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { CategoryRow, NightRow } from "@/lib/supabase/types";
 import { formatNightDay, nightPlayedAt } from "@/lib/host/nightDates";

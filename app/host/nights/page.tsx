@@ -6,10 +6,10 @@ import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { HostRow } from "@/lib/supabase/types";
-import { classifyNights } from "@/lib/host/classifyNights";
 import { loadHostNights } from "@/lib/host/loadHostNights";
 import { sortNewestPlayedFirst } from "@/lib/host/sortByPlayed";
-import { loadPlayerCountsByNight } from "@/lib/host/loadPlayerCounts";
+import { loadPlayerCountsOrNull } from "@/lib/host/loadPlayerCountsSafe";
+import { nightStage } from "@/lib/host/nightStage";
 import { formatNightDay, nightPlayedAt } from "@/lib/host/nightDates";
 import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
 import { withoutEmptyTwinNights } from "@/lib/host/loadNightTwinContent";
@@ -42,9 +42,13 @@ export default async function HostNightsPage() {
   );
   const summaryById = new Map(summaries.map((s) => [s.night.id, s]));
 
-  const { previousGames } = classifyNights(nights);
-  const past = sortNewestPlayedFirst(previousGames);
-  const players = await loadPlayerCountsByNight(
+  // Every night she has run (anything past setup), newest played first. A
+  // live night is listed too; its page sends her on to the live console.
+  const ran = nights.filter(
+    (n) => nightStage(n, summaryById.get(n.id)?.games ?? []) !== "setup",
+  );
+  const past = sortNewestPlayedFirst(ran);
+  const players = await loadPlayerCountsOrNull(
     admin,
     past.map((n) => n.id),
   );
@@ -57,7 +61,7 @@ export default async function HostNightsPage() {
         date: formatNightDay(nightPlayedAt(n)),
         venue: n.venue_name,
         topicsByGame: summaryById.get(n.id)?.topicsByGame ?? [[], []],
-        players: players[n.id] ?? 0,
+        players: players ? (players[n.id] ?? 0) : null,
       }))}
     />
   );

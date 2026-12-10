@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
@@ -38,6 +38,10 @@ import PastNightPage from "@/app/host/nights/[nightId]/page";
 const night = { id: "N", created_at: "2026-12-01T00:00:00Z", opened_at: null, closed_at: null };
 const call = () => PastNightPage({ params: Promise.resolve({ nightId: "N" }) });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(() => {
   vi.clearAllMocks();
   gamesResult.rows = [];
@@ -71,14 +75,38 @@ describe("past night page", () => {
     expect(el.props.themeKey).toBe("june");
   });
 
-  it("renders a live night too", async () => {
+  it("sends a fresh live night (game started 10 minutes ago) to the live console, not the answer key", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T02:00:00Z"));
     auth.requireOwnedNight.mockResolvedValue({
       ok: true,
-      night: { ...night, opened_at: "2026-12-02T00:00:00Z" },
+      night: { ...night, opened_at: "2026-12-09T01:30:00Z" },
       host: {},
     });
-    gamesResult.rows = [{ game_no: 1, state: "live", started_at: "x" }];
+    gamesResult.rows = [{ game_no: 1, state: "live", started_at: "2026-12-09T01:50:00Z" }];
+    await expect(call()).rejects.toThrow("REDIRECT:/host/live/N");
+    expect(loader.loadPastNight).not.toHaveBeenCalled();
+  });
+
+  it("still renders an abandoned live night (game 2 stuck live since July)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T02:00:00Z"));
+    auth.requireOwnedNight.mockResolvedValue({
+      ok: true,
+      night: { ...night, opened_at: "2026-07-08T00:00:00Z" },
+      host: {},
+    });
+    gamesResult.rows = [
+      { game_no: 1, state: "done", started_at: "2026-07-08T00:10:00Z" },
+      { game_no: 2, state: "live", started_at: "2026-07-08T01:00:00Z" },
+    ];
     await expect(call()).resolves.toBeTruthy();
     expect(loader.loadPastNight).toHaveBeenCalled();
+  });
+
+  it("is not found (not a login redirect) when the night belongs to another host", async () => {
+    auth.requireOwnedNight.mockResolvedValue({ ok: false, status: 403 });
+    await expect(call()).rejects.toThrow("NOT_FOUND");
+    expect(loader.loadPastNight).not.toHaveBeenCalled();
   });
 });
