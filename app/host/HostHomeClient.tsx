@@ -244,14 +244,12 @@ export function HostHomeClient({
     }
   }
 
-  // A host is "first-time" until she closes her first night, which only
-  // happens at the very end of a show. So a brand-new host who starts Game 1
-  // and comes back here mid-show is still first-time. The welcome screen has
-  // no route back to a live game (its only button sets up a brand-new night),
-  // so once her night is live she gets the normal home page instead: the
-  // tonight card with "Control live game" (phone) / "Show game on this
-  // laptop/TV" (laptop) and the reset option. The extras a returning host sees
-  // (What's new, Upgrade) stay off, exactly as on the welcome screen.
+  // A host is "first-time" only while her flag is false AND none of her
+  // nights has ever run (the page decides this). The welcome screen has no
+  // route back to a live game, so once her night is live she is treated as
+  // returning and gets the normal home page: the tonight card with "Control
+  // live game" (phone) / "Show game on this laptop/TV" (laptop), the reset
+  // option, and the returning-host extras (What's new, Upgrade).
   const hasLiveNight = tonight?.status === "live";
 
   if (!isFirstNightComplete && !hasLiveNight) {

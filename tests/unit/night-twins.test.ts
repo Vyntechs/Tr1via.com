@@ -6,12 +6,14 @@ import {
   type TwinGame,
   type TwinNight,
 } from "@/lib/host/nightTwins";
+import { bucketNights } from "@/lib/host/nightStage";
 
-// The venue the home page buttons send for this host.
-// Newest-first nights, the first is the headline, older never-opened ones wait in setup.
-function classifyNights<T extends { id: string; opened_at: string | null }>(nights: T[]) {
-  const [tonight = null, ...rest] = nights;
-  return { tonight, inSetup: rest.filter((n) => n.opened_at === null) };
+// The real home-page rule, with no games and a clock a day after the nights above.
+const NOW = new Date("2026-10-09T12:00:00Z");
+function classifyNights(nights: TwinNight[]) {
+  const stageNights = nights.map((n) => ({ ...n, closed_at: n.closed_at ?? null }));
+  const { headliner, inSetup } = bucketNights(stageNights, new Map(), NOW);
+  return { tonight: headliner, inSetup };
 }
 
 const RULE = { defaultVenue: "Soul Fire Pizza" };

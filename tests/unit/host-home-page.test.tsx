@@ -204,6 +204,78 @@ describe("host home: the live night is the big button", () => {
     expect(p.pastNightTotal).toBe(1);
   });
 
+  it("a stale live night (3 days old, never finished) that is the only night is the live headliner", async () => {
+    const p = await fullProps([
+      {
+        id: "stale",
+        created_at: daysAgo(4),
+        opened_at: minutesAgo(3 * 24 * 60),
+        games: [{ state: "live", started_at: minutesAgo(3 * 24 * 60) }],
+      },
+    ]);
+    expect(p.tonight?.nightId).toBe("stale");
+    expect(p.tonight?.status).toBe("live");
+    expect(p.previousGames).toEqual([]);
+  });
+
+  it("pastNightTotal counts a closed night that never ran (stage is finished, not setup)", async () => {
+    const p = await fullProps([
+      { id: "closed-unrun", created_at: daysAgo(5), closed_at: daysAgo(4) },
+      NEXT_WEEK,
+    ]);
+    expect(p.pastNightTotal).toBe(1);
+  });
+
+  it("finale: the only night, opened today, game 2 done and not closed, is a past night, not tonight", async () => {
+    const p = await fullProps([
+      {
+        id: "finale",
+        created_at: daysAgo(1),
+        opened_at: minutesAgo(120),
+        closed_at: null,
+        games: [{ state: "done", started_at: minutesAgo(110) }, { state: "done", started_at: minutesAgo(60) }],
+      },
+    ]);
+    expect(p.tonight).toBeNull();
+    expect(p.previousGames[0].nightId).toBe("finale");
+  });
+
+  it("a first-time host (flag false) with a fresh live night is recognised as returning, with the live headliner", async () => {
+    adminHolder.admin = makeFakeAdmin(makeWorld([LIVE_NOW], { is_first_night_complete: false }));
+    const p = ((await HostHomePage()) as { props: FullProps & { isFirstNightComplete: boolean } }).props;
+    expect(p.isFirstNightComplete).toBe(true);
+    expect(p.tonight?.status).toBe("live");
+  });
+
+  it("a first-timer with two same-venue setup twins made seconds apart gets the older one she built, not the newer empty one", async () => {
+    const world = makeWorld(
+      [
+        { id: "empty-twin", created_at: "2026-12-08T11:00:07.000Z" },
+        { id: "built", created_at: "2026-12-08T11:00:06.000Z" },
+      ],
+      { is_first_night_complete: false },
+    );
+    // A tap stores every night with these columns; the fake world omits them.
+    for (const n of world.nights) {
+      Object.assign(n, {
+        theme_key: null,
+        current_run_id: null,
+        answer_engine: "legacy",
+        answer_engine_latched_at: null,
+        room_revision: 0,
+        control_revision: 0,
+      });
+    }
+    // Only the older twin has categories; the newer one is empty.
+    world.categories = world.categories.filter((c) => !String(c.game_id).startsWith("empty-twin"));
+    for (const g of world.games) {
+      if (g.night_id === "empty-twin") Object.assign(g, { state: "draft", category_count: 6, question_count: 7 });
+    }
+    adminHolder.admin = makeFakeAdmin(world);
+    const p = ((await HostHomePage()) as { props: FullProps }).props;
+    expect(p.tonight?.nightId).toBe("built");
+  });
+
   it("makes no games lookup of its own to decide whether the night is live", async () => {
     const notCalls: Array<[string, unknown[]]> = [];
     const admin = makeFakeAdmin(makeWorld([NEXT_WEEK, LIVE_NOW]));

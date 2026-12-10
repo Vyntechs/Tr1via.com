@@ -505,7 +505,9 @@ function HostDashboardInner({
               )}
             </div>
 
-            {pastNightTotal !== undefined && pastNightTotal > previousGames.length && (
+            {pastNightTotal !== undefined &&
+              previousGames.length > 0 &&
+              pastNightTotal > previousGames.length && (
               <Link
                 href="/host/nights"
                 data-testid="host-all-nights-link"

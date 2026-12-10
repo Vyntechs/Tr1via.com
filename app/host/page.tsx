@@ -3,13 +3,15 @@
 // Server Component. We:
 //   1. Resolve the signed-in user's `hosts` row (middleware has already
 //      enforced auth).
-//   2. If `is_first_night_complete` is false and nothing is live → render
-//      the onboarding "first dashboard" with a single "Set up Wednesday" CTA.
-//      (A first-time host whose night is live gets the normal dashboard so
-//      she has a way back into her game — see HostHomeClient.)
-//   3. Otherwise → render the normal HostDashboard with the host's past
-//      nights + an optional "tonight" headliner (the live night if one is
-//      running, else the newest unfinished night; see bucketNights).
+//   2. A host is first-time when her `is_first_night_complete` flag is false
+//      AND none of her nights ever ran (opened, or a game started). A host
+//      whose night has run is returning whatever the flag says.
+//   3. A first-timer whose night is still in setup gets the welcome screen,
+//      with "Continue setup" to that night. A first-timer whose night is live
+//      gets the normal dashboard (see HostHomeClient).
+//   4. Everyone else gets the normal HostDashboard with her past nights and
+//      an optional "tonight" headliner, which comes from bucketNights (the
+//      live night if one is running, else the newest unfinished night).
 //
 // Both branches need to POST /api/nights when the host taps the CTA; that
 // happens client-side via the HostHomeClient wrapper below.
