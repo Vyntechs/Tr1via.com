@@ -8,6 +8,8 @@ export type Tables = Record<string, Row[]>;
 export interface FakeOpts {
   /** table -> error: that table's queries resolve {data:null, error}. */
   errors?: Record<string, { message: string }>;
+  /** Every `.in(col, values)` call made, in order, for request-size checks. */
+  inCalls?: Array<{ table: string; col: string; size: number }>;
 }
 
 export function makeFakeAdmin(tables: Tables, opts: FakeOpts = {}) {
@@ -64,6 +66,7 @@ export function makeFakeAdmin(tables: Tables, opts: FakeOpts = {}) {
         return b;
       };
       b.in = (col: string, vs: unknown[]) => {
+        opts.inCalls?.push({ table, col, size: vs.length });
         filters.push((r) => vs.includes(r[col]));
         return b;
       };

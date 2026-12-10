@@ -255,3 +255,60 @@ describe("host home: a returning host is recognised", () => {
     expect(p.isFirstNightComplete).toBe(true);
   });
 });
+
+describe("host home: honest failures and bounded requests", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("a failed host lookup throws and does not send her to onboarding", async () => {
+    adminHolder.admin = makeFakeAdmin(makeWorld([]), { errors: { hosts: { message: "db down" } } });
+    await expect(HostHomePage()).rejects.toThrow("host lookup failed");
+    expect(nav.redirect).not.toHaveBeenCalled();
+  });
+
+  it("no host row (and no error) still goes to onboarding", async () => {
+    adminHolder.admin = makeFakeAdmin({ ...makeWorld([]), hosts: [] });
+    await expect(HostHomePage()).rejects.toThrow("REDIRECT:/host/onboarding");
+  });
+
+  it("a host with 40 nights makes no request with more than 60 values in .in()", async () => {
+    const specs: NightSpec[] = [];
+    for (let i = 0; i < 40; i++) {
+      specs.push({ id: `n${i}`, created_at: daysAgo(i * 7), opened_at: daysAgo(i * 7) });
+    }
+    const inCalls: Array<{ table: string; col: string; size: number }> = [];
+    adminHolder.admin = makeFakeAdmin(makeWorld(specs), { inCalls });
+    await HostHomePage();
+    expect(Math.max(0, ...inCalls.map((c) => c.size))).toBeLessThanOrEqual(60);
+  });
+
+  it("lifetime nights is how many of her nights ran, with no extra nights request", async () => {
+    const calls: string[] = [];
+    const world = makeWorld([
+      { id: "new", created_at: daysAgo(0) },
+      { id: "a", created_at: daysAgo(7), opened_at: daysAgo(7) },
+      { id: "b", created_at: daysAgo(14), games: [{ state: "done", started_at: daysAgo(14) }] },
+    ]);
+    const admin = makeFakeAdmin(world);
+    adminHolder.admin = {
+      from(t: string) {
+        calls.push(t);
+        return admin.from(t);
+      },
+    };
+    const p = ((await HostHomePage()) as { props: LooseProps }).props;
+    expect(p.lifetime.nights).toBe(2);
+    expect(calls.filter((t) => t === "nights")).toHaveLength(1);
+  });
+
+  it("lifetime questions is null, and the page still renders, when the question count fails", async () => {
+    adminHolder.admin = makeFakeAdmin(
+      makeWorld([{ id: "a", created_at: daysAgo(7), opened_at: daysAgo(7) }]),
+      { errors: { questions: { message: "count down" } } },
+    );
+    const p = ((await HostHomePage()) as { props: LooseProps }).props;
+    expect(p.lifetime.questions).toBeNull();
+    expect(p.lifetime.nights).toBe(1);
+  });
+});

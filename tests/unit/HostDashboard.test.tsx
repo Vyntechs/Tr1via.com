@@ -136,3 +136,16 @@ describe("HostDashboard past nights", () => {
     expect(screen.queryByTestId("host-all-nights-link")).toBeNull();
   });
 });
+
+describe("HostDashboard lifetime label", () => {
+  it("shows nights and questions when both are known", () => {
+    render(<HostDashboard themeKey="house" lifetime={{ nights: 12, questions: 1234 }} />);
+    expect(screen.getByText(/12 NIGHTS · 1,234 QUESTIONS/)).toBeDefined();
+  });
+
+  it("shows only nights when the question count is unknown", () => {
+    render(<HostDashboard themeKey="house" lifetime={{ nights: 12, questions: null }} />);
+    expect(screen.getByText("12 NIGHTS")).toBeDefined();
+    expect(screen.queryByText(/QUESTIONS/)).toBeNull();
+  });
+});
