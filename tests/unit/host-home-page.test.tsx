@@ -222,3 +222,36 @@ describe("host home: the live night is the big button", () => {
     expect(notCalls.filter(([, a]) => a[0] === "started_at")).toEqual([]);
   });
 });
+
+type LooseProps = {
+  isFirstNightComplete: boolean;
+  lifetime: { nights: number; questions: number | null };
+};
+
+describe("host home: a returning host is recognised", () => {
+  async function loose(specs: NightSpec[], host: Record<string, unknown>) {
+    adminHolder.admin = makeFakeAdmin(makeWorld(specs, host));
+    return ((await HostHomePage()) as { props: LooseProps }).props;
+  }
+
+  it("a host whose flag is false but who ran an older night is not a first-timer", async () => {
+    const p = await loose(
+      [
+        { id: "new", created_at: daysAgo(0) },
+        { id: "old", created_at: daysAgo(7), opened_at: daysAgo(7) },
+      ],
+      { is_first_night_complete: false },
+    );
+    expect(p.isFirstNightComplete).toBe(true);
+  });
+
+  it("a host whose flag is false and who never ran a night is a first-timer", async () => {
+    const p = await loose([{ id: "built", created_at: daysAgo(0) }], { is_first_night_complete: false });
+    expect(p.isFirstNightComplete).toBe(false);
+  });
+
+  it("a host whose flag is true is not a first-timer", async () => {
+    const p = await loose([], { is_first_night_complete: true });
+    expect(p.isFirstNightComplete).toBe(true);
+  });
+});
