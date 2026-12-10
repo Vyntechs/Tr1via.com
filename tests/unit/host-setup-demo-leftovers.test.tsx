@@ -303,9 +303,15 @@ describe("topic page · loading her past topics", () => {
           null,
           failing === "categories" ? failure : null,
         );
+        // The page's first games read is the finished-night check, which
+        // is not part of this lookup; only the topic lookup's read fails.
+        let gamesReads = 0;
         adminMock.getSupabaseAdmin.mockReturnValue({
           from: (table: string) => {
-            if (table === "games") return games.builder;
+            if (table === "games") {
+              gamesReads += 1;
+              return gamesReads === 1 ? query([], GAME_ROW).builder : games.builder;
+            }
             if (table === "nights") return nights.builder;
             return categories.builder;
           },

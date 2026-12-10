@@ -19,6 +19,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { HostGenManualQuestionInput } from "@/components/host/gen";
 import type { QuestionRow } from "@/lib/supabase/types";
 import { resolveTheme } from "@/lib/theme/resolveTheme";
+import { redirectIfNightFinished } from "@/lib/host/redirectFinishedNight";
 import { HostSetupManualClient } from "./HostSetupManualClient";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export default async function SetupManualPage({
     if (owned.status === 404) notFound();
     redirect("/login");
   }
+  await redirectIfNightFinished(getSupabaseAdmin(), owned.night);
   // Defensive: keep the URL honest. If the category's parent night does
   // not match what the URL claimed, send the host to the correct one.
   if (owned.night.id !== nightId) {

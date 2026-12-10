@@ -17,6 +17,7 @@ import { pickSlotWinner } from "@/lib/host/oneCategoryPerSlot";
 import { loadPickedCountsForDoubledSlots } from "@/lib/host/loadSlotPickedCounts";
 import { buildRecentTopics, type RecentTopicSourceRow } from "@/lib/host/recentTopics";
 import type { RecentTopic } from "@/components/host/gen";
+import { redirectIfNightFinished } from "@/lib/host/redirectFinishedNight";
 import { HostSetupTopicClient } from "./HostSetupTopicClient";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,7 @@ export default async function SetupTopicPage({
     if (owned.status === 404) notFound();
     redirect("/login");
   }
+  await redirectIfNightFinished(getSupabaseAdmin(), owned.night);
   const gameId = typeof qs.game === "string" ? qs.game : null;
   const position = qs.position ? Number(qs.position) : NaN;
   if (!gameId || Number.isNaN(position) || position < 1 || position > 6) {

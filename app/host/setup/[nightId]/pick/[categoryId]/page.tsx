@@ -16,6 +16,7 @@ import { hostAuditSummaryFromReportRow } from "@/lib/ai/question-generation-repo
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { resolveTheme } from "@/lib/theme/resolveTheme";
 import type { QuestionGenerationReportRow, QuestionRow } from "@/lib/supabase/types";
+import { redirectIfNightFinished } from "@/lib/host/redirectFinishedNight";
 import { HostSetupPickClient } from "./HostSetupPickClient";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function SetupPickPage({
     if (owned.status === 404) notFound();
     redirect("/login");
   }
+  await redirectIfNightFinished(getSupabaseAdmin(), owned.night);
   // Confirm the category is on the night the URL claims it is.
   if (owned.night.id !== nightId) {
     redirect(`/host/setup/${owned.night.id}/pick/${categoryId}`);
