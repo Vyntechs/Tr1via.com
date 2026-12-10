@@ -8,8 +8,8 @@
 //      (A first-time host whose night is live gets the normal dashboard so
 //      she has a way back into her game — see HostHomeClient.)
 //   3. Otherwise → render the normal HostDashboard with the host's past
-//      nights + an optional "tonight" headliner (the most-recent non-done
-//      night, if any).
+//      nights + an optional "tonight" headliner (the live night if one is
+//      running, else the newest unfinished night; see bucketNights).
 //
 // Both branches need to POST /api/nights when the host taps the CTA; that
 // happens client-side via the HostHomeClient wrapper below.
@@ -21,7 +21,7 @@ import type { HostRow } from "@/lib/supabase/types";
 import { HostHomeClient } from "./HostHomeClient";
 import { fetchResetPreview } from "@/lib/api/resetNightCounts";
 import { isNightToday } from "@/lib/host/tonightDate";
-import { classifyNights } from "@/lib/host/classifyNights";
+import { bucketNights, nightStage, type StageGame } from "@/lib/host/nightStage";
 import { DEFAULT_VENUE_FALLBACK } from "@/lib/host/nightTwins";
 import { withoutEmptyTwinNights } from "@/lib/host/loadNightTwinContent";
 import { loadHostNights } from "@/lib/host/loadHostNights";
@@ -76,16 +76,22 @@ export default async function HostHomePage() {
   const topicsFor = (id: string): [string[], string[]] =>
     summaryById.get(id)?.topicsByGame ?? [[], []];
 
-  // Classify nights by opened_at — the reliable "this night actually ran"
-  // signal (closed_at is empty across all prod data today). tonightRow is the
-  // most-recent night; this matches the old .find(!closed_at) while closed_at
-  // is unset (true for every prod night now — a closed-night headliner is a
-  // Phase-2 follow-up).
-  const { tonight: tonightRow, previousGames, inSetup } = classifyNights(nights);
+  // One rule (nightStage / bucketNights) picks the big button: the live
+  // night if one is running, else the newest unfinished night. A finished
+  // night is never the headliner.
+  const gamesByNight = new Map<string, StageGame[]>(
+    [...summaryById].map(([id, s]) => [id, s.games]),
+  );
+  const {
+    headliner: tonightRow,
+    headlinerStage,
+    past,
+    inSetup,
+  } = bucketNights(nights, gamesByNight, new Date());
 
   // The home page shows the most recent 8 of each bucket; /host/nights lists
   // every past night.
-  const previousNights = sortNewestPlayedFirst(previousGames).slice(0, 8);
+  const previousNights = sortNewestPlayedFirst(past).slice(0, 8);
   const inSetupNights = inSetup.slice(0, 8);
   const lookupIds = [...previousNights, ...inSetupNights].map((n) => n.id);
   const playersByNight = await loadPlayerCountsOrNull(admin, lookupIds);
@@ -104,17 +110,16 @@ export default async function HostHomePage() {
     cats: topicsFor(n.id).flat(),
   }));
 
+  // Every night past setup, the same count /host/nights lists (a live
+  // headliner included).
+  const pastNightTotal = nights.filter(
+    (n) => nightStage(n, gamesByNight.get(n.id) ?? []) !== "setup",
+  ).length;
+
   // Lifetime totals for the eyebrow on the right of the past-nights list.
   const lifetime = await fetchLifetimeTotals(host.id);
 
-  // "Live" = the room was opened OR a game on it has started. Every real
-  // show today opens the room first, but a game can be started from the live
-  // console without that step, and a host who did so must still get the
-  // "Control live game" way back from this page (not "Continue setup" or the
-  // first-time welcome screen). Reset-to-setup clears both signals.
-  const tonightIsLive = tonightRow
-    ? Boolean(tonightRow.opened_at) || (await hasStartedGame(tonightRow.id))
-    : false;
+  const tonightIsLive = headlinerStage === "live";
 
   const resetPreview =
     tonightRow && tonightIsLive
@@ -161,23 +166,12 @@ export default async function HostHomePage() {
       isPaywallBypassed={host.is_paywall_bypassed}
       subscriptionStatus={host.subscription_status}
       previousGames={previousRows}
-      pastNightTotal={previousGames.length}
+      pastNightTotal={pastNightTotal}
       inSetup={inSetupRows}
       lifetime={lifetime}
       tonight={tonight}
     />
   );
-}
-
-async function hasStartedGame(nightId: string): Promise<boolean> {
-  const admin = getSupabaseAdmin();
-  const { data } = await admin
-    .from("games")
-    .select("id")
-    .eq("night_id", nightId)
-    .not("started_at", "is", null)
-    .limit(1);
-  return (data ?? []).length > 0;
 }
 
 async function fetchLifetimeTotals(

@@ -54,7 +54,7 @@ export interface HostDashboardTonight {
   roomCode: string;
   themeKey: ThemeKey;
   /** "setup" or "live" — drives the headline CTA. */
-  status: "setup" | "live" | "done";
+  status: "setup" | "live";
   /** Counts surfaced into ResetGameConfirmModal. Populated server-side
    *  only when the night is in 'live' status; null otherwise. */
   resetPreview?: ResetPreview | null;
@@ -172,9 +172,7 @@ function HostDashboardInner({
       ? compact
         ? "Control live game"
         : "Show game on this laptop/TV"
-      : tonight.status === "done"
-        ? "See tonight's recap"
-        : "Continue setup";
+      : "Continue setup";
   const ctaCreates = !tonight;
   const ctaBusy = ctaCreates && isSettingUp;
   function handleCta() {

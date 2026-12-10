@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { classifyNights } from "@/lib/host/classifyNights";
 import {
   hiddenEmptyTwinIds as hide,
   twinCandidateIds as candidates,
@@ -9,6 +8,12 @@ import {
 } from "@/lib/host/nightTwins";
 
 // The venue the home page buttons send for this host.
+// Newest-first nights, the first is the headline, older never-opened ones wait in setup.
+function classifyNights<T extends { id: string; opened_at: string | null }>(nights: T[]) {
+  const [tonight = null, ...rest] = nights;
+  return { tonight, inSetup: rest.filter((n) => n.opened_at === null) };
+}
+
 const RULE = { defaultVenue: "Soul Fire Pizza" };
 const twinCandidateIds = (nights: TwinNight[]) => candidates(nights, RULE);
 const hiddenEmptyTwinIds = (nights: TwinNight[], content: Record<string, NightContent>) =>
