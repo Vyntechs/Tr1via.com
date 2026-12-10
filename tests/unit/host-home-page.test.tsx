@@ -141,3 +141,84 @@ describe("host home: tonight and player counts", () => {
     expect(console.error).toHaveBeenCalledWith("[host] player counts failed", "players lookup failed: players down");
   });
 });
+
+describe("host home: the live night is the big button", () => {
+  const NOW = "2026-12-08T13:00:00Z";
+  const minutesAgo = (m: number) => new Date(new Date(NOW).getTime() - m * 60_000).toISOString();
+  type FullProps = HomeProps & { tonight: (NonNullable<HomeProps["tonight"]> & { status: string }) | null };
+
+  async function fullProps(specs: NightSpec[]) {
+    return (await props(specs)) as FullProps;
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(NOW));
+  });
+
+  const LIVE_NOW: NightSpec = {
+    id: "live-now",
+    created_at: daysAgo(3),
+    opened_at: minutesAgo(20),
+    games: [{ state: "live", started_at: minutesAgo(20) }],
+  };
+  const NEXT_WEEK: NightSpec = { id: "next-week", created_at: daysAgo(0) };
+
+  it("a show running now stays on the big button even when a newer night was created after it", async () => {
+    const p = await fullProps([NEXT_WEEK, LIVE_NOW]);
+    expect(p.tonight?.nightId).toBe("live-now");
+    expect(p.tonight?.status).toBe("live");
+    expect(p.inSetup[0].nightId).toBe("next-week");
+  });
+
+  it("a finished night is not the big button; it is in the past nights", async () => {
+    const p = await fullProps([
+      {
+        id: "finished",
+        created_at: daysAgo(1),
+        opened_at: daysAgo(1),
+        games: [{ state: "done" }, { state: "done" }],
+      },
+    ]);
+    expect(p.tonight).toBeNull();
+    expect(p.previousGames[0].nightId).toBe("finished");
+  });
+
+  it("an old night abandoned mid-game does not take the big button from the newest unopened night", async () => {
+    const p = await fullProps([
+      { id: "newest", created_at: daysAgo(0) },
+      {
+        id: "abandoned",
+        created_at: daysAgo(30),
+        opened_at: daysAgo(30),
+        games: [{ state: "live", started_at: daysAgo(30) }],
+      },
+    ]);
+    expect(p.tonight?.nightId).toBe("newest");
+    expect(p.tonight?.status).toBe("setup");
+    expect(p.previousGames.map((r) => r.nightId)).toContain("abandoned");
+  });
+
+  it("counts every night past setup, including a live headliner, like /host/nights does", async () => {
+    const p = await fullProps([NEXT_WEEK, LIVE_NOW]);
+    expect(p.pastNightTotal).toBe(1);
+  });
+
+  it("makes no games lookup of its own to decide whether the night is live", async () => {
+    const notCalls: Array<[string, unknown[]]> = [];
+    const admin = makeFakeAdmin(makeWorld([NEXT_WEEK, LIVE_NOW]));
+    const realFrom = admin.from.bind(admin);
+    admin.from = (table: string) => {
+      const b = realFrom(table) as Record<string, unknown>;
+      const realNot = b.not as (...a: unknown[]) => unknown;
+      b.not = (...a: unknown[]) => {
+        notCalls.push([table, a]);
+        return realNot(...a);
+      };
+      return b as ReturnType<typeof realFrom>;
+    };
+    adminHolder.admin = admin;
+    await HostHomePage();
+    expect(notCalls.filter(([, a]) => a[0] === "started_at")).toEqual([]);
+  });
+});
