@@ -79,6 +79,8 @@ export interface HostDashboardProps {
   lifetime?: { nights: number; questions: number | null };
   /** If present, tonight is highlighted with a Set-up/Resume CTA. */
   tonight?: HostDashboardTonight | null;
+  /** Her usual venue: shown as the headline when no night is in progress. */
+  defaultVenue?: string;
   /** Called when the host taps the headline CTA. */
   onSetupTonight?: () => void;
   /** True while a new night is being created. The create buttons are
@@ -101,6 +103,10 @@ export function HostDashboard(props: HostDashboardProps) {
     );
   }
   return <HostDashboardInner {...rest} />;
+}
+
+function nightsLabel(n: number): string {
+  return n === 1 ? "1 NIGHT" : `${n} NIGHTS`;
 }
 
 const DEMO_WEEKS: HostDashboardPastNight[] = [
@@ -142,6 +148,7 @@ function HostDashboardInner({
   inSetup = [],
   lifetime,
   tonight = null,
+  defaultVenue,
   onSetupTonight,
   isSettingUp = false,
   onResume,
@@ -160,14 +167,16 @@ function HostDashboardInner({
     ? tonight.isToday
       ? `TONIGHT · ${tonight.date.toUpperCase()}`
       : tonight.date.toUpperCase()
-    : "TONIGHT · WED MAY 27";
-  const tonightVenue = tonight?.venue ?? "Soul Fire Pizza";
+    : "YOUR NEXT NIGHT";
+  // With no night in progress there is nothing real to show but her venue:
+  // never a made-up date, venue or game code.
+  const tonightVenue = tonight?.venue ?? defaultVenue ?? "Ready when you are";
   const lifetimeLabel = lifetime
     ? lifetime.questions === null
-      ? `${lifetime.nights} NIGHTS`
-      : `${lifetime.nights} NIGHTS · ${lifetime.questions.toLocaleString()} QUESTIONS`
+      ? nightsLabel(lifetime.nights)
+      : `${nightsLabel(lifetime.nights)} · ${lifetime.questions.toLocaleString()} QUESTIONS`
     : "78 NIGHTS · 2,140 QUESTIONS";
-  const roomCode = tonight ? formatRoomCode(tonight.roomCode) : "K9 · PR4M";
+  const roomCode = tonight ? formatRoomCode(tonight.roomCode) : null;
   const ctaLabel = !tonight
     ? "Set up tonight's games"
     : tonight.status === "live"
@@ -381,7 +390,7 @@ function HostDashboardInner({
           >
             <div>
               <Eyebrow color={t.inkMute} size={10}>
-                2 GAMES TONIGHT
+                {tonight ? "2 GAMES TONIGHT" : "2 GAMES A NIGHT"}
               </Eyebrow>
               <div style={{ marginTop: 6, fontSize: 18, color: t.ink, fontWeight: 500 }}>
                 Each ~50 min · 6 categories × 7 questions
@@ -409,6 +418,8 @@ function HostDashboardInner({
                 {themeName}
               </div>
             </div>
+            {roomCode && (
+              <>
             {!compact && <Rule color={t.ink} style={{ width: 1, height: "auto", alignSelf: "stretch" }} />}
             <div>
               <Eyebrow color={t.inkMute} size={10}>
@@ -427,6 +438,8 @@ function HostDashboardInner({
                 {roomCode}
               </div>
             </div>
+              </>
+            )}
           </div>
 
           <div
