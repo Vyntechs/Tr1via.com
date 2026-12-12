@@ -280,6 +280,7 @@ export function HostHomeClient({
         inSetup={inSetup}
         lifetime={lifetime}
         tonight={tonight}
+        defaultVenue={defaultVenue}
         onSetupTonight={createNightAndGo}
         isSettingUp={submitting}
         onResume={goToTonight}
