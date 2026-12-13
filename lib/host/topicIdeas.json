@@ -442,7 +442,7 @@
  {
   "name": "Diamond",
   "topic": "Diamond, include Neil Diamond, the Diamondbacks, baseball diamonds, the gem and Diamond Dallas Page",
-  "hook": "Neil Diamond's Sweet Caroline came out in 1969.",
+  "hook": "The Arizona Diamondbacks won the World Series in 2001, just their fourth season.",
   "months": [],
   "lane": "double",
   "star": false
@@ -498,7 +498,7 @@
  {
   "name": "Hot",
   "topic": "Hot, include Hot Wheels, hot rods, Hot Pockets, the hot seat, Hot Fuzz and hot tubs",
-  "hook": "Mattel launched Hot Wheels in 1968.",
+  "hook": "Hot Pockets came out in 1983 from Chef America, and Nestle owns the brand today.",
   "months": [],
   "lane": "double",
   "star": false
@@ -809,7 +809,7 @@
  {
   "name": "Mardi Gras",
   "topic": "Mardi Gras, include King Cake, Galveston's celebration, beads, krewes, Fat Tuesday and New Orleans",
-  "hook": "Galveston has held Mardi Gras since 1867, and it is the largest in Texas.",
+  "hook": "Galveston first held Mardi Gras in 1867, and the Strand still hosts it every year.",
   "months": [
    1,
    2
@@ -967,7 +967,7 @@
  {
   "name": "Rattlesnake Roundups",
   "topic": "Rattlesnake roundups, include Sweetwater, rattler species, Texas snakebite facts and snake tools",
-  "hook": "Sweetwater, Texas holds the largest rattlesnake roundup in the United States, every March since 1958.",
+  "hook": "Sweetwater, Texas has held its rattlesnake roundup, billed as the world's largest, every March since 1958.",
   "months": [
    3
   ],
@@ -1536,7 +1536,7 @@
  {
   "name": "Blue Bell Ice Cream",
   "topic": "Blue Bell Ice Cream, include the flavors, Brenham, the cows and the recall",
-  "hook": "Blue Bell began in 1907 as the Brenham Creamery Company; by 1997 Homemade Vanilla was America's top-selling single flavor.",
+  "hook": "By 1997, Blue Bell's Homemade Vanilla was America's top-selling single flavor.",
   "months": [],
   "lane": "texas",
   "star": false
@@ -1700,7 +1700,7 @@
  {
   "name": "Invented in Texas",
   "topic": "Things invented in Texas, include the frozen margarita machine, Fritos, Dr Pepper, the corny dog and the microchip",
-  "hook": "Mariano Martinez built the first frozen margarita machine in Dallas in 1971.",
+  "hook": "Fritos began in 1932 when a San Antonio man answered a newspaper ad selling a corn chip recipe.",
   "months": [],
   "lane": "texas",
   "star": true
@@ -1723,7 +1723,7 @@
  },
  {
   "name": "Neiman Marcus",
-  "topic": "Neiman Marcus, include Stanley Marcus, the Christmas Book, the Zodiac Room and the Dallas flagship",
+  "topic": "Neiman Marcus, include Stanley Marcus, the Christmas Book, His and Her gifts and the Dallas flagship",
   "hook": "Neiman Marcus was founded in Dallas in 1907 and launched its \"His and Her\" gifts in its famous Christmas Book.",
   "months": [],
   "lane": "texas",
@@ -2068,7 +2068,7 @@
  {
   "name": "Texas Critters",
   "topic": "Texas critters, include armadillos, bats, horned lizards, rattlesnakes, javelinas and fire ants",
-  "hook": "Austin's Congress Avenue Bridge holds the world's largest urban bat colony.",
+  "hook": "A nine-banded armadillo's litter is identical quadruplets, all split from one embryo.",
   "months": [],
   "lane": "texas",
   "star": false
@@ -2924,7 +2924,7 @@
  {
   "name": "Foods Named After People",
   "topic": "Foods named after a person, include Caesar salad, nachos, Reuben, beef Wellington and pavlova",
-  "hook": "Nachos were invented in 1943 by a maitre d' named Ignacio 'Nacho' Anaya.",
+  "hook": "Caesar salad was created by Caesar Cardini in Tijuana, Mexico, in 1924.",
   "months": [],
   "lane": "everyday",
   "star": true
@@ -3236,7 +3236,7 @@
  {
   "name": "Muscle Cars",
   "topic": "Muscle cars, include Mustang, Camaro, Charger, GTO and Challenger and their engines",
-  "hook": "The Mustang was unveiled in April 1964 at the New York World's Fair.",
+  "hook": "The 1960s Pontiac GTO is credited with popularizing muscle cars, and some say it started the craze.",
   "months": [],
   "lane": "everyday",
   "star": false
@@ -3292,7 +3292,7 @@
  {
   "name": "Grills and Smokers",
   "topic": "Grills and smokers, include Weber, Traeger, charcoal, gas, kamado and offset smokers",
-  "hook": "The Weber kettle grill began as a marine buoy cut in half: George Stephen built it in 1951.",
+  "hook": "The Weber kettle grill began in 1951, built from two half-spheres normally used to make buoys.",
   "months": [],
   "lane": "everyday",
   "star": false
@@ -3484,7 +3484,7 @@
  {
   "name": "Medicine Cabinet",
   "topic": "The medicine cabinet, include aspirin, Tylenol, Pepto-Bismol, Vicks, Tums and Band-Aids",
-  "hook": "Bayer was selling aspirin around the world by 1899.",
+  "hook": "Band-Aids were invented in 1920 by a Johnson & Johnson man whose wife kept cutting herself cooking.",
   "months": [],
   "lane": "everyday",
   "star": false
@@ -4259,7 +4259,7 @@
  },
  {
   "name": "Where Texas Ranks First",
-  "topic": "What Texas leads the country in, include beef cattle, cotton, wind power, oil, counties and sheep and goats",
+  "topic": "What Texas leads the country in, include cattle, cotton, wind power, oil, counties and sheep and goats",
   "hook": "Texas has more cattle than any other state.",
   "months": [],
   "lane": "texas",
@@ -4524,7 +4524,7 @@
  {
   "name": "Technically a Fruit",
   "topic": "Foods that are not what you think, include tomato, banana, strawberry, peanut and pineapple, and the argument",
-  "hook": "In 1893 the Supreme Court ruled the tomato a vegetable for tariff purposes.",
+  "hook": "Botanically, bananas and tomatoes are berries, but strawberries and raspberries are not.",
   "months": [],
   "lane": "everyday",
   "star": false
@@ -4612,7 +4612,7 @@
  {
   "name": "Weird Museums",
   "topic": "Weird museums in America, include the Spam Museum, Mustard Museum, Museum of Bad Art and Mutter Museum",
-  "hook": "The Spam Museum is in Austin, Minnesota.",
+  "hook": "The Museum of Bad Art began in 1993 with a painting an antique dealer pulled from the trash.",
   "months": [],
   "lane": "everyday",
   "star": false
