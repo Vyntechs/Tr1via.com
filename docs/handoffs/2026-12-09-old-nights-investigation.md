@@ -110,9 +110,9 @@ Next-work additions:
 - A stale never-finished night that is the newest unfinished one still gets the big button with its old date.
 - On WebKit, leaving `/host` while it is still loading logs "[host] page failed to load" (aborted fetch reaching `app/host/error.tsx`); not seen with a normal single load.
 
-## Update 2026-12-13: Part 3 parked (owner agreed)
+## Update 2026-12-13: Part 3 not started, owner has not decided
 
-Part 3 (Tasks 9-11: a "topics you've used" page and a repeat-topic notice) is **not being built**. Production evidence: Heather has run 29 nights with 341 topics; 8 topics were used twice. When a topic came back, the picked questions were new: across the 6 repeats with picked questions on both nights, only 1 question was asked again (Sharks). Players barely see a repeat, so the feature is a convenience, not a fix. It stays in the plan if a host asks for it.
+Part 3 (Tasks 9-11: a "topics you've used" page and a repeat-topic notice) is **not started and not decided**. Claude recommends skipping it; the owner has not agreed. Production evidence behind the recommendation: Heather has run 29 nights with 341 topics; 8 topics were used twice. In the 6 repeats with picked questions on both nights, only 1 question was asked again (Sharks), and 1-5 phones were at both nights (a phone count, so it may undercount people). Not measured: how long Heather spends checking past topics when she plans.
 
 **Where we are:** Parts 1 and 2, the CI repair and the placeholder fix are merged and live (#238-#241). Nothing is in progress.
 
