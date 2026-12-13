@@ -110,6 +110,10 @@ Next-work additions:
 - A stale never-finished night that is the newest unfinished one still gets the big button with its old date.
 - On WebKit, leaving `/host` while it is still loading logs "[host] page failed to load" (aborted fetch reaching `app/host/error.tsx`); not seen with a normal single load.
 
-**Where we are:** branch `feat/topic-history` from `main`, nothing built yet. Part 3 = Tasks 9-11 of `docs/superpowers/plans/2026-12-09-past-nights-and-home-safety.md`: a page listing every topic a host has used with the dates, and a notice when she types a topic she has used before (never blocks her).
+## Update 2026-12-13: Part 3 parked (owner agreed)
 
-**Next command:** start Task 9 (`lib/host/topicHistory.ts`, pure rules, tests first).
+Part 3 (Tasks 9-11: a "topics you've used" page and a repeat-topic notice) is **not being built**. Production evidence: Heather has run 29 nights with 341 topics; 8 topics were used twice. When a topic came back, the picked questions were new: across the 6 repeats with picked questions on both nights, only 1 question was asked again (Sharks). Players barely see a repeat, so the feature is a convenience, not a fix. It stays in the plan if a host asks for it.
+
+**Where we are:** Parts 1 and 2, the CI repair and the placeholder fix are merged and live (#238-#241). Nothing is in progress.
+
+**Next command:** none owed. If work resumes here, pick from "Seen, not fixed" above.
