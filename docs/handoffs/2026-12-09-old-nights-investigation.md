@@ -80,3 +80,12 @@ Next-work additions:
 - `lifetime.nights` (ran) and the "See all N" total (past setup) can differ by a closed-never-run night.
 
 **Next command** (after the owner merges Part 2, not on a show day): `git fetch origin && git checkout -b feat/topic-history origin/main`, then Part 3 of `docs/superpowers/plans/2026-12-09-past-nights-and-home-safety.md` (Tasks 9-11).
+
+---
+
+## Update 2026-12-10 (later): Part 2 shipped, checks repaired in PR #240
+
+- **Part 2** (PR #239) merged with the owner's approval Thu 2026-12-10 ~08:10 CT, deployed (commit `1694bc1`), no runtime errors in the first hours.
+- **PR #240** (`fix/ci-green`, not merged): the two request baselines now hold the current writer prompt (prompt text only), Prod smoke is pinned to `ubuntu-24.04`, and the CI workflow is re-enabled (repo setting). CI ran on the pull request and passed (7m45s). Locally: `npm test` 431 files / 4,162 tests, 0 failed; venue-scale guards 35 passed; build succeeds.
+- **Owed:** owner merges #240; then watch the Prod smoke run on `main`. If it fails at sign-in, the `SMOKE_FOUNDER_EMAIL` / `SMOKE_FOUNDER_PASSWORD` repo secrets need refreshing (owner only). Owner still to load `/host` on a phone as a real host.
+- **Next command** after #240 is merged: `gh run list --workflow "Prod smoke" -L 1`, then `git fetch origin && git checkout -b feat/topic-history origin/main` for Part 3 (Tasks 9-11 of the plan).
