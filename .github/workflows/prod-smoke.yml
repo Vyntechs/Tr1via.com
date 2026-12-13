@@ -37,7 +37,9 @@ concurrency:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    # Pinned: the installed Playwright has no Chromium build for the image
+    # ubuntu-latest moved to (26.04), which failed every run from 2026-11-15.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
