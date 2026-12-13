@@ -166,3 +166,36 @@ describe("HostDashboard lifetime label", () => {
     expect(screen.queryByText(/QUESTIONS/)).toBeNull();
   });
 });
+
+describe("HostDashboard with no night in progress", () => {
+  it("shows her own venue and no demo placeholders", () => {
+    render(
+      <HostDashboard
+        themeKey="june"
+        tonight={null}
+        defaultVenue="Heather's Tavern"
+        previousGames={[]}
+        lifetime={{ nights: 3, questions: 252 }}
+      />,
+    );
+    expect(screen.getByText("YOUR NEXT NIGHT")).toBeDefined();
+    expect(screen.getByText("Heather's Tavern")).toBeDefined();
+    expect(screen.queryByText(/Soul Fire Pizza/)).toBeNull();
+    expect(screen.queryByText(/MAY 27/)).toBeNull();
+    expect(screen.queryByText(/PR4M/)).toBeNull();
+    expect(screen.queryByText("GAME CODE")).toBeNull();
+    expect(screen.getByText(/Set up tonight's games/)).toBeDefined();
+  });
+
+  it("shows the game code only when a night exists", () => {
+    render(<HostDashboard themeKey="june" tonight={tonight()} />);
+    expect(screen.getByText("GAME CODE")).toBeDefined();
+  });
+
+  it("says 1 NIGHT, not 1 NIGHTS", () => {
+    render(
+      <HostDashboard themeKey="june" tonight={null} previousGames={[]} lifetime={{ nights: 1, questions: 84 }} />,
+    );
+    expect(screen.getByText("1 NIGHT · 84 QUESTIONS")).toBeDefined();
+  });
+});
