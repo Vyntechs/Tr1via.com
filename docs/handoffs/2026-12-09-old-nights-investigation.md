@@ -89,3 +89,27 @@ Next-work additions:
 - **PR #240** (`fix/ci-green`, not merged): the two request baselines now hold the current writer prompt (prompt text only), Prod smoke is pinned to `ubuntu-24.04`, and the CI workflow is re-enabled (repo setting). CI ran on the pull request and passed (7m45s). Locally: `npm test` 431 files / 4,162 tests, 0 failed; venue-scale guards 35 passed; build succeeds.
 - **Owed:** owner merges #240; then watch the Prod smoke run on `main`. If it fails at sign-in, the `SMOKE_FOUNDER_EMAIL` / `SMOKE_FOUNDER_PASSWORD` repo secrets need refreshing (owner only). Owner still to load `/host` on a phone as a real host.
 - **Next command** after #240 is merged: `gh run list --workflow "Prod smoke" -L 1`, then `git fetch origin && git checkout -b feat/topic-history origin/main` for Part 3 (Tasks 9-11 of the plan).
+
+---
+
+## Update 2026-12-12: checks repaired, production tested as a real host, placeholder bug fixed
+
+**Merged and live (owner approved each):** #240 (two request baselines, Prod smoke pinned to `ubuntu-24.04`, CI re-enabled) and #241 (home page with no night in progress no longer shows demo text). CI passes on `main`'s pull requests; Prod smoke passed after the deploy.
+
+**Test host on production.** Email `claude-qa@tr1via.test`, host id `680b38a2-a191-404d-b22c-772cdae7465c`, display name "QA Test Host (automated checks)". Paywall closed, so it cannot spend on AI generation. Its password is not stored anywhere durable: to use it again, set a new password hash on the `auth.users` row. It owns 12 test nights (venues "QA Test Venue" / "QA Old Venue N"), all finished or closed. Leave them, or delete by that host id.
+
+**What was checked on production as that host** (desktop Chromium and an iPhone-profile WebKit browser): first-time welcome → create night → "Continue setup" opens the same night (one night in the database); an older live night beats a newer setup night for the big button; live night's past-night URL → live console; just-ended night → Previous games + "Back to the live console"; past-night page topics, answers, top 3 and player count match the database; Central-time dates; finished night's setup URL → read-only page; 8 rows + "See all 11 nights"; another host's night → 404; signed out → login; dark theme; question total matches.
+
+**Bug that testing found (fixed in #241):** with no night in progress the dashboard showed hardcoded `TONIGHT · WED MAY 27`, `Soul Fire Pizza`, `K9 · PR4M`. Common since #239, because finished nights no longer headline.
+
+**Not covered:** the error screen in a real browser (cannot force a database failure on production); a physical phone (WebKit emulation only).
+
+**Seen, not fixed (next-work):**
+- A signed-in host opening another host's `/host/setup/<id>` is sent to `/login` instead of a not-found page (older behaviour).
+- A closed night that never ran appears in Previous games as "No topics".
+- A stale never-finished night that is the newest unfinished one still gets the big button with its old date.
+- On WebKit, leaving `/host` while it is still loading logs "[host] page failed to load" (aborted fetch reaching `app/host/error.tsx`); not seen with a normal single load.
+
+**Where we are:** branch `feat/topic-history` from `main`, nothing built yet. Part 3 = Tasks 9-11 of `docs/superpowers/plans/2026-12-09-past-nights-and-home-safety.md`: a page listing every topic a host has used with the dates, and a notice when she types a topic she has used before (never blocks her).
+
+**Next command:** start Task 9 (`lib/host/topicHistory.ts`, pure rules, tests first).
