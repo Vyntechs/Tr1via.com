@@ -1330,6 +1330,29 @@ describe("HostPhoneClient reveal flow", () => {
     expect(h.refresh).not.toHaveBeenCalled();
   });
 
+  it("shows live scores after a backup-mode episode ends (legacy night), not the copy left from backup", async () => {
+    // Backup mode put a score copy on the room; the room carries it forward
+    // after backup ends. The phone must follow its own live reads again.
+    const liveGame = game("g1", 1, "live");
+    h.room = {
+      ...room(),
+      games: [liveGame],
+      currentGame: liveGame,
+      players: [player("p1")],
+      scoreGameId: "g1",
+      scores: [{ ...score("p1"), display_name: "Jordan", score: 5000 }],
+    };
+    h.scoreRows = [{ ...score("p1"), display_name: "Jordan", score: 6100 }];
+
+    render(
+      <HostPhoneClient nightId="night-1" roomCode="ABC123" hostName="Heather Moore" themeKey="house" />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Scores" }));
+
+    expect(await screen.findByText("6,100")).toBeVisible();
+    expect(screen.queryByText("5,000")).not.toBeInTheDocument();
+  });
+
   it("clears prior score rows while Game 2's score snapshot is not ready", async () => {
     const game1 = game("g1", 1, "done");
     const game2 = game("g2", 2, "live");

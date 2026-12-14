@@ -293,10 +293,12 @@ export function HostPhoneClient({
   const scoreGameId = room.currentGame?.id ?? null;
   const scores = useMemo<GameScoreRow[]>(() => {
     if (!scoreGameId) return [];
-    if (room.scoreGameId === scoreGameId) {
-      return room.scores ?? [];
+    // Only resilient nights keep room.scores current. On legacy nights it is a
+    // copy left over from a backup-mode episode, and trusting it froze the
+    // standings (and hid adjustments) for the rest of the game.
+    if (isResilient) {
+      return room.scoreGameId === scoreGameId ? room.scores ?? [] : [];
     }
-    if (isResilient) return [];
     if (
       preferredDirectScoreGameId === scoreGameId &&
       directScoreSnapshot?.gameId === scoreGameId
