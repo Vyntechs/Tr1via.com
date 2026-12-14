@@ -17,6 +17,10 @@ import { pickSlotWinner } from "@/lib/host/oneCategoryPerSlot";
 import { loadPickedCountsForDoubledSlots } from "@/lib/host/loadSlotPickedCounts";
 import { buildRecentTopics, type RecentTopicSourceRow } from "@/lib/host/recentTopics";
 import type { RecentTopic } from "@/components/host/gen";
+import { loadTopicRuns } from "@/lib/host/loadTopicHistory";
+import { buildTopicHistory } from "@/lib/host/topicHistory";
+import { pickTopicIdeas, type TopicIdea } from "@/lib/host/pickTopicIdeas";
+import topicIdeas from "@/lib/host/topicIdeas.json";
 import { redirectIfNightFinished } from "@/lib/host/redirectFinishedNight";
 import { HostSetupTopicClient } from "./HostSetupTopicClient";
 
@@ -65,17 +69,36 @@ export default async function SetupTopicPage({
       return [];
     },
   );
-  const [{ data: game }, recent] = await Promise.all([
+  // Same rule for the repeat heads-up and idea cards: a failure means no
+  // history, never a broken page.
+  const historyLookup = loadTopicRuns(admin, owned.host.id, { currentNightId: nightId }).catch(
+    (err: unknown): { runs: []; tonight: string[] } => {
+      console.error("[host/setup/topic] could not load topic history", err);
+      return { runs: [], tonight: [] };
+    },
+  );
+  const [{ data: game }, recent, { runs, tonight }] = await Promise.all([
     admin
       .from("games")
       .select("id, night_id, game_no")
       .eq("id", gameId)
       .maybeSingle(),
     recentLookup,
+    historyLookup,
   ]);
   if (!game || game.night_id !== nightId) {
     redirect(`/host/setup/${nightId}`);
   }
+
+  const now = new Date();
+  const history = buildTopicHistory(runs, now);
+  const ideas = pickTopicIdeas({
+    ideas: topicIdeas as TopicIdea[],
+    history,
+    tonight,
+    hostId: owned.host.id,
+    now,
+  });
 
   // A filled slot never gets a second topic form. An old setup screen (Back
   // button, a second device) can still show the slot as empty; tapping it lands
@@ -97,6 +120,9 @@ export default async function SetupTopicPage({
       themeKey={resolveTheme(owned.night, owned.host)}
       initialTopic={initialTopic}
       recent={recent}
+      history={history}
+      ideas={ideas}
+      topicsHref="/host/topics"
       takenBy={owner ? { id: owner.id, name: owner.name } : null}
     />
   );

@@ -31,6 +31,8 @@ import {
   DEMO_EDIT_EYEBROW,
   DEMO_RECENT_PHOTOS,
   DEMO_RECENT_TOPICS,
+  DEMO_TOPIC_HISTORY,
+  DEMO_TOPIC_IDEAS,
   DEMO_UPLOAD_FILENAME,
   DEMO_UPLOAD_PERCENT,
 } from "../hostGenDemo";
@@ -57,8 +59,8 @@ export default function HostGenGallery() {
     {
       step: "2",
       title: "Topic entry",
-      note: "Typing a topic. Repeat warning + flavor settings.",
-      render: () => <HostGenTopicEntry recent={DEMO_RECENT_TOPICS} />,
+      note: "Typing a topic. Repeat heads-up, idea cards + difficulty settings.",
+      render: () => <HostGenTopicEntry recent={DEMO_RECENT_TOPICS} history={DEMO_TOPIC_HISTORY} ideas={DEMO_TOPIC_IDEAS} topicsHref="/host/topics" initialTopic="pixar movies" />,
     },
     {
       step: "3",

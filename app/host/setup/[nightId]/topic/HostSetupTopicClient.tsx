@@ -18,6 +18,8 @@ import { LaptopShell } from "@/components/shells";
 import { useMediaQuery } from "@/components/system/useMediaQuery";
 import { fetchWithRetry } from "@/lib/realtime/fetchWithRetry";
 import type { ThemeKey } from "@/lib/theme/tokens";
+import type { IdeaCard } from "@/lib/host/pickTopicIdeas";
+import type { TopicHistoryEntry } from "@/lib/host/topicHistory";
 
 // Shown when the request can't reach the server after retries — actionable, and
 // never the raw WebKit "Load failed". The create is idempotent, so retrying is
@@ -54,6 +56,12 @@ export interface HostSetupTopicClientProps {
   initialTopic?: string;
   /** The host's own topics from earlier nights. Empty → no chip row. */
   recent?: RecentTopic[];
+  /** Her past topics, for the "you ran this before" heads-up. */
+  history?: TopicHistoryEntry[];
+  /** This week's idea cards. */
+  ideas?: IdeaCard[];
+  /** Where her full topic history lives. */
+  topicsHref?: string;
   /**
    * The category already in this slot. Set when she reaches the form from an
    * old setup screen or a second device: she gets a plain notice and a way to
@@ -70,6 +78,9 @@ export function HostSetupTopicClient({
   themeKey,
   initialTopic = "",
   recent = [],
+  history = [],
+  ideas = [],
+  topicsHref,
   takenBy = null,
 }: HostSetupTopicClientProps) {
   const router = useRouter();
@@ -78,6 +89,7 @@ export function HostSetupTopicClient({
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(input: {
+    name: string;
     topic: string;
     difficulty: DifficultyTarget;
     flavor: string[];
@@ -89,7 +101,7 @@ export function HostSetupTopicClient({
       // request after a dropped connection reuses the same slot.
       const catRes = await postWithRetry("/api/categories", {
         gameId,
-        name: input.topic,
+        name: input.name,
         topic: input.topic,
         position,
       });
@@ -173,6 +185,9 @@ export function HostSetupTopicClient({
         initialTopic={initialTopic}
         draftKey={draftKey}
         recent={recent}
+        history={history}
+        ideas={ideas}
+        topicsHref={topicsHref}
       />
       {error && (
         <div

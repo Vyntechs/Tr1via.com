@@ -11,6 +11,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   Display,
   Eyebrow,
@@ -20,6 +21,10 @@ import {
 import { LaptopShell } from "@/components/shells";
 import { useMediaQuery } from "@/components/system/useMediaQuery";
 import type { ThemeKey } from "@/lib/theme/tokens";
+import { findRepeat, repeatHeadsUp, type TopicHistoryEntry } from "@/lib/host/topicHistory";
+import type { IdeaCard } from "@/lib/host/pickTopicIdeas";
+
+const IDEAS_PER_PAGE = 6;
 
 export type DifficultyTarget = "easy" | "normal" | "hard";
 
@@ -30,7 +35,7 @@ export interface RecentTopic {
   name: string;
   /** Display label (e.g. "Apr 2"). */
   date: string;
-  /** True if Linda has already used this exact topic. Surfaces the warning rail. */
+  /** True if Linda has already used this exact topic. Fills the chip. */
   used?: boolean;
 }
 
@@ -51,16 +56,22 @@ export interface HostGenTopicEntryProps {
   initialDifficulty?: DifficultyTarget;
   /** Initial flavor selections. */
   initialFlavor?: string[];
-  /** Submit handler: receives the trimmed topic + difficulty + flavor. */
+  /** The host's past topics; typing one of them shows the soft heads-up. */
+  history?: TopicHistoryEntry[];
+  /** Idea cards, shown 6 at a time. Empty → no ideas section. */
+  ideas?: IdeaCard[];
+  /** Where "See all your topics" goes. Omitted → no links. */
+  topicsHref?: string;
+  /** Submit handler: receives the board name, the fuller topic, difficulty and
+   *  flavor. Name and topic are the same words unless an idea was used as is. */
   onSubmit?: (input: {
+    name: string;
     topic: string;
     difficulty: DifficultyTarget;
     flavor: string[];
   }) => void;
   /** True while the underlying POST is in flight. */
   isSubmitting?: boolean;
-  /** Warning shown beneath the input (e.g. "you ran this on April 2"). */
-  warning?: string | null;
 }
 
 function restoreTopicDraft(draftKey: string | undefined, fallback: string): string {
@@ -93,7 +104,9 @@ function HostGenTopicEntryInner({
   initialFlavor = [],
   onSubmit,
   isSubmitting = false,
-  warning = null,
+  history = [],
+  ideas = [],
+  topicsHref,
 }: Omit<HostGenTopicEntryProps, "themeKey">) {
   const { t } = useTheme();
   const mobile = useMediaQuery("(max-width: 860px)");
@@ -102,9 +115,31 @@ function HostGenTopicEntryInner({
   );
   const [difficulty, setDifficulty] = useState<DifficultyTarget>(initialDifficulty);
   const [flavor] = useState<string[]>(initialFlavor);
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
+  const [ideasOpen, setIdeasOpen] = useState(false);
+  const [page, setPage] = useState(0);
+
+  // A card counts as picked only while the box still holds its name.
+  const picked = ideas.find((c) => c.key === pickedKey && c.name === topic.trim()) ?? null;
+  const repeat = picked?.bringBack ? null : findRepeat(topic, history);
+  const pageCount = Math.max(1, Math.ceil(ideas.length / IDEAS_PER_PAGE));
+  const visibleIdeas = ideas.slice(
+    (page % pageCount) * IDEAS_PER_PAGE,
+    (page % pageCount) * IDEAS_PER_PAGE + IDEAS_PER_PAGE,
+  );
+
+  function pickIdea(c: IdeaCard) {
+    updateTopic(c.name);
+    setPickedKey(c.key);
+    if (mobile) {
+      setIdeasOpen(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
 
   function updateTopic(value: string) {
     setTopic(value);
+    setPickedKey(null);
     if (!draftKey) return;
     try {
       window.sessionStorage.setItem(draftKey, value);
@@ -117,7 +152,11 @@ function HostGenTopicEntryInner({
     e.preventDefault();
     const trimmed = topic.trim();
     if (!trimmed) return;
-    onSubmit?.({ topic: trimmed, difficulty, flavor });
+    onSubmit?.(
+      picked
+        ? { name: picked.name, topic: picked.topic, difficulty, flavor }
+        : { name: trimmed, topic: trimmed, difficulty, flavor },
+    );
   }
 
   return (
@@ -162,19 +201,44 @@ function HostGenTopicEntryInner({
             />
           </div>
 
-          {warning && (
-            <div style={{ marginTop: 16, padding: "14px 16px", borderRadius: 10, background: t.surface, border: `1px solid ${t.wrong}55`, display: "flex", gap: 12, alignItems: "flex-start" }}>
-              <div style={{ width: 4, alignSelf: "stretch", background: t.wrong, borderRadius: 99 }} />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 14, color: t.ink, fontWeight: 600 }}>{warning}</div>
-                <div style={{ marginTop: 4, fontSize: 12, color: t.inkMid }}>Same topic, fresh questions. The same game may not see it again.</div>
+          {picked && (
+            <div data-testid="topic-covers" style={{ marginTop: 12, fontSize: 14, lineHeight: 1.45, color: t.inkMid }}>
+              {`Questions on: ${picked.topic.replace(", include ", ", including ")}`}
+            </div>
+          )}
+
+          {repeat && (
+            <div
+              role="status"
+              data-testid="topic-heads-up"
+              style={{ marginTop: 16, padding: "14px 16px", borderRadius: 10, background: `${t.pop}14`, border: `1px solid ${t.pop}66`, display: "flex", gap: 12, alignItems: "flex-start" }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={t.pop} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", marginTop: 1 }}>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 14, color: t.ink, fontWeight: 600 }}>{repeatHeadsUp(repeat)}</div>
+                <div style={{ marginTop: 4, fontSize: 14, lineHeight: 1.45, color: t.inkMid }}>You can still use it. The app writes new questions each time.</div>
+                {topicsHref && (
+                  <Link href={topicsHref} style={{ marginTop: 6, display: "inline-flex", alignItems: "center", minHeight: mobile ? 44 : undefined, fontSize: 14, fontWeight: 600, color: t.ink, textDecoration: "underline" }}>
+                    See all your topics
+                  </Link>
+                )}
               </div>
             </div>
           )}
 
           {recent.length > 0 && (
             <div style={{ marginTop: 32 }}>
-              <Eyebrow color={t.inkMute} size={10}>YOUR LAST TOPICS</Eyebrow>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <Eyebrow color={t.inkMute} size={10}>YOUR LAST TOPICS</Eyebrow>
+                {topicsHref && (
+                  <Link href={topicsHref} style={{ display: "inline-flex", alignItems: "center", minHeight: mobile ? 44 : undefined, fontSize: 13, fontWeight: 600, color: t.inkMid, textDecoration: "underline" }}>
+                    All topics you&apos;ve used
+                  </Link>
+                )}
+              </div>
               <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {recent.map((c) => (
                   <button
@@ -196,6 +260,81 @@ function HostGenTopicEntryInner({
                   </button>
                 ))}
               </div>
+            </div>
+          )}
+
+          {ideas.length > 0 && (
+            <div style={{ marginTop: 32 }}>
+              {mobile && (
+                <button
+                  type="button"
+                  data-testid="topic-ideas-toggle"
+                  aria-expanded={ideasOpen}
+                  onClick={() => setIdeasOpen((o) => !o)}
+                  style={{
+                    width: "100%", minHeight: 44, padding: "10px 16px", borderRadius: 12,
+                    border: `1px solid ${t.line}`, background: "transparent", color: t.ink,
+                    fontSize: 14, fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer",
+                    display: "flex", alignItems: "center", justifyContent: "space-between",
+                  }}
+                >
+                  {ideasOpen ? "Hide ideas" : "Ideas for this week"}
+                  <span aria-hidden="true">{ideasOpen ? "\u2212" : "+"}</span>
+                </button>
+              )}
+              {(!mobile || ideasOpen) && (
+                <div style={{ marginTop: mobile ? 16 : 0 }}>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
+                    <Eyebrow color={t.inkMute} size={10}>IDEAS FOR THIS WEEK</Eyebrow>
+                    <span style={{ fontSize: 13, color: t.inkMid }}>Tap one to use it</span>
+                  </div>
+                  <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: mobile ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+                    {visibleIdeas.map((c) => {
+                      const on = picked?.key === c.key;
+                      const dot = c.tag.kind === "season" ? t.pop : c.tag.kind === "back" ? t.correct : t.inkMute;
+                      return (
+                        <button
+                          key={c.key}
+                          type="button"
+                          data-testid="topic-idea-card"
+                          aria-pressed={on}
+                          disabled={isSubmitting}
+                          onClick={() => pickIdea(c)}
+                          style={{
+                            textAlign: "left", padding: 16, borderRadius: 12, minHeight: mobile ? 44 : undefined,
+                            border: `1px solid ${on ? t.accent : t.line}`,
+                            background: on ? `${t.accent}1A` : t.surface,
+                            color: t.ink, fontFamily: "var(--font-sans)", cursor: "pointer",
+                            display: "flex", flexDirection: "column", gap: 6, minWidth: 0,
+                          }}
+                        >
+                          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: t.inkMid }}>
+                            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: dot, flex: "none" }} />
+                            {c.tag.label}
+                            {on && <span style={{ marginLeft: "auto", fontWeight: 700, color: t.ink }}>Picked</span>}
+                          </span>
+                          <span data-idea-name style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700, lineHeight: 1.15, overflowWrap: "anywhere" }}>{c.name}</span>
+                          <span style={{ fontSize: 14, lineHeight: 1.45, color: t.inkMid }}>{c.hook}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {ideas.length > IDEAS_PER_PAGE && (
+                    <button
+                      type="button"
+                      data-testid="topic-ideas-more"
+                      onClick={() => setPage((p) => (p + 1) % pageCount)}
+                      style={{
+                        marginTop: 12, minHeight: 44, padding: "10px 18px", borderRadius: 99,
+                        border: `1px solid ${t.line}`, background: "transparent", color: t.ink,
+                        fontSize: 14, fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer",
+                      }}
+                    >
+                      More ideas
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
