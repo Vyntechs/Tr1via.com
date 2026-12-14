@@ -1,7 +1,7 @@
 # Host and player stability review (2026-12-14)
 
 Asked: "sometimes host hits issues when either building a game, or during a game."
-Branch: `fix/show-stability` (5 commits on `8788dcf`, not pushed, nothing merged or deployed).
+Branch: `fix/show-stability` (6 fix commits + this doc on `8788dcf`, not pushed, nothing merged or deployed).
 
 ## What production shows
 
@@ -23,9 +23,14 @@ Branch: `fix/show-stability` (5 commits on `8788dcf`, not pushed, nothing merged
 2. **A server hiccup blanked the laptop console and the venue TV.** Any non-2xx from `/api/nights/by-code` (500, 502, proxy page) wiped the room for up to 15s. Now only 404 means "room not open"; everything else keeps the room on screen and tries the room route.
 3. **A double-click on a board cell put a red error box on the TV for the whole question.** The laptop now guards the press like the phone does, and treats a late "question already revealed" as success.
 4. **A phone the room doesn't know was stuck on "switch to a hotspot" forever.** A player who opened the game in another browser (Facebook/Instagram "Open in Safari", a texted link) or was removed got the hotspot screen with no way out. Now 403 shows "Add your name first", 404 shows "That game isn't open". The room route also returned 403 when its player read failed; it now returns 500 so a real player isn't sent to the name screen.
-5. **Host phone standings froze for the rest of a game after one slow read.** A backup-mode score copy was trusted forever on legacy nights, so adjustments never showed (inviting a double adjust). Only resilient nights read that copy now.
+5. **Host phone standings froze for the rest of a game after one slow read.** A backup-mode score copy was trusted forever on legacy nights, so adjustments never showed (inviting a double adjust). Only resilient nights read that copy now. An empty list can't trigger auto-reveal (`no_eligible_players`).
+6. **Host phone lock count and standings only refreshed on change notifications**, the stream that died at the 2026-07-29 venue run. Now re-read every 2s like the laptop, and a failed lock-count read keeps the last good count instead of "0 locked".
 
-Proof on the branch: full `npx vitest run` 441 files, 4,258 passed, 8 skipped, 0 failed; `npx tsc --noEmit` exit 0 with no output; `npm run build` exit 0.
+Proof on the branch: full `npx vitest run` 441 files, 4,259 passed, 8 skipped, 0 failed; `npx tsc --noEmit` exit 0 with no output; `npm run build` exit 0. Review pass: no blocking findings; closed nights still load for players (the room route has no `closed_at` filter, so only an unknown code gets 404).
+
+Still true after fix 1: the server judges arrival time, so a tap at a displayed "1" with under ~0.3s left can still get "Couldn't send". A small grace window would be a product call. Theme visuals (`usePublishTVMoment`) still receive `serverNow`; they don't gate anything.
+
+These commits touch files the theme fence protects (`useTimer`, `useRoom`, `lib/realtime/`, `app/api/`). That is deliberate game-engine work; the fence script is not run by CI.
 Not yet proven: behaviour on a real deployment (needs the branch pushed for a Vercel preview, then the QA host + Playwright in desktop Chromium and iPhone WebKit).
 
 ## Not fixed yet, ranked
@@ -43,7 +48,6 @@ Not yet proven: behaviour on a real deployment (needs the branch pushed for a Ve
 10. A laptop clock ~80s fast shows a false "AI stopped" over a healthy build.
 
 ### Live game, host
-- Host phone lock count reads once per question and then only trusts change notifications; a failed read shows "0 locked" (the laptop already polls every 2s).
 - Host phone and laptop presses have no request timeout; a hung request leaves buttons dead ("Scores are still loading") or the Adjust Points overlay stuck over the TV.
 - After Undo the console can sit on the undone question for up to 15s (timer frozen, "Show answer now" → 409). Rare: no undos in recent shows.
 - Laptop window narrower than 860px (zoom, half screen) swaps the TV view to the phone UI.
