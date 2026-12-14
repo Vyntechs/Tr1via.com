@@ -190,4 +190,55 @@ describe("HostGenTopicEntry · phone fold", () => {
     expect(screen.queryByTestId("topic-ideas-toggle")).not.toBeInTheDocument();
     expect(screen.getAllByTestId("topic-idea-card")).toHaveLength(3);
   });
+
+  describe("with a draftKey", () => {
+    const input = () => screen.getByPlaceholderText("Pixar Movies");
+    const submit = () => fireEvent.click(screen.getByRole("button", { name: /pull 20 questions/i }));
+
+    it("keeps a picked idea after the screen is left and reopened", () => {
+      const onSubmit = vi.fn();
+      const props = { themeKey: "house" as const, ideas: [MAVERICKS], draftKey: "draft1", onSubmit };
+      const first = render(<HostGenTopicEntry {...props} />);
+      fireEvent.click(screen.getByRole("button", { name: /Mavericks/ }));
+      first.unmount();
+      render(<HostGenTopicEntry {...props} />);
+      expect(input()).toHaveValue("Mavericks");
+      expect(screen.getByRole("button", { name: /Mavericks/ })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByText(/Questions on:/)).toBeInTheDocument();
+      submit();
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ name: "Mavericks", topic: MAVERICKS.topic }));
+    });
+
+    it("ignores a restored key that is not in the ideas", () => {
+      const onSubmit = vi.fn();
+      window.sessionStorage.setItem("draft2", "Mavericks");
+      window.sessionStorage.setItem("draft2:idea", "gone");
+      render(<HostGenTopicEntry themeKey="house" ideas={[MAVERICKS]} draftKey="draft2" onSubmit={onSubmit} />);
+      expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
+      submit();
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ name: "Mavericks", topic: "Mavericks" }));
+    });
+
+    it("does not restore a pick whose text was edited", () => {
+      window.sessionStorage.setItem("draft3", "Mavericks!");
+      window.sessionStorage.setItem("draft3:idea", "mav");
+      render(<HostGenTopicEntry themeKey="house" ideas={[MAVERICKS]} draftKey="draft3" />);
+      expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
+    });
+
+    it("typing a trailing space keeps it picked, and real edits un-pick for good", () => {
+      const props = { themeKey: "house" as const, ideas: [MAVERICKS], draftKey: "draft4" };
+      const first = render(<HostGenTopicEntry {...props} />);
+      fireEvent.click(screen.getByRole("button", { name: /Mavericks/ }));
+      fireEvent.change(input(), { target: { value: "Mavericks " } });
+      expect(screen.getByText(/Questions on:/)).toBeInTheDocument();
+      fireEvent.change(input(), { target: { value: "Mavericks!" } });
+      expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
+      fireEvent.change(input(), { target: { value: "Mavericks" } });
+      expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
+      first.unmount();
+      render(<HostGenTopicEntry {...props} />);
+      expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
+    });
+  });
 });

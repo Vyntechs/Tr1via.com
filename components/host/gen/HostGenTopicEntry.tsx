@@ -1,6 +1,7 @@
 // HOST · GENERATE · 2. TOPIC ENTRY
-// Typing into an empty slot. Autocomplete from Linda's history; repeat
-// warning surfaces inline. Difficulty + Flavor settings ride in the right rail.
+// Typing into an empty slot. A soft heads-up shows when the topic was run
+// before, and weekly idea cards fill the box on a tap. Difficulty + Flavor
+// settings ride in the right rail.
 //
 // Wired form: controlled topic text + difficulty + flavor selections. The
 // setup route owns the state and submits to POST /api/categories. The
@@ -83,6 +84,15 @@ function restoreTopicDraft(draftKey: string | undefined, fallback: string): stri
   }
 }
 
+function restoreIdeaKey(draftKey: string | undefined): string | null {
+  if (!draftKey || typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(`${draftKey}:idea`);
+  } catch {
+    return null;
+  }
+}
+
 export function HostGenTopicEntry(props: HostGenTopicEntryProps) {
   const { themeKey, ...rest } = props;
   if (themeKey) {
@@ -115,7 +125,7 @@ function HostGenTopicEntryInner({
   );
   const [difficulty, setDifficulty] = useState<DifficultyTarget>(initialDifficulty);
   const [flavor] = useState<string[]>(initialFlavor);
-  const [pickedKey, setPickedKey] = useState<string | null>(null);
+  const [pickedKey, setPickedKey] = useState<string | null>(() => restoreIdeaKey(draftKey));
   const [ideasOpen, setIdeasOpen] = useState(false);
   const [page, setPage] = useState(0);
 
@@ -130,16 +140,28 @@ function HostGenTopicEntryInner({
 
   function pickIdea(c: IdeaCard) {
     updateTopic(c.name);
-    setPickedKey(c.key);
+    savePickedKey(c.key);
     if (mobile) {
       setIdeasOpen(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
+  function savePickedKey(key: string | null) {
+    setPickedKey(key);
+    if (!draftKey) return;
+    try {
+      if (key) window.sessionStorage.setItem(`${draftKey}:idea`, key);
+      else window.sessionStorage.removeItem(`${draftKey}:idea`);
+    } catch {
+      // Draft recovery is best-effort and must never block typing.
+    }
+  }
+
   function updateTopic(value: string) {
     setTopic(value);
-    setPickedKey(null);
+    // A trailing space must not un-pick; any other change does.
+    if (value.trim() !== ideas.find((c) => c.key === pickedKey)?.name) savePickedKey(null);
     if (!draftKey) return;
     try {
       window.sessionStorage.setItem(draftKey, value);
