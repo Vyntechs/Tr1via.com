@@ -923,7 +923,7 @@ export function useRoom({ roomCode, audience, sessionReady = true }: UseRoomArgs
       // This lookup hits our Vercel route (same-origin, server-side) so it
       // survives the venue WiFi that blocks the DIRECT Supabase reads below.
       // Bound it anyway so a hung Vercel/DNS also fast-fails to "unreachable".
-      let nightRes: Response;
+      let nightRes: Response | null = null;
       try {
         nightRes = await withTimeout(
           fetch(`/api/nights/by-code/${code}`, { signal: bootstrapAbort.signal }),
@@ -931,8 +931,13 @@ export function useRoom({ roomCode, audience, sessionReady = true }: UseRoomArgs
           "nights/by-code",
         );
       } catch {
-        // The same-origin lookup itself failed → try the resilient room route
-        // before declaring "unreachable" (it does its own night lookup).
+        // Handled below with the other failed lookups.
+      }
+      if (!nightRes || (!nightRes.ok && nightRes.status !== 404)) {
+        // The lookup failed (network, timeout) or the server hiccuped (5xx, a
+        // venue proxy page). Only a 404 means the room is not open, so keep
+        // the room on screen and try the resilient room route before
+        // declaring "unreachable" (it does its own night lookup).
         if (cancelled) return;
         const served = await tryRouteFallback();
         if (!cancelled && !served) {
