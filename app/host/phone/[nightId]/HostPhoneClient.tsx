@@ -369,9 +369,6 @@ export function HostPhoneClient({
     revealedAtMs: room.currentQuestion?.played_at
       ? new Date(room.currentQuestion.played_at).getTime()
       : null,
-    serverNowMs: room.lastBroadcast
-      ? new Date(room.lastBroadcast.serverNow).getTime()
-      : null,
     themeKey,
   });
 

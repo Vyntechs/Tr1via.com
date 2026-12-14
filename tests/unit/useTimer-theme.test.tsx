@@ -65,4 +65,21 @@ describe("useTimer with themeKey", () => {
     act(() => vi.advanceTimersByTime(1_000));
     expect(onZero).toHaveBeenCalledTimes(1);
   });
+
+  it("counts from the reveal on the device clock, even when the question screen mounts late", () => {
+    // The reveal broadcast was sent 100ms after the reveal, but the phone only
+    // showed the question 1.9s later (snapshot fetch). The server closes
+    // answers at reveal + 25s, so the phone must show 23s, not 24.9s.
+    vi.useFakeTimers();
+    const revealedAtMs = new Date("2026-12-14T12:00:00.000Z").getTime();
+    vi.setSystemTime(revealedAtMs + 2_000);
+    const { result } = renderHook(() =>
+      useTimer({
+        revealedAtMs,
+        serverNowMs: revealedAtMs + 100,
+        durationS: 25,
+      } as Parameters<typeof useTimer>[0]),
+    );
+    expect(result.current.secondsRemaining).toBeCloseTo(23, 1);
+  });
 });
