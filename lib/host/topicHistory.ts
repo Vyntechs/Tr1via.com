@@ -1,16 +1,17 @@
 import { SHOW_TIME_ZONE } from "@/lib/host/showTimeZone";
 
-/** Comparison key: ignores case, punctuation, spacing and a plural "s". Never shown. */
+/** Comparison key: ignores case, punctuation, spacing, a plural "s" and one leading "the". Never shown. */
 export function topicKey(text: string): string {
-  return text
+  const ws = text
     .toLowerCase()
     .replace(/['’]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .split(" ")
     .filter(Boolean)
-    .map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w))
-    .join(" ");
+    .map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w));
+  if (ws.length > 1 && ws[0] === "the") ws.shift();
+  return ws.join(" ");
 }
 
 export interface TopicRun {

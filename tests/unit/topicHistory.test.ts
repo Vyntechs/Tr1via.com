@@ -22,6 +22,11 @@ describe("topicKey", () => {
     ["Gas", "gas"],
     ["90's Cartoons", "90s cartoon"],
     ["Rock & Roll", "rock roll"],
+    ["The Periodic Table", "periodic table"],
+    ["Periodic tables", "periodic table"],
+    ["The solar system", "solar system"],
+    ["The", "the"],
+    ["  the   ", "the"],
   ])("%j -> %j", (input, out) => {
     expect(topicKey(input)).toBe(out);
   });
@@ -91,5 +96,21 @@ describe("repeatHeadsUp", () => {
     expect(repeatHeadsUp(h[1])).toBe("You ran Sharks on Jun 17 and Sep 16.");
     expect(repeatHeadsUp(h[0])).toBe("You ran Pizza on Oct 21.");
     expect(repeatHeadsUp(e(["Sep 16", "Jun 17", "Mar 4"]))).toBe("You ran X on Mar 4, Jun 17 and Sep 16.");
+  });
+});
+
+describe("leading 'the'", () => {
+  const h = buildTopicHistory(
+    [run("Periodic tables", "2026-05-27T23:00:00Z", 100, 60), run("The Periodic Table", "2026-12-09T23:00:00Z", 100, 70)],
+    now,
+  );
+  it("groups both spellings into one entry with 2 runs", () => {
+    expect(h).toHaveLength(1);
+    expect(h[0].runs).toHaveLength(2);
+  });
+  it("finds the repeat and lists both dates", () => {
+    const e = findRepeat("the periodic table", h);
+    expect(e).toBe(h[0]);
+    expect(repeatHeadsUp(e!)).toBe(`You ran ${e!.name} on May 27 and Dec 9.`);
   });
 });
