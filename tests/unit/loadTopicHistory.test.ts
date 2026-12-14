@@ -4,8 +4,6 @@ import { loadTopicRuns } from "@/lib/host/loadTopicHistory";
 type Call = unknown[];
 let calls: Call[] = [];
 let reply: { data: unknown; error: { message: string } | null };
-let rpcReply: unknown;
-let withRpc = true;
 
 function fakeAdmin() {
   const builder: Record<string, unknown> = {};
@@ -25,13 +23,10 @@ function fakeAdmin() {
       return builder;
     },
   };
-  if (withRpc) {
-    admin.rpc = (fn: string, args: unknown) => {
-      calls.push(["rpc", fn, args]);
-      if (rpcReply instanceof Error) return Promise.reject(rpcReply);
-      return Promise.resolve(rpcReply);
-    };
-  }
+  admin.rpc = (fn: string, args: unknown) => {
+    calls.push(["rpc", fn, args]);
+    return Promise.resolve({ data: null, error: null });
+  };
   return admin as unknown as Parameters<typeof loadTopicRuns>[0];
 }
 
@@ -55,23 +50,22 @@ function night(id: string, openedAt: string | null, games?: unknown[]) {
 beforeEach(() => {
   calls = [];
   reply = { data: [], error: null };
-  rpcReply = { data: {}, error: null };
-  withRpc = true;
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("loadTopicRuns", () => {
-  it("makes one nested nights query filtered by host and calls the score rpc", async () => {
+  it("makes one nested nights query filtered by host, with no score lookup and no error log", async () => {
     await loadTopicRuns(fakeAdmin(), "H");
     expect(calls.filter((c) => c[0] === "from")).toEqual([["from", "nights"]]);
     const sel = calls.find((c) => c[0] === "select")![1] as string;
     expect(sel).toContain("topic");
     expect(sel).toContain("started_at");
     expect(calls).toContainEqual(["eq", "host_id", "H"]);
-    expect(calls).toContainEqual(["rpc", "host_topic_scores", { p_host_id: "H" }]);
+    expect(calls.filter((c) => c[0] === "rpc")).toEqual([]);
+    expect(console.error).not.toHaveBeenCalled();
   });
 
-  it("returns runs only for started games, with playedAt and scores", async () => {
+  it("returns runs only for started games, with playedAt and null scores", async () => {
     reply = {
       data: [
         night("n1", "2026-09-16T00:00:00Z", [
@@ -82,18 +76,11 @@ describe("loadTopicRuns", () => {
       ],
       error: null,
     };
-    rpcReply = { data: { c1: { answered: 10, correct: 6 } }, error: null };
     const out = await loadTopicRuns(fakeAdmin(), "H");
     expect(out.runs).toEqual([
-      { categoryId: "c1", name: "Sharks", topic: "shark facts", playedAt: "2026-09-16T00:00:00Z", answered: 10, correct: 6 },
+      { categoryId: "c1", name: "Sharks", topic: "shark facts", playedAt: "2026-09-16T00:00:00Z", answered: null, correct: null },
     ]);
     expect(out.tonight).toEqual([]);
-  });
-
-  it("null scores for a category missing from the rpc result", async () => {
-    reply = { data: [night("n1", "2026-09-16T00:00:00Z", [game("g1", 1, "x", [cat("c1", "g1", 1)])])], error: null };
-    const out = await loadTopicRuns(fakeAdmin(), "H");
-    expect(out.runs[0]).toMatchObject({ answered: null, correct: null });
   });
 
   it("current night goes to tonight, never runs; doubled slot collapses", async () => {
@@ -119,23 +106,6 @@ describe("loadTopicRuns", () => {
     };
     const out = await loadTopicRuns(fakeAdmin(), "H");
     expect(out.runs).toHaveLength(1);
-  });
-
-  it("rpc error, throw, or missing rpc still returns runs and logs once", async () => {
-    reply = { data: [night("n1", "2026-09-16T00:00:00Z", [game("g1", 1, "x", [cat("c1", "g1", 1)])])], error: null };
-    for (const setup of [
-      () => { rpcReply = { data: null, error: { message: "no function" } }; },
-      () => { rpcReply = new Error("boom"); },
-      () => { withRpc = false; },
-    ]) {
-      (console.error as unknown as ReturnType<typeof vi.fn>).mockClear();
-      withRpc = true;
-      setup();
-      const out = await loadTopicRuns(fakeAdmin(), "H");
-      expect(out.runs[0]).toMatchObject({ answered: null, correct: null });
-      expect(console.error).toHaveBeenCalledTimes(1);
-      expect((console.error as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]).toContain("[host/topics]");
-    }
   });
 
   it("treats a night without games as empty", async () => {

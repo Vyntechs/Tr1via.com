@@ -123,8 +123,8 @@ Part 3 (Tasks 9-11: a "topics you've used" page and a repeat-topic notice) is **
 The owner asked for repeats to be easy to see and for topic ideas with no AI cost, then approved the design and a clickable prototype ("looks good"). It replaces the earlier Part 3 plan. Design: `docs/superpowers/specs/2026-12-13-topic-history-and-ideas-design.md`; plan: `docs/superpowers/plans/2026-12-13-topic-history-and-ideas.md`. Built on branch `feat/topic-ideas`:
 
 - Topic screen: a soft "You ran Sharks on Jun 17 and Sep 16." note (never blocks), and up to 36 idea cards per week, 6 at a time, from a source-checked list of 550 (`lib/host/topicIdeas.json`). On a phone the cards fold behind an "Ideas for this week" button.
-- `/host/topics`: every topic she has run, with dates, room scores and "Ran 2×" marks, searchable; linked from the home page and the topic screen.
-- One new read-only database function, `host_topic_scores` (migration `20261213200000_host_topic_scores.sql`). Not applied to production yet; until it is, topics show without percentages and "bring back" ideas are skipped.
+- `/host/topics`: every topic she has run, with dates and "Ran 2×" marks, searchable; linked from the home page and the topic screen.
+- Room scores are on hold (owner's call, Mon 2026-12-14). The read-only function they need, `host_topic_scores`, waits in `supabase/proposed/20261213_host_topic_scores.sql` (not applied to production), and the app does not call it. Until it goes in, topics show without percentages and "bring back" ideas are skipped. Turning it on: move the file into `supabase/migrations`, apply it, and restore the score call in `lib/host/loadTopicHistory.ts` (removed in the commit that moved the file).
 - Checked against Heather's real history (read-only): all 8 accidental repeats are caught, plus 2 that differ only by a leading "The".
 
-**Owed:** owner OK to apply the migration to production, then merge.
+**Owed:** nothing for the merge. Room scores wait for the owner's go-ahead.

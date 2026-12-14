@@ -2,6 +2,8 @@
 //
 // host_topic_scores: one read-only JSON value, per category id, of how many
 // answers a host's rooms gave and how many were right. Full schema on PGlite.
+// The function is on hold (supabase/proposed/, not applied in production), so
+// this applies every migration and then the proposed file.
 
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -11,6 +13,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const MIGRATIONS = path.join(ROOT, "supabase/migrations");
+const PROPOSAL = path.join(ROOT, "supabase/proposed/20261213_host_topic_scores.sql");
 
 let db: PGlite;
 let hostA: string;
@@ -84,6 +87,7 @@ beforeAll(async () => {
   for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()) {
     await db.exec(readFileSync(path.join(MIGRATIONS, file), "utf8"));
   }
+  await db.exec(readFileSync(PROPOSAL, "utf8"));
 
   hostA = await newHost();
   hostEmpty = await newHost();

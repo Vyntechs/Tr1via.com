@@ -47,7 +47,9 @@ Filler or generic ideas; nagging; any per-tap cost; a slower topic screen.
 
 ## Room scores
 
-No existing table stores a per-topic score, and the API cannot add up 36,000 answers per page load. A new read-only database function, `host_topic_scores(host)`, returns answered and correct counts per category (31 ms on her full history). It needs a migration, so it is applied to production only with the owner's OK at merge time. Until then, and if it ever fails, topics show without percentages and "bring back" ideas are skipped.
+No existing table stores a per-topic score, and the API cannot add up 36,000 answers per page load. A new read-only database function, `host_topic_scores(host)`, returns answered and correct counts per category (31 ms on her full history). It needs a migration, so it is applied to production only with the owner's OK. Until then, and if it ever fails, topics show without percentages and "bring back" ideas are skipped.
+
+On 2026-12-14 the owner put room scores on hold and asked for the rest to merge. The function waits in `supabase/proposed/20261213_host_topic_scores.sql`, and the app does not call it until it is applied.
 
 ## Constraints
 

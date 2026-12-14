@@ -6,8 +6,8 @@ import "server-only";
 //
 // A category is a run only when its own game has started. The current night
 // never yields runs; its board names come back as `tonight` instead. Room
-// scores come from the host_topic_scores function; if that is missing or
-// fails, runs still come back with null scores.
+// scores are not loaded yet: the lookup they need is on hold in
+// supabase/proposed/20261213_host_topic_scores.sql, so every run's score is null.
 
 import type { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { nightPlayedAt } from "@/lib/host/nightDates";
@@ -37,43 +37,15 @@ interface NightWithGames {
   games?: NestedGame[] | null;
 }
 
-type Scores = Record<string, { answered: number; correct: number }>;
-
 const SELECT =
   "id, opened_at, scheduled_at, created_at, games(id, game_no, started_at, categories(id, name, topic, game_id, position, state, created_at))";
-
-async function loadScores(admin: SupabaseAdmin, hostId: string): Promise<Scores | null> {
-  try {
-    const rpc = (
-      admin as unknown as {
-        rpc?(
-          fn: "host_topic_scores",
-          args: { p_host_id: string },
-        ): PromiseLike<{
-          data: Scores | null;
-          error: { message: string } | null;
-        }>;
-      }
-    ).rpc;
-    if (typeof rpc !== "function") throw new Error("rpc unavailable");
-    const { data, error } = await rpc.call(admin, "host_topic_scores", { p_host_id: hostId });
-    if (error) throw new Error(error.message);
-    return data ?? {};
-  } catch (err) {
-    console.error("[host/topics] could not load room scores", err);
-    return null;
-  }
-}
 
 export async function loadTopicRuns(
   admin: SupabaseAdmin,
   hostId: string,
   opts: { currentNightId?: string } = {},
 ): Promise<LoadedTopicRuns> {
-  const [nightsRes, scores] = await Promise.all([
-    admin.from("nights").select(SELECT).eq("host_id", hostId),
-    loadScores(admin, hostId),
-  ]);
+  const nightsRes = await admin.from("nights").select(SELECT).eq("host_id", hostId);
   if (nightsRes.error) throw new Error(nightsRes.error.message);
 
   const nights = (nightsRes.data ?? []) as unknown as NightWithGames[];
@@ -99,8 +71,8 @@ export async function loadTopicRuns(
             name: c.name,
             topic: c.topic,
             playedAt,
-            answered: scores?.[c.id]?.answered ?? null,
-            correct: scores?.[c.id]?.correct ?? null,
+            answered: null,
+            correct: null,
           });
         }
       }

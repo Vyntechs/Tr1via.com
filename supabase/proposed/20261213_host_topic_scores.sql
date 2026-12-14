@@ -1,3 +1,9 @@
+-- PROPOSED, NOT APPLIED. This file lives outside supabase/migrations on purpose
+-- so nothing runs it by accident; the owner put it on hold on 2026-12-14. To use
+-- it: pick a day with no show, move this into supabase/migrations with a fresh
+-- timestamp, apply it, then restore the score call in
+-- lib/host/loadTopicHistory.ts (removed in the commit that moved this file).
+--
 -- Powers the "Topics you've used" page: how many answers a host's rooms gave
 -- on each category, and how many were right. Read-only (no writes), returns
 -- ONE jsonb value so the API row cap cannot cut it short. Server key only.
