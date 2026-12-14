@@ -1,6 +1,9 @@
 -- Powers the "Topics you've used" page: how many answers a host's rooms gave
 -- on each category, and how many were right. Read-only (no writes), returns
 -- ONE jsonb value so the API row cap cannot cut it short. Server key only.
+-- Reads the legacy `answers` table only. On 2026-12-13 no host uses the newer
+-- answer engine (question_play_answers is empty in production); if one ever
+-- does, add those answers here the way 0024_game_scores_answer_engine does.
 
 create or replace function public.host_topic_scores(p_host_id uuid)
 returns jsonb
