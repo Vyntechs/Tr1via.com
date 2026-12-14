@@ -148,6 +148,26 @@ describe("HostDashboard past nights", () => {
     expect(screen.queryByTestId("host-all-nights-link")).toBeNull();
   });
 
+  it("links to Topics you've used whenever there is a past night", () => {
+    render(<HostDashboard themeKey="house" previousGames={[past("a")]} pastNightTotal={1} />);
+    const link = screen.getByTestId("host-topics-link");
+    expect(link.textContent).toBe("Topics you've used");
+    expect(link.getAttribute("href")).toBe("/host/topics");
+    expect(link.style.minHeight).toBe("44px");
+    expect(screen.queryByTestId("host-all-nights-link")).toBeNull();
+  });
+
+  it("shows both links when more nights exist than are shown", () => {
+    render(<HostDashboard themeKey="house" previousGames={[past("a")]} pastNightTotal={29} />);
+    expect(screen.getByTestId("host-topics-link")).toBeDefined();
+    expect(screen.getByTestId("host-all-nights-link")).toBeDefined();
+  });
+
+  it("has no topics link with no past nights", () => {
+    render(<HostDashboard themeKey="house" previousGames={[]} />);
+    expect(screen.queryByTestId("host-topics-link")).toBeNull();
+  });
+
   it("has no see-all link when every night is already shown", () => {
     render(<HostDashboard themeKey="house" previousGames={[past("a")]} pastNightTotal={1} />);
     expect(screen.queryByTestId("host-all-nights-link")).toBeNull();

@@ -160,6 +160,16 @@ function HostDashboardInner({
   // fixed-column night rows become stacked blocks — so nothing is clipped
   // off-screen on a phone. Desktop keeps the exact two-column dashboard.
   const compact = useMediaQuery("(max-width: 860px)");
+  const dashboardLinkStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    minHeight: 44,
+    color: t.accent,
+    fontSize: 14,
+    fontWeight: 600,
+    textDecoration: "none",
+    cursor: "pointer",
+  } as const;
   const themeName = TR1VIA_THEMES[themeKey].name;
   // Only call it "TONIGHT" when the night is actually today; otherwise show
   // the real date plainly so a stale leftover night can't fake being tonight.
@@ -518,27 +528,29 @@ function HostDashboardInner({
               )}
             </div>
 
-            {pastNightTotal !== undefined &&
-              previousGames.length > 0 &&
-              pastNightTotal > previousGames.length && (
-              <Link
-                href="/host/nights"
-                data-testid="host-all-nights-link"
+            {previousGames.length > 0 && (
+              <div
                 style={{
-                  alignSelf: "flex-start",
-                  display: "inline-flex",
+                  display: "flex",
+                  flexWrap: "wrap",
                   alignItems: "center",
-                  minHeight: 44,
+                  columnGap: 20,
                   marginTop: 8,
-                  color: t.accent,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  cursor: "pointer",
                 }}
               >
-                See all {pastNightTotal} nights
-              </Link>
+                {pastNightTotal !== undefined && pastNightTotal > previousGames.length && (
+                  <Link
+                    href="/host/nights"
+                    data-testid="host-all-nights-link"
+                    style={dashboardLinkStyle}
+                  >
+                    See all {pastNightTotal} nights
+                  </Link>
+                )}
+                <Link href="/host/topics" data-testid="host-topics-link" style={dashboardLinkStyle}>
+                  Topics you&apos;ve used
+                </Link>
+              </div>
             )}
 
             {inSetup.length > 0 && (
