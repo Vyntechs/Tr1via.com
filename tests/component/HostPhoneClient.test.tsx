@@ -1353,6 +1353,23 @@ describe("HostPhoneClient reveal flow", () => {
     expect(screen.queryByText("5,000")).not.toBeInTheDocument();
   });
 
+  it("re-reads scores every 2s, so a dead change stream doesn't freeze the standings", async () => {
+    const liveGame = game("g1", 1, "live");
+    h.room = { ...room(), games: [liveGame], currentGame: liveGame, players: [player("p1")] };
+    h.scoreRows = [{ ...score("p1"), display_name: "Jordan", score: 6100 }];
+
+    render(
+      <HostPhoneClient nightId="night-1" roomCode="ABC123" hostName="Heather Moore" themeKey="house" />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Scores" }));
+    expect(await screen.findByText("6,100")).toBeVisible();
+
+    // The score changes, but no change notification ever arrives.
+    h.scoreRows = [{ ...score("p1"), display_name: "Jordan", score: 6400 }];
+
+    expect(await screen.findByText("6,400", {}, { timeout: 3_500 })).toBeVisible();
+  });
+
   it("clears prior score rows while Game 2's score snapshot is not ready", async () => {
     const game1 = game("g1", 1, "done");
     const game2 = game("g2", 2, "live");
