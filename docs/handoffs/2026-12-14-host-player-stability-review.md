@@ -1,0 +1,67 @@
+# Host and player stability review (2026-12-14)
+
+Asked: "sometimes host hits issues when either building a game, or during a game."
+Branch: `fix/show-stability` (5 commits on `8788dcf`, not pushed, nothing merged or deployed).
+
+## What production shows
+
+- **Nothing records what goes wrong on a screen during a game.** The flight recorder's tables (`20261007180000_diagnostic_logs.sql`) are not in production, and `DIAGNOSTIC_LOGGING` / `CRON_SECRET` are unset. Client crashes, frozen screens, dropped connections and refused taps leave no trace. Vercel logs only show what server code prints, so "no errors in the logs" does not mean the show was clean.
+- **Last show (2026-12-09, 6JHWUE)** looks clean on the server: 42 reveal → resolve → advance per game, every resolve 20-25s after its reveal, no server errors. `reveals` only stores presses that succeeded.
+- **Building, last 30 days:** 77 builds; 38 complete, 36 partial (fewer than 20 questions kept, by design), 3 failed. All 3 failures were 2026-12-07 ~20:38 CT:
+  - "Name that tune Christmas" twice: Anthropic returned `Output blocked by content filtering policy` (song lyrics). The app logged it as `cause=unknown` and showed the host "Something failed that we didn't expect".
+  - "Christmas World Records": `not_enough_good_questions` (6 of 20 passed checking).
+- **`question_generation_jobs.attempt` counts every start** (rerolls, difficulty chips, retopic, manual save, resume), so high attempt numbers are not proof of stalls.
+- **Three more merged database changes were never applied to production.** Each PR said "not applied yet"; no follow-up happened:
+  - `20260915182433_player_answer_timer_25_seconds` (PR #194): the database backstop for the 25s answer rule. The answers route still checks it; the trigger only closes a read-then-insert race.
+  - `20260907134447_serialize_legacy_reset_with_resolution` (PR #191): Reset to setup can race a question being scored.
+  - `20260831135541_host_image_authority` (PR #187): a late automatic photo can overwrite a photo the host chose during a build. Errors there only drop that one photo.
+- No Vercel function timeouts in the last 7 days.
+
+## Fixed on `fix/show-stability` (each with a failing test first)
+
+1. **Phones ran late, so last-second taps were refused.** `useTimer` set its clock offset when the question screen mounted, not when the reveal arrived, so each phone ran late by the snapshot delay (0.5-1.5s typical, more on bad WiFi). Taps in that stretch got "Couldn't send your answer" while the phone still showed time. It also reset the countdown after a remount and made the TV timer jump every 15s. Now counts on the device clock (the repo's own `lib/game/timer.ts` note: within tens of ms). Trade-off: a device with a manually wrong clock shows a wrong countdown; the server still judges.
+2. **A server hiccup blanked the laptop console and the venue TV.** Any non-2xx from `/api/nights/by-code` (500, 502, proxy page) wiped the room for up to 15s. Now only 404 means "room not open"; everything else keeps the room on screen and tries the room route.
+3. **A double-click on a board cell put a red error box on the TV for the whole question.** The laptop now guards the press like the phone does, and treats a late "question already revealed" as success.
+4. **A phone the room doesn't know was stuck on "switch to a hotspot" forever.** A player who opened the game in another browser (Facebook/Instagram "Open in Safari", a texted link) or was removed got the hotspot screen with no way out. Now 403 shows "Add your name first", 404 shows "That game isn't open". The room route also returned 403 when its player read failed; it now returns 500 so a real player isn't sent to the name screen.
+5. **Host phone standings froze for the rest of a game after one slow read.** A backup-mode score copy was trusted forever on legacy nights, so adjustments never showed (inviting a double adjust). Only resilient nights read that copy now.
+
+Proof on the branch: full `npx vitest run` 441 files, 4,258 passed, 8 skipped, 0 failed; `npx tsc --noEmit` exit 0 with no output; `npm run build` exit 0.
+Not yet proven: behaviour on a real deployment (needs the branch pushed for a Vercel preview, then the QA host + Playwright in desktop Chromium and iPhone WebKit).
+
+## Not fixed yet, ranked
+
+### Building (second pull request)
+1. **Content-filter refusal** is classified "unknown", not retried, kills the category in round 1, and auto-resume repeats it twice. Needs its own cause, no auto-resume on it, and host copy that says why (the AI won't quote song lyrics; suggest "who sang it" instead). Copy needs the owner's style rules.
+2. **Overview says "GENERATING…" forever** for a paused or dead build; nothing restarts it unless the host opens that slot (`HostSetupOverviewClient.tsx:525`, no poll, no server sweeper).
+3. **Expired trial (402) shows as "the AI stopped… trying again usually works"** (`HostSetupPickClient.tsx:968, 1425`).
+4. **Topic screen stops on a raw "already generating" error** when the first generate request is slow (>8s) and the retry hits 409 (`HostSetupTopicClient.tsx:140`). The build is running fine.
+5. "Another 20" whose worker dies leaves "Generating 20 more" up forever until reload.
+6. Auto-resume budget (`attempt < 3`) counts every start, not failures, so a retyped topic never auto-resumes.
+7. Photos stop 270s after the request began (`PHOTO_STOP_AFTER_MS`) and never backfill; matches the two builds with 0 photos.
+8. Pick page forgets the chosen difficulty/flavor; auto-resume refills with "normal".
+9. "Another 20" on a locked category does nothing and says nothing.
+10. A laptop clock ~80s fast shows a false "AI stopped" over a healthy build.
+
+### Live game, host
+- Host phone lock count reads once per question and then only trusts change notifications; a failed read shows "0 locked" (the laptop already polls every 2s).
+- Host phone and laptop presses have no request timeout; a hung request leaves buttons dead ("Scores are still loading") or the Adjust Points overlay stuck over the TV.
+- After Undo the console can sit on the undone question for up to 15s (timer frozen, "Show answer now" → 409). Rare: no undos in recent shows.
+- Laptop window narrower than 860px (zoom, half screen) swaps the TV view to the phone UI.
+- Close night turns the TV black (lookup 404). Heather does not close nights, so not hitting her.
+- Undo window: laptop and server clocks disagree in the last ~0.3s → raw "undo window expired (2180ms)" box.
+
+### Live game, player
+- No error screen on player routes (`app/(player)` has no `error.tsx`): any render crash is a blank white page until reload.
+- Join page: a dropped room-code lookup says "Hmm. Load failed… double-check the code" with no retry.
+- A saved answer whose reply was lost, retried after 25s, gets "deadline passed" (400) instead of "already answered" (409), showing "Couldn't send" until the reveal.
+- Timer-end resolve is sent once with no retry from phones and TV (many phones send it, so all failing is unlikely).
+- Lost cookie = new player at 0 points with a ghost row of the same name.
+- Join Game 2 failures are silent and the button can hang.
+
+## Owner decisions (one ask)
+1. Push `fix/show-stability`, open a PR, test the preview with the QA host, merge before Wednesday afternoon if it passes. (Recommended.)
+2. Apply the three missed database changes (timer backstop, reset lock, photo authority) outside show hours.
+3. Turn on the flight recorder for Production: apply `20261007180000_diagnostic_logs.sql`, set `DIAGNOSTIC_LOGGING=on` and `CRON_SECRET`, redeploy, then run a QA-host test night. Without it the next "it glitched" has no evidence.
+
+## Next command
+`cd "/Users/bnipps/Developer/tr1via " && git checkout fix/show-stability && npx vitest run && npx tsc --noEmit && npm run build`
