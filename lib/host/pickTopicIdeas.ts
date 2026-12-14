@@ -135,23 +135,12 @@ function fnv1a(s: string): number {
   return h >>> 0;
 }
 
-function mulberry32(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle<T>(items: T[], rand: () => number): T[] {
-  const a = items.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+/** Stable per-card order: adding or removing one card never moves the others. */
+function stableOrder(cards: IdeaCard[], seed: string): IdeaCard[] {
+  return cards
+    .map((c) => ({ c, h: fnv1a(`${seed}:${c.key}`) }))
+    .sort((x, y) => x.h - y.h || (x.c.key < y.c.key ? -1 : x.c.key > y.c.key ? 1 : 0))
+    .map((x) => x.c);
 }
 
 /** Reorders a block so neighbours differ in lane whenever the lane counts allow. */
@@ -241,11 +230,11 @@ export function pickTopicIdeas(input: {
     (season ? seasonPool : anyPool).push(card);
   }
 
-  const rand = mulberry32(fnv1a(`${hostId}:${isoWeekSeed(now)}`));
+  const seed = `${hostId}:${isoWeekSeed(now)}`;
   const pools = {
-    season: shuffle(seasonPool, rand),
-    back: shuffle(backPool, rand),
-    any: shuffle(anyPool, rand),
+    season: stableOrder(seasonPool, seed),
+    back: stableOrder(backPool, seed),
+    any: stableOrder(anyPool, seed),
   };
 
   const out: IdeaCard[] = [];

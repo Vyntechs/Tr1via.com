@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rawIdeas from "@/lib/host/topicIdeas.json";
-import type { TopicHistoryEntry } from "@/lib/host/topicHistory";
+import { buildTopicHistory, type TopicHistoryEntry } from "@/lib/host/topicHistory";
 import {
   IDEA_LIMIT,
   inSeason,
@@ -173,5 +173,25 @@ describe("pickTopicIdeas", () => {
     const t0 = performance.now();
     pickTopicIdeas({ ...base, ideas, history, tonight });
     expect(performance.now() - t0).toBeLessThan(200);
+  });
+
+  it("does not offer a bring-back for a topic re-run days ago under another spelling", () => {
+    const history = buildTopicHistory(
+      [
+        { categoryId: "a", name: "Periodic tables", topic: "Periodic tables", playedAt: "2026-05-27T23:00:00Z", answered: 100, correct: 70 },
+        { categoryId: "b", name: "The Periodic Table", topic: "The Periodic Table", playedAt: "2026-12-09T23:00:00Z", answered: 100, correct: 70 },
+      ],
+      now,
+    );
+    const out = pickTopicIdeas({ ...base, ideas: [idea("Other")], history });
+    expect(out.filter((c) => c.bringBack)).toEqual([]);
+  });
+
+  it("keeps the others in the same order when one idea is used", () => {
+    const ideas = Array.from({ length: 30 }, (_, i) => idea(`Alpha${i} Beta${i} Gamma${i}`));
+    const first = pickTopicIdeas({ ...base, ideas, limit: 30 }).map((c) => c.key);
+    const used = first[4];
+    const second = pickTopicIdeas({ ...base, ideas, limit: 30, tonight: [used.replace("idea:", "")] }).map((c) => c.key);
+    expect(second).toEqual(first.filter((k) => k !== used));
   });
 });
