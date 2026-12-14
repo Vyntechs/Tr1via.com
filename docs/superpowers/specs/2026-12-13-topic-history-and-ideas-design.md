@@ -1,6 +1,6 @@
 # Topic history and topic ideas (design)
 
-Date: 2026-12-13. The owner ruled out AI-written ideas (cost). This design is awaiting the owner's approval.
+Date: 2026-12-13. The owner ruled out AI-written ideas (cost). The owner approved this design and its clickable prototype on 2026-12-13 ("looks good").
 
 ## Why
 
@@ -8,9 +8,9 @@ Hosts plan 12 topics every week. Heather (29 nights, 341 topics) has repeated 8 
 
 ## Goals
 
-1. **Repeat heads-up** on the topic screen. When the typed topic matches one she has run, the existing warning box shows "You ran Sharks on Sep 16." (or "on Jun 17 and Sep 16"). It never blocks her.
+1. **Repeat heads-up** on the topic screen. When the typed topic matches one she has run, a soft note in the theme's highlight colour (not the red error box; a repeat is not a mistake) shows "You ran Sharks on Sep 16." (or "on Jun 17 and Sep 16"). It never blocks her. Filling the box from a "bring back" card does not show it, since she chose a repeat on purpose.
 2. **Topics you've used** page (`/host/topics`): every topic she has run, newest first, with the date(s) and how her room scored, a search box, and repeats marked. Linked from the home dashboard and the topic screen.
-3. **Ideas** on the topic screen: 6 idea cards (board name + one-line hook) with a "More ideas" button. Tapping one fills the topic box.
+3. **Ideas** on the topic screen: 6 idea cards (board name + one-line hook) with a "More ideas" button. Tapping one fills the topic box, and a line under the box says what the questions will cover ("Questions on: …"). On a phone the cards sit behind an "Ideas for this week" button, folded by default, and fold again when she picks one, so the Pull 20 questions button stays close. On a laptop they are always shown, two per row.
 
 ## Non-goals
 
@@ -28,7 +28,7 @@ Filler or generic ideas; nagging; any per-tap cost; a slower topic screen.
 
 ## The curated list
 
-550 ideas (`lib/host/topicIdeas.json`) in five lanes: double meanings (her "Stingrays: the car and the animal" move), calendar (every month has at least 10), Texas, pop culture, everyday weird. Five Sonnet writers wrote 902 from her full topic history; a strict reviewer and Claude cut 352. Every hook was then checked against a source page, almost all of them Wikipedia, and each source quote was matched against the page text by script. A second pass re-checked the 293 hooks whose quote did not back every name, number, date or "first/only/largest" word. 251 hooks were corrected or rewritten as a result; none were cut. Sources and quotes were kept only in temporary session files, not the repo. All current hosts run at the same Texas venue; if a host outside Texas joins, the Texas lane should be hidden for them. Each idea: `name` (board label, ≤28 chars), `topic` (what she would type, ≤140), `hook` (one true fact, ≤130; about a third run past 90, so the card must show up to three lines without cutting the sentence), `months` (1-12, empty = any time), `lane`. Ships as a JSON file read on the server.
+550 ideas (`lib/host/topicIdeas.json`) in five lanes: double meanings (her "Stingrays: the car and the animal" move), calendar (every month has at least 10), Texas, pop culture, everyday weird. Five Sonnet writers wrote 902 from her full topic history; a strict reviewer and Claude cut 352. Every hook was then checked against a source page, almost all of them Wikipedia, and each source quote was matched against the page text by script. A second pass re-checked the 293 hooks whose quote did not back every name, number, date or "first/only/largest" word. 251 hooks were corrected or rewritten as a result; none were cut. Sources and quotes were kept only in temporary session files, not the repo. All current hosts run at the same Texas venue; if a host outside Texas joins, the Texas lane should be hidden for them. Each idea: `name` (board label, ≤28 chars), `topic` (what she would type, ≤120, the create route's limit), `hook` (one true fact, ≤130; about a third run past 90, so the card must show up to three lines without cutting the sentence), `months` (1-12, empty = any time), `lane`. Ships as a JSON file read on the server.
 
 ## Rules
 
@@ -44,6 +44,10 @@ Filler or generic ideas; nagging; any per-tap cost; a slower topic screen.
 - Heads-up: "You ran Sharks on Sep 16." Second line: "You can still use it. The app writes new questions each time."
 - Ideas heading: "IDEAS FOR THIS WEEK". Button: "More ideas".
 - Topics page empty state: "No topics yet. They show up here after your first night."
+
+## Room scores
+
+No existing table stores a per-topic score, and the API cannot add up 36,000 answers per page load. A new read-only database function, `host_topic_scores(host)`, returns answered and correct counts per category (31 ms on her full history). It needs a migration, so it is applied to production only with the owner's OK at merge time. Until then, and if it ever fails, topics show without percentages and "bring back" ideas are skipped.
 
 ## Constraints
 

@@ -233,7 +233,7 @@
  },
  {
   "name": "Sheriffs",
-  "topic": "Sheriffs, include Andy Taylor, Woody from Toy Story, the Sheriff of Nottingham, Buford T. Justice and the Bob Marley song",
+  "topic": "Sheriffs, include Andy Taylor, Woody from Toy Story, the Sheriff of Nottingham, Buford T. Justice and Bob Marley",
   "hook": "Bob Marley released I Shot the Sheriff in 1973; Eric Clapton's cover on 461 Ocean Boulevard came in 1974.",
   "months": [],
   "lane": "double",
@@ -1915,7 +1915,7 @@
  },
  {
   "name": "Texas Music Venues",
-  "topic": "Texas music venues, include honky tonks, dance halls, Billy Bob's, Gruene Hall, Gilley's and Armadillo World Headquarters",
+  "topic": "Texas music venues, include honky tonks, dance halls, Billy Bob's, Gruene Hall, Gilley's and Armadillo World HQ",
   "hook": "Gruene Hall, built in 1878 in Gruene, now part of New Braunfels, bills itself as Texas' oldest continually run dance hall.",
   "months": [],
   "lane": "texas",
@@ -2035,7 +2035,7 @@
  },
  {
   "name": "Texas Minor League Teams",
-  "topic": "Texas minor league baseball teams, include the Sod Poodles, RockHounds, RoughRiders, Hooks and Missions and their mascots",
+  "topic": "Texas minor league baseball, include the Sod Poodles, RockHounds, RoughRiders, Hooks and Missions and their mascots",
   "hook": "Amarillo's minor league team is the Sod Poodles, named for prairie dogs.",
   "months": [],
   "lane": "texas",
@@ -4099,7 +4099,7 @@
  },
  {
   "name": "Not Actually From Texas",
-  "topic": "Brands and things people think are from Texas but are not, include Texas Roadhouse, Texas Pete, Lone Star Steakhouse and Topo Chico",
+  "topic": "Things people think are from Texas but are not, include Texas Roadhouse, Texas Pete, Lone Star Steakhouse and Topo Chico",
   "hook": "Texas Roadhouse started in Clarksville, Indiana, in 1993.",
   "months": [],
   "lane": "texas",
@@ -4147,7 +4147,7 @@
  },
  {
   "name": "Red River",
-  "topic": "Red River, include the river between Texas and Oklahoma, the 1948 John Wayne movie, the Red River Rivalry and Red River Valley",
+  "topic": "Red River, include the river between Texas and Oklahoma, the 1948 John Wayne movie, the Red River Rivalry and the song",
   "hook": "The Red River forms much of the border between Texas and Oklahoma.",
   "months": [],
   "lane": "texas",
@@ -4163,7 +4163,7 @@
  },
  {
   "name": "Weird Texas History",
-  "topic": "Weird Texas history, include the Army camel experiment, the Crush train wreck, the Archive War and the Black Bean lottery",
+  "topic": "Weird Texas history, include the Army camel experiment, the Crush train wreck, the Archive War and Black Bean lottery",
   "hook": "In 1896 a publicity-stunt train crash in Crush, Texas, drew about 40,000 people, and both boilers exploded.",
   "months": [],
   "lane": "texas",
@@ -4195,7 +4195,7 @@
  },
  {
   "name": "Texas Anthems, Fight Songs",
-  "topic": "Texas songs everyone knows, include Deep in the Heart of Texas, The Eyes of Texas, The Yellow Rose of Texas and Texas Our Texas",
+  "topic": "Texas songs, include Deep in the Heart of Texas, The Eyes of Texas, The Yellow Rose of Texas and Texas Our Texas",
   "hook": "Deep in the Heart of Texas was written in 1941 by Don Swander and June Hershey.",
   "months": [],
   "lane": "texas",
@@ -4219,7 +4219,7 @@
  },
  {
   "name": "Freeway Names Locals Use",
-  "topic": "Freeway names in Dallas, Fort Worth and Houston, include the Katy, Stemmons, LBJ, the Mixmaster and the Sam Houston Tollway",
+  "topic": "Freeway names in Dallas, Fort Worth and Houston, include the Katy, Stemmons, LBJ, the Mixmaster and Sam Houston Tollway",
   "hook": "Houston's Katy Freeway is up to 26 lanes wide counting its frontage roads.",
   "months": [],
   "lane": "texas",
