@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { HostGenTopicEntry } from "@/components/host/gen";
 import type { IdeaCard } from "@/lib/host/pickTopicIdeas";
 import type { TopicHistoryEntry } from "@/lib/host/topicHistory";
@@ -195,38 +196,56 @@ describe("HostGenTopicEntry · phone fold", () => {
     const input = () => screen.getByPlaceholderText("Pixar Movies");
     const submit = () => fireEvent.click(screen.getByRole("button", { name: /pull 20 questions/i }));
 
-    it("keeps a picked idea after the screen is left and reopened", () => {
+    it("keeps a picked idea after the screen is left and reopened", async () => {
       const onSubmit = vi.fn();
       const props = { themeKey: "house" as const, ideas: [MAVERICKS], draftKey: "draft1", onSubmit };
       const first = render(<HostGenTopicEntry {...props} />);
       fireEvent.click(screen.getByRole("button", { name: /Mavericks/ }));
       first.unmount();
       render(<HostGenTopicEntry {...props} />);
-      expect(input()).toHaveValue("Mavericks");
+      await waitFor(() => expect(input()).toHaveValue("Mavericks"));
       expect(screen.getByRole("button", { name: /Mavericks/ })).toHaveAttribute("aria-pressed", "true");
       expect(screen.getByText(/Questions on:/)).toBeInTheDocument();
       submit();
       expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ name: "Mavericks", topic: MAVERICKS.topic }));
     });
 
-    it("ignores a restored key that is not in the ideas", () => {
+    it("the first render never reads storage, so server and client HTML match", () => {
+      window.sessionStorage.setItem("draft0", "sharks");
+      window.sessionStorage.setItem("draft0:idea", "mav");
+      const html = renderToString(
+        <HostGenTopicEntry
+          themeKey="house"
+          ideas={[{ ...MAVERICKS, name: "sharks" }]}
+          history={[SHARKS]}
+          draftKey="draft0"
+        />,
+      );
+      expect(html).not.toContain("You ran Sharks");
+      expect(html).not.toContain("Picked");
+      expect(html).not.toContain("Questions on:");
+    });
+
+    it("ignores a restored key that is not in the ideas", async () => {
       const onSubmit = vi.fn();
       window.sessionStorage.setItem("draft2", "Mavericks");
       window.sessionStorage.setItem("draft2:idea", "gone");
       render(<HostGenTopicEntry themeKey="house" ideas={[MAVERICKS]} draftKey="draft2" onSubmit={onSubmit} />);
+      await waitFor(() => expect(input()).toHaveValue("Mavericks"));
       expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
       submit();
       expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ name: "Mavericks", topic: "Mavericks" }));
     });
 
-    it("does not restore a pick whose text was edited", () => {
+    it("does not restore a pick whose text was edited", async () => {
       window.sessionStorage.setItem("draft3", "Mavericks!");
       window.sessionStorage.setItem("draft3:idea", "mav");
       render(<HostGenTopicEntry themeKey="house" ideas={[MAVERICKS]} draftKey="draft3" />);
+      await waitFor(() => expect(input()).toHaveValue("Mavericks!"));
       expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
     });
 
-    it("typing a trailing space keeps it picked, and real edits un-pick for good", () => {
+    it("typing a trailing space keeps it picked, and real edits un-pick for good", async () => {
       const props = { themeKey: "house" as const, ideas: [MAVERICKS], draftKey: "draft4" };
       const first = render(<HostGenTopicEntry {...props} />);
       fireEvent.click(screen.getByRole("button", { name: /Mavericks/ }));
@@ -238,6 +257,7 @@ describe("HostGenTopicEntry · phone fold", () => {
       expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
       first.unmount();
       render(<HostGenTopicEntry {...props} />);
+      await waitFor(() => expect(input()).toHaveValue("Mavericks"));
       expect(screen.queryByText(/Questions on:/)).not.toBeInTheDocument();
     });
   });

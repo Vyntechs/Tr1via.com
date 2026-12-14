@@ -11,7 +11,7 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   Display,
@@ -75,24 +75,6 @@ export interface HostGenTopicEntryProps {
   isSubmitting?: boolean;
 }
 
-function restoreTopicDraft(draftKey: string | undefined, fallback: string): string {
-  if (!draftKey || typeof window === "undefined") return fallback;
-  try {
-    return window.sessionStorage.getItem(draftKey) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function restoreIdeaKey(draftKey: string | undefined): string | null {
-  if (!draftKey || typeof window === "undefined") return null;
-  try {
-    return window.sessionStorage.getItem(`${draftKey}:idea`);
-  } catch {
-    return null;
-  }
-}
-
 export function HostGenTopicEntry(props: HostGenTopicEntryProps) {
   const { themeKey, ...rest } = props;
   if (themeKey) {
@@ -120,14 +102,26 @@ function HostGenTopicEntryInner({
 }: Omit<HostGenTopicEntryProps, "themeKey">) {
   const { t } = useTheme();
   const mobile = useMediaQuery("(max-width: 860px)");
-  const [topic, setTopic] = useState(() =>
-    restoreTopicDraft(draftKey, initialTopic),
-  );
+  const [topic, setTopic] = useState(initialTopic);
   const [difficulty, setDifficulty] = useState<DifficultyTarget>(initialDifficulty);
   const [flavor] = useState<string[]>(initialFlavor);
-  const [pickedKey, setPickedKey] = useState<string | null>(() => restoreIdeaKey(draftKey));
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
   const [ideasOpen, setIdeasOpen] = useState(false);
   const [page, setPage] = useState(0);
+
+  // Saved draft and pick come back after mount, so the first render matches
+  // the server HTML (there is no sessionStorage on the server).
+  useEffect(() => {
+    if (!draftKey) return;
+    try {
+      const saved = window.sessionStorage.getItem(draftKey);
+      if (saved !== null) setTopic(saved);
+      setPickedKey(window.sessionStorage.getItem(`${draftKey}:idea`));
+    } catch {
+      // Draft recovery is best-effort and must never block typing.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once on mount
+  }, []);
 
   // A card counts as picked only while the box still holds its name.
   const picked = ideas.find((c) => c.key === pickedKey && c.name === topic.trim()) ?? null;
