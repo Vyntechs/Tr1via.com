@@ -6,6 +6,8 @@
 // explicitly so the design previews still look filled in.
 
 import type { HostGenImageUploadProps, RecentTopic } from "@/components/host/gen";
+import type { IdeaCard } from "@/lib/host/pickTopicIdeas";
+import type { TopicHistoryEntry } from "@/lib/host/topicHistory";
 
 export const DEMO_RECENT_TOPICS: RecentTopic[] = [
   { name: "Pixar Movies", date: "Apr 2", used: true },
@@ -17,6 +19,28 @@ export const DEMO_RECENT_TOPICS: RecentTopic[] = [
   { name: "World Cup", date: "Apr 16" },
   { name: "Cocktails", date: "Apr 9" },
   { name: "Beatles", date: "Mar 26" },
+];
+
+export const DEMO_TOPIC_HISTORY: TopicHistoryEntry[] = [
+  {
+    name: "Pixar Movies",
+    topic: "Pixar Movies",
+    keys: ["pixar movie"],
+    runs: [
+      { date: "Apr 2", playedAt: "2026-04-02T23:00:00Z", percentRight: 64 },
+      { date: "Jan 15", playedAt: "2026-01-15T23:00:00Z", percentRight: 58 },
+    ],
+  },
+];
+
+export const DEMO_TOPIC_IDEAS: IdeaCard[] = [
+  { key: "demo-season", name: "Fireworks", topic: "Fireworks, include the Fourth of July, sparklers and how they work", hook: "Everyone has a story about a loud night.", lane: "calendar", tag: { kind: "season", label: "In season" }, bringBack: false },
+  { key: "demo-back", name: "Pixar Movies", topic: "Pixar Movies", hook: "Your room got 64% right when you ran it on Apr 2.", lane: "back", tag: { kind: "back", label: "Bring back \u00b7 last run Apr 2" }, bringBack: true },
+  { key: "demo-double", name: "Mavericks", topic: "Mavericks, include the Dallas Mavericks, cattle and Mav Mix", hook: "One word, three different answers.", lane: "double", tag: { kind: "lane", label: "Double meaning" }, bringBack: false },
+  { key: "demo-texas", name: "Texas Barbecue", topic: "Texas Barbecue, include brisket, pits and famous joints", hook: "Everyone has a strong opinion.", lane: "texas", tag: { kind: "lane", label: "Texas" }, bringBack: false },
+  { key: "demo-pop", name: "Boy Bands", topic: "Boy Bands, include NSYNC, Backstreet Boys and their biggest hits", hook: "Half the room knows every word.", lane: "popculture", tag: { kind: "lane", label: "Pop culture" }, bringBack: false },
+  { key: "demo-everyday", name: "Breakfast Foods", topic: "Breakfast Foods, include cereal, pancakes and diner classics", hook: "Easy to start, hard to finish.", lane: "everyday", tag: { kind: "lane", label: "Everyday" }, bringBack: false },
+  { key: "demo-extra", name: "Road Trips", topic: "Road Trips, include highways, roadside stops and landmarks", hook: "Shows how well you know the map.", lane: "everyday", tag: { kind: "lane", label: "Everyday" }, bringBack: false },
 ];
 
 export const DEMO_RECENT_PHOTOS: NonNullable<HostGenImageUploadProps["recent"]> = [

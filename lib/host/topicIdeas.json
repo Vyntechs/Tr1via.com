@@ -1,0 +1,4660 @@
+[
+ {
+  "name": "Blue",
+  "topic": "Blue, include the color, Blue Bell ice cream, Blue Man Group, the Blue Jays and blue ribbons",
+  "hook": "Blue Bell began in 1907 as the Brenham Creamery Company and became Blue Bell Creameries in 1930.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Pink",
+  "topic": "Pink, include the singer, Pink Floyd, the Pink Panther, Pepto-Bismol, pink slips and the Pink Ladies",
+  "hook": "The Pink Panther cartoon character first appeared in the title sequence of the 1963 live-action film.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Black",
+  "topic": "The color Black, include Black Sabbath, black belts, black holes, Blackjack, Men in Black and black boxes",
+  "hook": "Black Sabbath's first album came out on Friday the 13th, February 1970.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Panthers",
+  "topic": "Panthers, include the Pink Panther, Black Panther, the Carolina Panthers and the real cat",
+  "hook": "The Carolina Panthers played their first NFL season in 1995.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Wolves",
+  "topic": "Wolves, include real wolves, Teen Wolf, the Timberwolves, Wolverine, Wolf of Wall Street and the Big Bad Wolf",
+  "hook": "Gray wolves were reintroduced to Yellowstone in 1995.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Mustangs",
+  "topic": "Mustangs, include the Ford car, the wild horse, the P-51 fighter plane and the SMU Mustangs",
+  "hook": "The Ford Mustang was introduced on April 17, 1964, at the New York World's Fair.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Cobras",
+  "topic": "Cobras, include the snake, the Shelby Cobra car, Cobra Kai and Cobra Commander from G.I. Joe",
+  "hook": "Carroll Shelby, born in Leesburg, Texas, began building his Ford V8-powered Cobra in March 1962.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bulls",
+  "topic": "Bulls, include the Chicago Bulls, bull riding, Red Bull, Raging Bull, Sitting Bull and a bull market",
+  "hook": "The Chicago Bulls won six NBA titles in the 1990s.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Mavericks",
+  "topic": "Mavericks, include the Dallas Mavericks, Top Gun's Maverick, the Ford Maverick and the unbranded calf",
+  "hook": "The word maverick comes from Samuel Maverick, a San Antonio mayor who refused to brand his cattle.",
+  "months": [],
+  "lane": "double",
+  "star": true
+ },
+ {
+  "name": "Road Runners",
+  "topic": "Road Runners, include the cartoon bird, the Plymouth Road Runner, the real bird and Road Runner Records",
+  "hook": "Plymouth paid Warner Bros. $50,000 for the Road Runner name, then spent another $10,000 building the beep-beep horn.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Python",
+  "topic": "Python, include the snake, Monty Python, the programming language and Burmese pythons in Florida",
+  "hook": "The Python language is named after Monty Python, not the snake.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Hogs",
+  "topic": "Hogs, include pigs, Harley-Davidson, the Arkansas Razorbacks, Hogwarts and a Hog Wild night",
+  "hook": "Harley-Davidson, the Milwaukee motorcycle maker, was founded in 1903.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Spurs",
+  "topic": "Spurs, include the San Antonio Spurs, cowboy spurs, Tottenham Hotspur and bone spurs",
+  "hook": "The Spurs started as the Dallas Chaparrals before moving to San Antonio in 1973.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Thunder",
+  "topic": "Thunder, include the OKC Thunder, Ford Thunderbirds, Days of Thunder, Tropic Thunder and AC/DC's Thunderstruck",
+  "hook": "The Oklahoma City Thunder came from the Seattle SuperSonics moving in 2008.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Blizzard",
+  "topic": "Blizzard, include the Dairy Queen Blizzard, Blizzard Entertainment, the weather and Ozzy's Blizzard of Ozz",
+  "hook": "Dairy Queen introduced the Blizzard in 1985.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Jack",
+  "topic": "Jack, include Jack Daniel's, Jack in the Box, Jack Black, car jacks, jackhammers and Jack Sparrow",
+  "hook": "Jack Daniel's is made in Lynchburg, Tennessee.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Rose",
+  "topic": "Rose, include rose wine, the Rose Bowl, Axl Rose, Pete Rose, Rose from Titanic and the flower",
+  "hook": "Pete Rose's 4,256 hits are the MLB record.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bills",
+  "topic": "Bills, include the Buffalo Bills, dollar bills, a bird's bill, Kill Bill, Wild Bill Hickok and Buffalo Bill",
+  "hook": "The Buffalo Bills lost four straight Super Bowls, after the 1990 through 1993 seasons.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Cash",
+  "topic": "Cash, include Johnny Cash, cash cows, Cash Money Records, Pat Cash and cashing a check",
+  "hook": "Johnny Cash recorded live at Folsom Prison in January 1968.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Paris",
+  "topic": "Paris, include France, Paris Hilton, the movie Paris, Texas, the town of Paris, Texas and plaster of Paris",
+  "hook": "Wim Wenders' Paris, Texas won the Palme d'Or at Cannes in 1984.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Jordan",
+  "topic": "Jordan, include the country, Michael Jordan, the river, Jordan almonds and Jordan Peele",
+  "hook": "The first Air Jordan sneaker went on sale to the public on April 1, 1985.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Georgia",
+  "topic": "Georgia, include the state, the country, Ray Charles' song, Georgia O'Keeffe and the Georgia Bulldogs",
+  "hook": "The country of Georgia's capital is Tbilisi.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Rogers",
+  "topic": "Rogers, include Kenny Rogers, Roy Rogers, Mister Rogers, Will Rogers, Ginger Rogers and Steve Rogers",
+  "hook": "Captain America's civilian identity is Steve Rogers, a frail man the Army rejected for being unfit.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Jones",
+  "topic": "Jones, include Tom Jones, Davy Jones, Indiana Jones, Bridget Jones, George Jones and Jerry Jones",
+  "hook": "Jerry Jones bought the Dallas Cowboys in 1989.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Wayne",
+  "topic": "Wayne, include John Wayne, Bruce Wayne, Wayne Gretzky, Lil Wayne, Wayne's World and Fort Wayne",
+  "hook": "John Wayne was born Marion Morrison.",
+  "months": [],
+  "lane": "double",
+  "star": true
+ },
+ {
+  "name": "Prince",
+  "topic": "Prince, include the singer, royal princes, The Fresh Prince, Prince Charming, Prince Valiant and Prince tennis rackets",
+  "hook": "Prince played the Super Bowl XLI halftime show in a downpour in 2007.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Duke",
+  "topic": "Duke, include Duke University, Duke Ellington, Duke Nukem, the Dukes of Hazzard and the Duke of Earl",
+  "hook": "Duke Ellington's real first name was Edward.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Captains",
+  "topic": "Captains, include Captain Morgan, Captain Kirk, Cap'n Crunch, Captain America, Captain Hook and Captain Planet",
+  "hook": "Captain Morgan rum is named for a real Welsh privateer, Henry Morgan.",
+  "months": [],
+  "lane": "double",
+  "star": true
+ },
+ {
+  "name": "Colonels",
+  "topic": "Colonels, include Colonel Sanders, Colonel Mustard, Colonel Klink, Colonel Tom Parker and Kentucky colonels",
+  "hook": "Colonel Sanders' first name was Harland.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Sheriffs",
+  "topic": "Sheriffs, include Andy Taylor, Woody from Toy Story, the Sheriff of Nottingham, Buford T. Justice and Bob Marley",
+  "hook": "Bob Marley released I Shot the Sheriff in 1973; Eric Clapton's cover on 461 Ocean Boulevard came in 1974.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Lincoln",
+  "topic": "Lincoln, include Abe, the Lincoln car, Lincoln Logs, the Lincoln Tunnel and Lincoln, Nebraska",
+  "hook": "Lincoln Logs were invented around 1916 by John Lloyd Wright, son of architect Frank Lloyd Wright.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Ford",
+  "topic": "Ford, include Henry Ford, Harrison Ford, Gerald Ford, Ford trucks, Tom Ford, Ford's Theatre and river fords",
+  "hook": "Gerald Ford is the only president elected as neither president nor vice president.",
+  "months": [],
+  "lane": "double",
+  "star": true
+ },
+ {
+  "name": "Mars",
+  "topic": "Mars, include the planet, the candy company, Bruno Mars, Marvin the Martian and Mars Attacks!",
+  "hook": "Mars Inc. makes Snickers, M&M's and Milky Way.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Mercury",
+  "topic": "Mercury, include the planet, the element, Freddie Mercury, the Mercury car and the Mercury astronauts",
+  "hook": "Mercury is the only metal that is liquid at standard conditions, but gallium melts in your hand.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Apollo",
+  "topic": "Apollo, include the moon missions, the Greek god, Apollo Creed and the Apollo Theater",
+  "hook": "Apollo 11 landed on the moon on July 20, 1969.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Spam",
+  "topic": "Spam, include the canned meat, junk email, Spamalot, the Monty Python sketch and Hormel",
+  "hook": "Hormel introduced Spam in 1937, and Austin, Minnesota, \"Spam Town USA,\" still makes it.",
+  "months": [],
+  "lane": "double",
+  "star": true
+ },
+ {
+  "name": "Bacon",
+  "topic": "Bacon, include the food, Kevin Bacon, Six Degrees of Separation, Francis Bacon and bacon bits",
+  "hook": "Kevin Bacon starred in Footloose in 1984.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Sugar",
+  "topic": "Sugar, include Sugar Ray the band, Sugar Ray Leonard, Sugar Land, the Sugar Bowl, Sugar Daddy candy and Sugar Hill",
+  "hook": "Sugar Land, Texas sits in Fort Bend County near Houston.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Pop",
+  "topic": "Pop, include soda pop, Pop-Tarts, Iggy Pop, Pop Rocks, Pop Warner football and Funko Pop",
+  "hook": "Post announced a toaster pastry first, so Kellogg's rushed out its own: Pop-Tarts, in 1964.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Chips",
+  "topic": "Chips, include potato chips, poker chips, computer chips, chocolate chips and the TV show CHiPs",
+  "hook": "CHiPs ran on NBC from 1977 to 1983 with Erik Estrada.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Wings",
+  "topic": "Wings, include chicken wings, airplane wings, the Red Wings, Paul McCartney's band and Red Bull's slogan",
+  "hook": "The 1927 war film Wings won the first Academy Award for Best Picture.",
+  "months": [],
+  "lane": "double",
+  "star": true
+ },
+ {
+  "name": "Ranch",
+  "topic": "Ranch, include ranch dressing, working ranches, Southfork Ranch, Skywalker Ranch and the Netflix show The Ranch",
+  "hook": "Southfork Ranch in Parker, Texas, was the Ewing home on Dallas.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Gin",
+  "topic": "Gin, include the spirit, the cotton gin, gin rummy, Gin Blossoms and gin and tonics",
+  "hook": "Eli Whitney patented the cotton gin in 1794.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Porter",
+  "topic": "Porter, include the beer style, Cole Porter, Porter Wagoner, Katherine Anne Porter and hotel porters",
+  "hook": "Porter Wagoner introduced Dolly Parton on his TV show in 1967.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Punch",
+  "topic": "Punch, include fruit punch, boxing punches, Punch-Out, Hawaiian Punch, punch cards and Punch and Judy",
+  "hook": "Mike Tyson's Punch-Out!! hit the NES in North America in October 1987.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Draft",
+  "topic": "Draft, include draft beer, the NFL Draft, the military draft, draft horses and the movie Draft Day",
+  "hook": "The first NFL Draft was held in 1936.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bud",
+  "topic": "Bud, include Budweiser, Bud Light, Bud Abbott, flower buds and taste buds",
+  "hook": "The Budweiser Clydesdales debuted in 1933 to celebrate the end of Prohibition.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Miller",
+  "topic": "Miller, include Miller Lite, Glenn Miller, the Steve Miller Band, Arthur Miller and Henry Miller",
+  "hook": "Glenn Miller disappeared on a flight over the English Channel in December 1944.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Crown",
+  "topic": "Crown, include Crown Royal, the Triple Crown, the Crown Victoria, The Crown and tooth crowns",
+  "hook": "Crown Royal was introduced in 1939 for King George VI's royal tour of Canada.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Queen",
+  "topic": "Queen, include the band, Dairy Queen, chess queens, Queen Latifah, queen-size beds and Queens, New York",
+  "hook": "The first Dairy Queen opened in Joliet, Illinois in 1940.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Penny",
+  "topic": "Penny, include the coin, Penny Lane, Penny Hardaway, J.C. Penney, penny stocks and the Penny Black stamp",
+  "hook": "The Penny Black, issued in 1840, was the world's first adhesive postage stamp.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Buck",
+  "topic": "Buck, include male deer, a dollar, Buck Owens, the Milwaukee Bucks, Buck Rogers and buckshot",
+  "hook": "Buck Owens helped create the Bakersfield sound.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Quarter",
+  "topic": "Quarter, include quarterbacks, quarter horses, the 25-cent coin, the French Quarter and the Quarter Pounder",
+  "hook": "The American Quarter Horse Association is headquartered in Amarillo.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bass",
+  "topic": "Bass, include the fish, the bass guitar, Bass Ale, Bass Pro Shops and Fort Worth's Bass Hall",
+  "hook": "Bass's red triangle was the first trade mark registered under Britain's Act that took effect on 1 January 1876.",
+  "months": [],
+  "lane": "double",
+  "star": true
+ },
+ {
+  "name": "Pearl",
+  "topic": "Pearl, include Pearl Harbor, the gem, Pearl beer, the Black Pearl and Pearl Bailey",
+  "hook": "The attack on Pearl Harbor happened on December 7, 1941.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Diamond",
+  "topic": "Diamond, include Neil Diamond, the Diamondbacks, baseball diamonds, the gem and Diamond Dallas Page",
+  "hook": "The Arizona Diamondbacks won the World Series in 2001, just their fourth season.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Cotton",
+  "topic": "Cotton, include the crop, cotton candy, the Cotton Bowl, Cotton Eye Joe, the Cotton Club and cottonmouths",
+  "hook": "The Cotton Bowl Classic was first played on January 1, 1937, at its namesake stadium in Dallas.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Stone",
+  "topic": "Stone, include the Rolling Stones, Sharon Stone, Oliver Stone, Stone Cold, Stonehenge and the unit of weight",
+  "hook": "A stone is 14 pounds.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Iron",
+  "topic": "Iron, include Iron Man, Iron Maiden, Iron Chef, golf irons, clothes irons and cast iron",
+  "hook": "Iron Maiden formed in London in 1975.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Steel",
+  "topic": "Steel, include Steel Magnolias, the Pittsburgh Steelers, Man of Steel, Danielle Steel and steel guitars",
+  "hook": "Steel Magnolias came out in 1989 and is set in Louisiana.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Rock",
+  "topic": "Rock, include rock music, Alcatraz, Little Rock, rock candy and the Rock of Gibraltar",
+  "hook": "Alcatraz closed as a federal prison in 1963.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Dead",
+  "topic": "Dead, include the Grateful Dead, The Walking Dead, Dead Poets Society, the Dead Sea, Deadwood and Dead Man Walking",
+  "hook": "The Grateful Dead formed in 1965 in Palo Alto.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Hot",
+  "topic": "Hot, include Hot Wheels, hot rods, Hot Pockets, the hot seat, Hot Fuzz and hot tubs",
+  "hook": "Hot Pockets came out in 1983 from Chef America, and Nestle owns the brand today.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Big",
+  "topic": "Big, include Big Mac, Big Ben, Big Bird, Big Tex, the Tom Hanks movie Big and the Big Bang",
+  "hook": "Big Ben is the name of the bell, not the clock tower.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Little",
+  "topic": "Little, include Little Rock, Little Richard, Little Caesars, Little Women, Little League and Little Debbie",
+  "hook": "Little League was founded in Williamsport, Pennsylvania, in 1939 by Carl Stotz.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Dirty",
+  "topic": "Dirty, include Dirty Dancing, Dirty Harry, dirty martinis, Dirty Jobs and the Dirty Dozen",
+  "hook": "Dirty Harry came out in December 1971 with Clint Eastwood in the title role.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Magic",
+  "topic": "Magic, include Magic Johnson, the Orlando Magic, the Magic 8 Ball, Magic: The Gathering and the Magic School Bus",
+  "hook": "Magic Johnson was the first pick in the 1979 NBA Draft.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Shell",
+  "topic": "Shell, include Shell Oil, seashells, shotgun shells, shell games, taco shells and Ninja Turtle shells",
+  "hook": "Shell's logo is a scallop shell.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bell",
+  "topic": "Bell, include Taco Bell, the Liberty Bell, Bell Helicopters, Alexander Graham Bell, Kristen Bell and bell peppers",
+  "hook": "Taco Bell was started by Glen Bell in Downey, California in 1962.",
+  "months": [],
+  "lane": "double",
+  "star": true
+ },
+ {
+  "name": "Dogs",
+  "topic": "Dogs, include hot dogs, Reservoir Dogs, Snoop Dogg, dog days, Dog Day Afternoon and the Dog Star",
+  "hook": "Reservoir Dogs, in 1992, was Quentin Tarantino's directorial debut.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Ducks",
+  "topic": "Ducks, include Donald Duck, Duck Dynasty, Duck Hunt, the Oregon Ducks, the Anaheim Ducks and duct tape",
+  "hook": "Donald Duck debuted in 1934.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Goose",
+  "topic": "Goose, include Top Gun's Goose, Grey Goose, Mother Goose, Goose Island beer and Canada geese",
+  "hook": "Anthony Edwards played Nick \"Goose\" Bradshaw in the 1986 film Top Gun.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Sonic",
+  "topic": "Sonic, include Sonic Drive-In, Sonic the Hedgehog, Sonic Youth, sonic booms and the sonic screwdriver",
+  "hook": "Sonic began in 1953 as the Top Hat Drive-In in Shawnee, Oklahoma.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Rocky",
+  "topic": "Rocky, include Rocky Balboa, the Rocky Mountains, rocky road, Rocky Top and Rocky and Bullwinkle",
+  "hook": "Rocky, the 1976 film, won Best Picture.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Jam",
+  "topic": "Jam, include traffic jams, fruit jam, Space Jam, Pearl Jam, jam bands and jam sessions",
+  "hook": "In Space Jam (1996), Michael Jordan plays himself and Billy West voices Bugs Bunny.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Grand Slam",
+  "topic": "Grand Slam, include tennis, baseball, bridge, golf and the Denny's breakfast",
+  "hook": "Don Budge won the first tennis Grand Slam in 1938.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bowl Games and Rose Parade",
+  "topic": "College football bowl games and the Rose Parade, include sponsors, Texas bowls and how each got its name",
+  "hook": "The Cotton Bowl moved to Arlington in 2010, while the Armed Forces Bowl is played in Fort Worth.",
+  "months": [
+   12,
+   1
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "New Year's Luck Foods",
+  "topic": "New Year's Day luck foods, include black-eyed peas, collard greens, Hoppin' John and pork",
+  "hook": "In the South, eating Hoppin' John with collard greens on New Year's Day is thought to bring luck, and the peas stand for coins.",
+  "months": [
+   12,
+   1
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "New Year's Eve Ball Drop",
+  "topic": "New Year's Eve, include the Times Square ball drop, Guy Lombardo and Auld Lang Syne",
+  "hook": "The first Times Square ball in 1907 was iron and wood with 100 light bulbs.",
+  "months": [
+   12,
+   1
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Exercise Fads",
+  "topic": "Workout fads over the years, include Jazzercise, Tae Bo, Richard Simmons, Thighmaster and Pilates",
+  "hook": "Jazzercise began in 1969, and founder Judi Sheppard Missett used VHS videos to train franchisees from a distance.",
+  "months": [
+   1
+  ],
+  "lane": "calendar",
+  "star": true
+ },
+ {
+  "name": "Diet Fads",
+  "topic": "Diet fads, include Atkins, grapefruit, cabbage soup, SlimFast, Weight Watchers and keto",
+  "hook": "Weight Watchers was conceived by Jean Nidetch, a Queens housewife, in the 1960s.",
+  "months": [
+   1
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "MLK Day and Dr. King",
+  "topic": "Martin Luther King Jr. Day, include his life, the 1963 march and how the holiday was created",
+  "hook": "The holiday was signed in 1983 and first observed in 1986.",
+  "months": [
+   1
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Girl Scout Cookies",
+  "topic": "Girl Scout cookies, include Thin Mints, Samoas, Tagalongs, the two bakers and how they are sold",
+  "hook": "The first known Girl Scout troop cookie sale was by the Mistletoe Troop in Muskogee, Oklahoma, in December 1917.",
+  "months": [
+   1,
+   2
+  ],
+  "lane": "calendar",
+  "star": true
+ },
+ {
+  "name": "Soup",
+  "topic": "Soup, include canned soup, Campbell's, chowders, bisques, ramen and the Soup Nazi",
+  "hook": "Andy Warhol sent 32 canvases to a 1962 Los Angeles show, one for each variety of Campbell's Soup.",
+  "months": [
+   1,
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Citrus",
+  "topic": "Citrus, include Texas Ruby Red grapefruit, oranges, lemons, limes and hybrids like the tangelo",
+  "hook": "Texas named the Texas red grapefruit its official state fruit in 1993.",
+  "months": [
+   1,
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Cedar Fever",
+  "topic": "Allergies and pollen, include Texas cedar fever, ragweed, antihistamine brands and nasal sprays",
+  "hook": "Ashe juniper releases pollen from December to February, and it can set off a severe allergic reaction.",
+  "months": [
+   12,
+   1,
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Famous Playoff Plays",
+  "topic": "Famous NFL playoff plays, include the Hail Mary, Immaculate Reception, The Catch and the Ice Bowl",
+  "hook": "Notre Dame's Elmer Layden called a 1922 play a Hail Mary, but Roger Staubach's 1975 playoff pass made the name stick.",
+  "months": [
+   1
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Chicken Fried Steak",
+  "topic": "Chicken fried steak and Texas comfort food, include cream gravy, Texas toast, meatloaf and casseroles",
+  "hook": "Lamesa, Texas holds an annual Chicken Fried Steak Festival, though its \"birthplace\" claim was a reporter's admitted fiction.",
+  "months": [
+   1,
+   2
+  ],
+  "lane": "calendar",
+  "star": true
+ },
+ {
+  "name": "Super Bowl Halftime Shows",
+  "topic": "Super Bowl halftime shows, include who headlined, the big moments and the marching band years",
+  "hook": "Michael Jackson's 1993 show helped end the era of marching-band halftimes.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Super Bowl Commercials",
+  "topic": "Super Bowl commercials, include Apple 1984, Budweiser Clydesdales, Whassup and the big brands",
+  "hook": "Apple's \"1984\" ad aired nationally just once, during Super Bowl XVIII on January 22, 1984.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Super Bowls in Texas",
+  "topic": "Super Bowls played in Texas, include Houston, Arlington, the teams and the halftime shows",
+  "hook": "Super Bowl XLV in Arlington drew 103,219 in 2011, just short of the Super Bowl record.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Game Day Food",
+  "topic": "Game day snacks, include wings, nachos, queso, jalapeno poppers, seven-layer dip and tailgate foods",
+  "hook": "Buffalo's Anchor Bar says it invented chicken wings there in 1964.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Groundhog Day",
+  "topic": "Groundhog Day, include Punxsutawney Phil, the Bill Murray movie and other weather-predicting animals",
+  "hook": "Punxsutawney Phil has been making forecasts since 1887.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Valentine Candy and Gifts",
+  "topic": "Valentine candy and gifts, include conversation hearts, Whitman's Sampler, roses, Hallmark and Russell Stover",
+  "hook": "Whitman's introduced its Sampler in 1912, the candy industry's first use of cellophane.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Breakup Songs",
+  "topic": "Breakup songs by title and artist, include Taylor Swift, Adele, Alanis Morissette and country heartbreak",
+  "hook": "Taylor Swift's 'We Are Never Ever Getting Back Together' was her first Hot 100 No. 1.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Mardi Gras",
+  "topic": "Mardi Gras, include King Cake, Galveston's celebration, beads, krewes, Fat Tuesday and New Orleans",
+  "hook": "Galveston first held Mardi Gras in 1867, and the Strand still hosts it every year.",
+  "months": [
+   1,
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Faces on US Money",
+  "topic": "Faces on US money, include presidents, Hamilton, Franklin, Sacagawea, coins and what is on the back",
+  "hook": "Hamilton on the ten and Franklin on the hundred: the $10 and $100 are the only bills printed today without a president.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Black History Firsts",
+  "topic": "Black History Month firsts, include Jackie Robinson, Hattie McDaniel, Barbara Jordan and Texas firsts",
+  "hook": "Barbara Jordan was acting governor of Texas for one day in 1972, the first Black woman to serve as a state governor.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Daytona 500",
+  "topic": "Daytona 500, include past winners, Dale Earnhardt, the Great American Race and NASCAR traditions",
+  "hook": "Lee Petty won the first Daytona 500 in 1959, but a photo finish took NASCAR three days to call.",
+  "months": [
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Lunar New Year",
+  "topic": "Lunar New Year, include red envelopes, dragon dances, lanterns, food and the 12 zodiac animals",
+  "hook": "In Chinese zodiac legend, the Jade Emperor held an animal contest, and the rat won the first year of the 12-year cycle.",
+  "months": [
+   1,
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Westminster Dog Show",
+  "topic": "Westminster Dog Show, include Best in Show winners, breed groups and the movie Best in Show",
+  "hook": "Westminster began in 1877, and only the Kentucky Derby and the Kentucky Oaks have been held continuously longer.",
+  "months": [
+   1,
+   2
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Pancakes and Waffles",
+  "topic": "Pancakes and waffles, include IHOP, Waffle House, Shrove Tuesday, syrup and Bisquick",
+  "hook": "Waffle House opened in 1955 in Avondale Estates, Georgia.",
+  "months": [
+   2,
+   3
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Margaritas and Tequila",
+  "topic": "Margaritas and tequila, include the frozen machine, salt rim, Cuervo, Patron and how tequila is made",
+  "hook": "Dallas restaurateur Mariano Martinez built the first frozen margarita machine in 1971.",
+  "months": [
+   2,
+   5
+  ],
+  "lane": "calendar",
+  "star": true
+ },
+ {
+  "name": "March Madness",
+  "topic": "March Madness, include brackets, Cinderella runs, One Shining Moment, upsets and the Final Four",
+  "hook": "H. V. Porter, an Illinois high school sports official, popularized \"March Madness\" in a 1939 essay.",
+  "months": [
+   3
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Six Flags Over Texas",
+  "topic": "Six Flags Over Texas, include the six governments that ruled Texas, the Arlington park and its rides",
+  "hook": "Six Flags Over Texas opened in Arlington in 1961, named for the flags of the six nations that have governed Texas.",
+  "months": [
+   3,
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "St. Patrick's Day",
+  "topic": "St. Patrick's Day, include the Chicago River, shamrocks, corned beef, green beer and the saint himself",
+  "hook": "Chicago's green river began by accident in the early 1960s, when plumbers used dye to trace illegal pollution.",
+  "months": [
+   3
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Guinness and Irish Drinks",
+  "topic": "Guinness and Irish drinks, include Jameson, Baileys, Irish coffee, Bushmills and the nitro pour",
+  "hook": "Arthur Guinness leased his Dublin brewery in 1759 for 9,000 years at 45 pounds a year.",
+  "months": [
+   3
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Daylight Saving Time",
+  "topic": "Daylight saving time, include who invented it, who skips it, and the history of changing clocks",
+  "hook": "The US first adopted daylight saving in 1918, and Arizona and Hawaii still skip it.",
+  "months": [
+   3,
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Spring Break",
+  "topic": "Spring Break, include South Padre Island, Daytona, Where the Boys Are and spring break movies and songs",
+  "hook": "Spring break in Fort Lauderdale began in the mid-1930s, when a Colgate swim coach brought his team for early training.",
+  "months": [
+   3
+  ],
+  "lane": "calendar",
+  "star": true
+ },
+ {
+  "name": "Bluebonnets",
+  "topic": "Texas bluebonnets and wildflowers, include Lady Bird Johnson, Ennis, Indian paintbrush and state flowers",
+  "hook": "The bluebonnet became the Texas state flower in 1901.",
+  "months": [
+   3,
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Rattlesnake Roundups",
+  "topic": "Rattlesnake roundups, include Sweetwater, rattler species, Texas snakebite facts and snake tools",
+  "hook": "Sweetwater, Texas has held its rattlesnake roundup, billed as the world's largest, every March since 1958.",
+  "months": [
+   3
+  ],
+  "lane": "calendar",
+  "star": true
+ },
+ {
+  "name": "Tornadoes",
+  "topic": "Tornadoes, include the Fujita scale, Tornado Alley, the movie Twister and storm chasing",
+  "hook": "Texas has more tornadoes in a typical year than any other state.",
+  "months": [
+   3,
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Easter Candy and Traditions",
+  "topic": "Easter candy and traditions, include Peeps, Cadbury eggs, jelly beans, egg dyeing and the White House Egg Roll",
+  "hook": "The White House Easter Egg Roll began in 1878 under President Rutherford Hayes.",
+  "months": [
+   3,
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Oscar Records",
+  "topic": "Oscar records, include Best Picture winners, most wins, youngest and oldest winners and the envelope mix-up",
+  "hook": "Ben-Hur, Titanic and The Return of the King each won 11 Oscars.",
+  "months": [
+   3
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Texas Weather Words",
+  "topic": "Texas weather words and extremes, include blue norther, gully washer, dry line, hail and state records",
+  "hook": "The Texas record high is 120 degrees, hit at Seymour in 1936 and tied at Monahans in 1994.",
+  "months": [
+   3,
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Crawfish Boils",
+  "topic": "Crawfish and boils, include mudbugs, Cajun seasoning, what goes in a boil and Gulf Coast seafood",
+  "hook": "Crawfish go by crawdads and mudbugs, and a boil adds potatoes and corn.",
+  "months": [
+   3,
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "The Masters",
+  "topic": "The Masters, include green jackets, Amen Corner, pimento cheese sandwiches and Augusta National",
+  "hook": "Masters winners have been handed a green jacket since 1949.",
+  "months": [
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Ballpark Food and Songs",
+  "topic": "Baseball opening day, include ballpark food, the seventh-inning stretch and Take Me Out to the Ball Game",
+  "hook": "'Take Me Out to the Ball Game' came out in 1908 and Cracker Jack is in the lyrics.",
+  "months": [
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Famous Hoaxes",
+  "topic": "April Fools' pranks and famous hoaxes, include the BBC spaghetti harvest, Taco Liberty Bell and War of the Worlds",
+  "hook": "On April Fools' Day 1957, the BBC's Panorama aired a hoax report on a Swiss family harvesting spaghetti from a tree.",
+  "months": [
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Titanic",
+  "topic": "Titanic, include the voyage, Molly Brown, the Carpathia, the 1997 movie and the wreck",
+  "hook": "The Titanic hit an iceberg on April 14, 1912 and sank early on April 15.",
+  "months": [
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "NFL Draft",
+  "topic": "NFL Draft, include first picks, Mr. Irrelevant, famous busts and when Dallas hosted",
+  "hook": "The last pick of the draft has been called Mr. Irrelevant since 1976.",
+  "months": [
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Music Festivals",
+  "topic": "Music festivals, include Austin City Limits, Coachella, Lollapalooza, Bonnaroo and Willie's Picnic",
+  "hook": "Austin City Limits Music Festival has been held in Zilker Park since 2002.",
+  "months": [
+   4,
+   10
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Derby Day",
+  "topic": "Kentucky Derby, include Churchill Downs, mint juleps, the roses, hats and Triple Crown winners",
+  "hook": "The Kentucky Derby has been run every year since 1875.",
+  "months": [
+   5
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Indy 500",
+  "topic": "Indianapolis 500, include milk, the Borg-Warner Trophy, A.J. Foyt, the Brickyard and Texas drivers",
+  "hook": "Indy 500's milk tradition began with Louis Meyer's 1936 win, after a dairy executive saw a photo of him with a bottle.",
+  "months": [
+   5
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Cinco de Mayo and Sept. 16",
+  "topic": "Cinco de Mayo and Mexican Independence Day, include the Battle of Puebla, El Grito and what each date means",
+  "hook": "Cinco de Mayo marks the 1862 Battle of Puebla, not Mexican independence.",
+  "months": [
+   5,
+   9
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Mother's Day",
+  "topic": "Mother's Day, include Anna Jarvis, the 1914 proclamation and famous TV and movie moms",
+  "hook": "Anna Jarvis founded Mother's Day, then grew so sour on its commercialization that she tried to have it rescinded.",
+  "months": [
+   5
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Stanley Cup Traditions",
+  "topic": "Stanley Cup traditions, include the engraving, Lord Stanley, the Cup's trips and Texas hockey",
+  "hook": "The Stanley Cup was commissioned in 1892, first awarded in 1893, and winners' names have been engraved on it since 1924.",
+  "months": [
+   5,
+   6
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Texas Produce Season",
+  "topic": "Texas produce season, include 1015 onions, Stonewall peaches, Poteet strawberries and Pecos cantaloupe",
+  "hook": "The 1015 onion is named for its ideal planting date, October 15.",
+  "months": [
+   5,
+   6
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Hurricanes",
+  "topic": "Hurricanes, include name lists, the Saffir-Simpson scale, the 1900 Galveston storm and hurricane hunters",
+  "hook": "The 1900 Galveston hurricane is still the deadliest natural disaster in US history.",
+  "months": [
+   6,
+   9
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Juneteenth",
+  "topic": "Juneteenth, include Galveston, General Granger, the Texas holiday and the federal holiday",
+  "hook": "Texas was the first state to make Juneteenth a holiday, starting January 1, 1980.",
+  "months": [
+   6
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Sunscreen and Tanning",
+  "topic": "Sunscreen and tanning, include the Coppertone girl, SPF, Banana Boat, Hawaiian Tropic and tanning beds",
+  "hook": "In 1953 an ad agency created the Coppertone girl, a puppy tugging at her swimsuit and showing her tan line.",
+  "months": [
+   6,
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Backyard Games",
+  "topic": "Backyard games, include cornhole, horseshoes, Slip 'N Slide, Frisbee, ladder toss and Wham-O toys",
+  "hook": "Wham-O made the Frisbee, the Hula Hoop and the Slip 'N Slide.",
+  "months": [
+   6,
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Bass Fishing",
+  "topic": "Bass fishing, include Lake Fork, lures, the Bassmaster Classic, state records and Texas lakes",
+  "hook": "Lake Fork, impounded in 1980, holds 15 of the top 20 Texas state record largemouth bass ever caught.",
+  "months": [
+   6,
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Hot Dogs",
+  "topic": "Hot dogs, include Nathan's contest, Chicago style, chili dogs, Coney Island and regional toppings",
+  "hook": "Nathan's Famous holds its hot dog eating contest every July 4 at Coney Island.",
+  "months": [
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Baseball All-Star Game",
+  "topic": "Baseball All-Star Game and Home Run Derby, include the 1933 start, famous moments and Texas hosts",
+  "hook": "The first All-Star Game was played in 1933 at Chicago's Comiskey Park.",
+  "months": [
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Tour de France",
+  "topic": "Tour de France, include the yellow jersey, mountain stages, Lance Armstrong of Plano and famous champions",
+  "hook": "The Tour de France yellow jersey was most likely picked to match the yellow newsprint of the L'Auto newspaper.",
+  "months": [
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "UFOs and Roswell",
+  "topic": "UFOs, include Roswell 1947, the Aurora Texas crash of 1897, Marfa Lights, Area 51 and Project Blue Book",
+  "hook": "Aurora, Texas is known for a purported April 1897 UFO crash, and its cemetery has refused every request to exhume the 'alien'.",
+  "months": [
+   7
+  ],
+  "lane": "calendar",
+  "star": true
+ },
+ {
+  "name": "Frozen Treats",
+  "topic": "Frozen treats, include Slurpee, Popsicle, snow cones, Icee, Dippin' Dots and Dairy Queen Blizzards",
+  "hook": "7-Eleven gives away free Slurpees on July 11 because the date is 7/11.",
+  "months": [
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Roller Coasters",
+  "topic": "Roller coasters, include Coney Island's Cyclone, Six Flags Over Texas rides, Cedar Point and coaster records",
+  "hook": "The Cyclone at Coney Island opened in 1927.",
+  "months": [
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Air Conditioning",
+  "topic": "Air conditioning and keeping cool, include Willis Carrier, window units, swamp coolers and Texas ice houses",
+  "hook": "Willis Carrier designed the first modern air conditioner in 1902, for a Brooklyn printing firm.",
+  "months": [
+   7,
+   8
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Tomatoes",
+  "topic": "Tomatoes, include heirlooms, ketchup, canned tomato brands, fruit versus vegetable and Texas tomatoes",
+  "hook": "The Supreme Court ruled in 1893 that a tomato counts as a vegetable for tariffs.",
+  "months": [
+   7,
+   8
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Drive-In Theaters",
+  "topic": "Drive-in theaters, include the first one, speakers, double features, Texas drive-ins and snack bars",
+  "hook": "Richard Hollingshead of Camden, New Jersey, patented the drive-in theater, which opened in Pennsauken on June 6, 1933.",
+  "months": [
+   7,
+   8
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Kids' Summer Drinks",
+  "topic": "Kool-Aid and kids' drinks, include Capri-Sun, Hi-C, Tang, Sunny D and the Kool-Aid Man",
+  "hook": "Kool-Aid was invented in Hastings, Nebraska, in 1927, now its official soft drink.",
+  "months": [
+   7,
+   8
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Friday Night Lights",
+  "topic": "Friday Night Lights, include the book, Odessa Permian, the movie, the TV show and Texas high school football",
+  "hook": "Friday Night Lights, the 1990 book by Buzz Bissinger, followed Odessa Permian in 1988.",
+  "months": [
+   8,
+   9
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Hatch Chiles and Peppers",
+  "topic": "Hatch chiles and hot peppers, include the Scoville scale, jalapeno, Carolina Reaper and chile roasting",
+  "hook": "Wilbur Scoville created the heat scale for peppers in 1912.",
+  "months": [
+   8,
+   9
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "TV and Movie Schools",
+  "topic": "TV and movie high schools and teachers, include Bayside, Rydell, Welcome Back Kotter and Abbott Elementary",
+  "hook": "Welcome Back, Kotter, which debuted in 1975, gave John Travolta his breakthrough role as Vinnie Barbarino.",
+  "months": [
+   8,
+   9
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "How NFL Teams Got Names",
+  "topic": "How NFL teams got their names, include the Packers, Cowboys, Texans, Steelers and Jets",
+  "hook": "The Green Bay Packers were named for the Indian Packing Company that funded them.",
+  "months": [
+   8,
+   9
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "State Fair of Texas",
+  "topic": "State Fair of Texas, include Big Tex, Fletcher's Corny Dogs, fried food contests, Fair Park and the Texas-OU game",
+  "hook": "Fletcher's Corny Dogs have been a State Fair of Texas star for more than 80 years.",
+  "months": [
+   9,
+   10
+  ],
+  "lane": "calendar",
+  "star": true
+ },
+ {
+  "name": "Oktoberfest and Wurstfest",
+  "topic": "Oktoberfest and German Texas, include Munich, New Braunfels, Wurstfest, polka and German beer",
+  "hook": "The first Oktoberfest in 1810 celebrated the wedding of Bavaria's Crown Prince Ludwig.",
+  "months": [
+   9,
+   10
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Pumpkin Spice",
+  "topic": "Pumpkin spice and fall flavors, include Starbucks, the spice blend and pumpkin spice products",
+  "hook": "Starbucks launched the Pumpkin Spice Latte in 2003.",
+  "months": [
+   9,
+   10
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Must See TV",
+  "topic": "NBC's Must See TV Thursdays, include Cheers, Seinfeld, Friends, ER and The Cosby Show",
+  "hook": "NBC's 1990s Must See TV Thursdays included Seinfeld, Friends and ER.",
+  "months": [
+   9,
+   10
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Texas College Traditions",
+  "topic": "Texas college football traditions, include Aggie 12th Man, Bevo, Smokey the Cannon, Masked Rider and Hook 'em",
+  "hook": "Texas A&M's 12th Man tradition began in 1922 when E. King Gill stood ready.",
+  "months": [
+   10,
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Rivalry Trophies",
+  "topic": "College football rivalry trophies, include the Golden Hat, Iron Skillet, Old Oaken Bucket and Little Brown Jug",
+  "hook": "The Red River Rivalry has been played in Dallas since 1929.",
+  "months": [
+   10,
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Baseball Curses",
+  "topic": "Baseball curses and droughts, include the Bambino, Billy Goat, Black Sox and the Cubs' 2016 title",
+  "hook": "The Chicago Cubs went 108 years between World Series titles, ending in 2016.",
+  "months": [
+   10
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Day of the Dead",
+  "topic": "Day of the Dead, include ofrendas, marigolds, pan de muerto, sugar skulls and how Texas celebrates",
+  "hook": "Day of the Dead is celebrated November 1 and 2 and is not Mexican Halloween.",
+  "months": [
+   10,
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Halloween Candy",
+  "topic": "Halloween candy, include candy corn, Reese's, fun-size bars, Snickers, Tootsie Rolls and candy brand history",
+  "hook": "Candy corn is credited to George Renninger, a Philadelphia candymaker, in the 1880s.",
+  "months": [
+   10
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Military Branch Birthdays",
+  "topic": "Military branches, include birthdays, mottos, Tun Tavern, the Coast Guard and the Space Force",
+  "hook": "Tradition says Marines first recruited at Philly's Tun Tavern; Congress ordered two battalions raised on November 10, 1775.",
+  "months": [
+   10,
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Texas Bats",
+  "topic": "Texas bats, include the Congress Avenue Bridge, Bracken Cave, bat species and myths",
+  "hook": "Austin's Congress Avenue Bridge shelters the world's largest urban bat colony.",
+  "months": [
+   8,
+   10
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Dallas, November 22, 1963",
+  "topic": "Dallas on November 22, 1963, include Dealey Plaza, the Book Depository, Parkland, Jack Ruby and the Sixth Floor Museum",
+  "hook": "The Sixth Floor Museum at Dealey Plaza is housed in the old Texas School Book Depository.",
+  "months": [
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Airlines Past and Present",
+  "topic": "Airlines, include American in Fort Worth, Southwest, Braniff, Pan Am, TWA and holiday travel",
+  "hook": "Southwest began flying in 1971 between Dallas, Houston and San Antonio.",
+  "months": [
+   11,
+   12
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Holiday Commercials",
+  "topic": "Holiday commercials, include Coca-Cola's Santa, polar bears, Budweiser Clydesdales and department store ads",
+  "hook": "Haddon Sundblom painted Coca-Cola's Santa starting in 1931.",
+  "months": [
+   11,
+   12
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Holiday Drinks",
+  "topic": "Eggnog and holiday drinks, include mulled wine, wassail, Tom and Jerry, Irish coffee and the Eggnog Riot",
+  "hook": "An eggnog riot at West Point in 1826 followed a Christmas drinking party.",
+  "months": [
+   12
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Tamales and Las Posadas",
+  "topic": "Tamales and Hispanic Christmas traditions, include Las Posadas, pinatas, champurrado and buñuelos",
+  "hook": "Las Posadas is celebrated over nine nights from December 16 to 24.",
+  "months": [
+   12
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Whataburger",
+  "topic": "Whataburger, include the menu, the orange and white stripes, the sauces and the first location",
+  "hook": "Harmon Dobson opened the first Whataburger stand in Corpus Christi in 1950.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Blue Bell Ice Cream",
+  "topic": "Blue Bell Ice Cream, include the flavors, Brenham, the cows and the recall",
+  "hook": "By 1997, Blue Bell's Homemade Vanilla was America's top-selling single flavor.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "H-E-B",
+  "topic": "H-E-B, include the founder, Central Market, the store brands and the Texas towns it grew up in",
+  "hook": "H-E-B grew from a Kerrville grocery that Florence Butt started in 1905.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Texas Barbecue",
+  "topic": "Texas barbecue, include the big joints, the cities that claim it, the meats and the sides",
+  "hook": "Texas lawmakers named Lockhart the Barbecue Capital of Texas in 1999.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Potluck Dishes",
+  "topic": "Texas church potluck and covered-dish foods, include King Ranch chicken, sheet cake, Frito pie and Texas caviar",
+  "hook": "Ro-Tel tomatoes and chiles were born in Elsa, Texas, in 1943.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Drinks",
+  "topic": "Texas drinks, include Ranch Water, Big Red, Topo Chico, the Mexican martini and the frozen margarita",
+  "hook": "Topo Chico has been bottled in Monterrey, Mexico since 1895, yet it is a staple ingredient of Texas's ranch water cocktail.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Official Texas State Things",
+  "topic": "Official Texas state symbols, include the state dish, pepper, flower, bird, dog, pie and small mammal",
+  "hook": "Texas made the jalapeno its official state pepper in 1995.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "The Alamo",
+  "topic": "The Alamo, include the people, the siege, the movies and what the mission looks like today",
+  "hook": "The Alamo siege lasted 13 days and ended on March 6, 1836.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "The Republic of Texas",
+  "topic": "The Republic of Texas, include Sam Houston, San Jacinto, Santa Anna, the capitals and the six flags",
+  "hook": "Texas was its own country for nearly ten years, from 1836 to 1846.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Ranger Lawmen",
+  "topic": "The Texas Rangers lawmen, not the baseball team, include Frank Hamer, Hall of Fame stories and the Colt Walker",
+  "hook": "Stephen F. Austin hired the first ten Rangers in 1823, long before Texas was a state.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Bonnie and Clyde",
+  "topic": "Bonnie and Clyde, include the gang, the car, the movie, Dallas and the ambush",
+  "hook": "Bonnie and Clyde's families both settled in West Dallas, and the pair were ambushed and killed in Louisiana on May 23, 1934.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Texas Outlaws, Gunfighters",
+  "topic": "Texas outlaws and gunfighters, include John Wesley Hardin, Sam Bass, Belle Starr and Fort Worth shootouts",
+  "hook": "John Wesley Hardin was shot from behind, in the head, in an El Paso saloon in 1895.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Big Ranches, Cattle Drives",
+  "topic": "Big Texas ranches and cattle drives, include King Ranch, the XIT, the Four Sixes and the Chisholm Trail",
+  "hook": "Texas paid for its Capitol with about three million acres that became the XIT Ranch.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Cowboy Gear and Lingo",
+  "topic": "Cowboy gear and ranch lingo, include chaps, spurs, remuda, chuck wagon, branding and cattle terms",
+  "hook": "Charles Goodnight invented the chuckwagon on his 1866 cattle drive with Oliver Loving.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Boot and Hat Makers",
+  "topic": "Western boot and hat makers, include Justin, Tony Lama, Lucchese, Resistol and Stetson hat shapes",
+  "hook": "H.J. Justin started repairing boots in Spanish Fort, Texas, and Justin Boots dates its founding to 1879.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Rodeo Events and Terms",
+  "topic": "Rodeo events and terms, include bull riding, barrel racing, tie-down roping, steer wrestling and scoring",
+  "hook": "A bull rider has to stay on for eight seconds to get a score.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Rodeos and Stock Shows",
+  "topic": "Big Texas rodeos and stock shows, include Fort Worth, Houston, San Antonio, Mesquite and the livestock auctions",
+  "hook": "The Fort Worth Stock Show and Rodeo has run since 1896.",
+  "months": [
+   1,
+   2,
+   3
+  ],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Bull Riding Legends",
+  "topic": "Bull riding legends and famous bulls, include the PBR, Lane Frost, Tuff Hedeman and Bodacious",
+  "hook": "Tuff Hedeman was one of the 20 bull riders who founded the PBR in 1992.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Spindletop and the Oil Boom",
+  "topic": "The Texas oil boom, include Spindletop, wildcatters, East Texas, Dad Joiner and the oil companies it built",
+  "hook": "The Spindletop gusher near Beaumont blew in on January 10, 1901.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Oilfield Lingo and Jobs",
+  "topic": "Oilfield words and jobs, include roughneck, wildcatter, pumpjack, derrick, Permian Basin and the Railroad Commission",
+  "hook": "The Texas Railroad Commission regulates oil and gas, not railroads.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Tycoons",
+  "topic": "Texas tycoons and big fortunes, include Howard Hughes, H.L. Hunt, Mary Kay, T. Boone Pickens and Stanley Marcus",
+  "hook": "Mary Kay Ash launched her cosmetics company in Dallas in 1963.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Invented in Texas",
+  "topic": "Things invented in Texas, include the frozen margarita machine, Fritos, Dr Pepper, the corny dog and the microchip",
+  "hook": "Fritos began in 1932 when a San Antonio man answered a newspaper ad selling a corn chip recipe.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Texas Instruments",
+  "topic": "Texas Instruments, include the calculators, the integrated circuit, Speak & Spell and the Dallas company",
+  "hook": "Jack Kilby of Texas Instruments built the first working integrated circuit in 1958.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Stores, Tech Born in Texas",
+  "topic": "Stores and tech companies that started in Texas, include Whole Foods, Dell, Compaq, GameStop and Dave & Buster's",
+  "hook": "Whole Foods began in Austin in 1980, when SaferWay merged with the Clarksville Natural Grocery.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Neiman Marcus",
+  "topic": "Neiman Marcus, include Stanley Marcus, the Christmas Book, His and Her gifts and the Dallas flagship",
+  "hook": "Neiman Marcus was founded in Dallas in 1907 and launched its \"His and Her\" gifts in its famous Christmas Book.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "The TV Show Dallas",
+  "topic": "The TV show Dallas, include J.R., Southfork, who shot J.R., the cast and the spin-offs",
+  "hook": "The Who Shot J.R. reveal in November 1980 drew about 83 million viewers.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "King of the Hill",
+  "topic": "King of the Hill, include Hank, Boomhauer, Arlen, propane and Mike Judge",
+  "hook": "Mike Judge voices both Hank Hill and Boomhauer.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Texas Chainsaw Massacre",
+  "topic": "The Texas Chain Saw Massacre, include the 1974 film, Leatherface, the sequels and where it was filmed",
+  "hook": "Leatherface drew on Wisconsin killer Ed Gein, though the film is set in Texas.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Lonesome Dove",
+  "topic": "Lonesome Dove, include the book, the miniseries, the characters and Larry McMurtry",
+  "hook": "Larry McMurtry's Lonesome Dove won the 1986 Pulitzer Prize for Fiction.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Actors Born in Texas",
+  "topic": "Actors born in Texas, include McConaughey, Swayze, Owen Wilson, Tommy Lee Jones and Jamie Foxx",
+  "hook": "Matthew McConaughey was born in Uvalde and Owen Wilson in Dallas.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Matthew McConaughey",
+  "topic": "Matthew McConaughey, include Dazed and Confused, Dallas Buyers Club, the Lincoln ads and his Texas ties",
+  "hook": "Matthew McConaughey won the lead actor Oscar in 2014 for Dallas Buyers Club.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Singers Who Grew Up in Texas",
+  "topic": "Singers who grew up in Texas, include Kelly Clarkson, Beyonce, Janis Joplin, Roy Orbison and Norah Jones",
+  "hook": "Kelly Clarkson, from Burleson, won the first American Idol in 2002.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Tex Avery",
+  "topic": "Tex Avery, include Bugs Bunny, Daffy Duck, Droopy and the Looney Tunes cartoons he shaped",
+  "hook": "Tex Avery directed A Wild Hare, released July 27, 1940, which Warner Bros. counts as the first official Bugs Bunny cartoon.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Barney and Friends",
+  "topic": "Barney and Friends, include the characters, the songs, the Dallas studio and the PBS years",
+  "hook": "Barney & Friends, created by former teacher Sheryl Leach, started as a 1987 idea and ran 1992 to 2010.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "George Strait",
+  "topic": "George Strait, include his hits, the ranch, the movie Pure Country and his stadium tours",
+  "hook": "George Strait was born in Poteet, Texas, home of the Poteet Strawberry Festival.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Selena and Tejano Music",
+  "topic": "Selena and Tejano music, include her hits, the movie, conjunto, the accordion and Tejano stars",
+  "hook": "Selena Quintanilla was born in Lake Jackson, Texas, in 1971.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Blues Players",
+  "topic": "Texas blues players, include T-Bone Walker, Lightnin' Hopkins, Blind Lemon Jefferson and Freddie King",
+  "hook": "T-Bone Walker, born in Linden, Texas, helped bring the electric guitar to the blues.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Stevie Ray Vaughan",
+  "topic": "Stevie Ray Vaughan, include his albums, his Dallas roots, his brother Jimmie and Double Trouble",
+  "hook": "Stevie Ray Vaughan's debut album, Texas Flood, came out in 1983.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "ZZ Top",
+  "topic": "ZZ Top, include the beards, the cars, the videos, La Grange and the band members",
+  "hook": "ZZ Top drummer Frank Beard was long known as the only member of the band without a beard.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Buddy Holly and Lubbock",
+  "topic": "Buddy Holly and Lubbock, include the Crickets, his hits, the plane crash and Lubbock musicians",
+  "hook": "Buddy Holly was born in Lubbock in 1936 and died in a plane crash on February 3, 1959.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Songs Named for Texas Places",
+  "topic": "Songs with Texas places in the title, include El Paso, Galveston, Amarillo by Morning, Luckenbach and San Antonio Rose",
+  "hook": "Marty Robbins' 'El Paso' hit No. 1 on the pop chart in 1960.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Outlaw Country",
+  "topic": "Outlaw country, include Waylon, Willie, Jessi Colter, Kris Kristofferson and the 1976 album Wanted: The Outlaws",
+  "hook": "The 1976 album Wanted: The Outlaws became the first platinum country album.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Honky Tonk Legends",
+  "topic": "Texas honky tonk legends, include Lefty Frizzell, George Jones, Ernest Tubb, Ray Price and Moe Bandy",
+  "hook": "Lefty Frizzell's debut single, 'If You've Got the Money (I've Got the Time),' rose to number one in 1950.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Women of Country",
+  "topic": "Women of Texas country, include The Chicks, Miranda Lambert, Kacey Musgraves, Tanya Tucker and Lee Ann Womack",
+  "hook": "The Dixie Chicks won five Grammys in 2007, including Album of the Year for Taking the Long Way.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Kenny Rogers",
+  "topic": "Kenny Rogers, include The Gambler, Islands in the Stream, Lucille, his Houston roots and the chicken restaurants",
+  "hook": "Kenny Rogers was born in Houston and co-founded the Kenny Rogers Roasters restaurant chain.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Country Music Nicknames",
+  "topic": "Country music nicknames, include The Possum, The Hag, The Silver Fox, The Man in Black and King of Country",
+  "hook": "Charlie Rich, nicknamed the Silver Fox, topped the pop and country charts in 1973 with 'Behind Closed Doors.'",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Country Duets",
+  "topic": "Country duets, include Islands in the Stream, Jackson, Does He Love You and famous pairs",
+  "hook": "Kenny Rogers and Dolly Parton's number-one 'Islands in the Stream' was written by the Bee Gees.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Line Dances and Two-Step",
+  "topic": "Country line dances and the Texas two-step, include Cotton Eye Joe, Boot Scootin' Boogie and the dance hall songs",
+  "hook": "Rednex's 'Cotton Eye Joe' was a 1994 hit from a Swedish group.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Music Venues",
+  "topic": "Texas music venues, include honky tonks, dance halls, Billy Bob's, Gruene Hall, Gilley's and Armadillo World HQ",
+  "hook": "Gruene Hall, built in 1878 in Gruene, now part of New Braunfels, bills itself as Texas' oldest continually run dance hall.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Hold 'Em",
+  "topic": "Texas Hold 'Em, include hand rankings, Doyle Brunson, the World Series of Poker and poker slang",
+  "hook": "Doyle Brunson, from Longworth, won the World Series of Poker main event in 1976 and 1977.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "George Foreman",
+  "topic": "George Foreman, include his title fights, the Rumble in the Jungle, his comeback and the grill",
+  "hook": "At 45, George Foreman won back the heavyweight title in 1994 by knocking out 26-year-old Michael Moorer.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Pro Wrestling",
+  "topic": "Texas pro wrestling, include World Class Championship Wrestling, the Von Erichs, the Funks and Texas-born stars",
+  "hook": "World Class Championship Wrestling held most of its Dallas events at the famed Sportatorium.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Golfers",
+  "topic": "Texas golfers, include Ben Hogan, Byron Nelson, Lee Trevino, Jordan Spieth and the Colonial",
+  "hook": "Ben Hogan won golf's Triple Crown in 1953 with the Masters, the U.S. Open and the Open Championship.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Nolan Ryan",
+  "topic": "Nolan Ryan, include his no-hitters, strikeouts, teams, Alvin roots and Rangers ownership",
+  "hook": "Nolan Ryan threw seven no-hitters, the most in major league history.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Dallas Cowboys History",
+  "topic": "The Dallas Cowboys from Tom Landry to Jerry Jones, include coaches, Super Bowls, the Triplets and the Doomsday Defense",
+  "hook": "Tom Landry coached the Cowboys for 29 seasons, from 1960 to 1988.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Cowboys Cheerleaders",
+  "topic": "The Dallas Cowboys Cheerleaders, include the 1972 look, the TV movies, the reality show and the auditions",
+  "hook": "A 1979 TV movie about the Dallas Cowboys Cheerleaders drew a 48% share of the national television audience.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Houston Oilers",
+  "topic": "The Houston Oilers, include Earl Campbell, Bum Phillips, Warren Moon, Luv Ya Blue and the move to Tennessee",
+  "hook": "The Houston Oilers (1960-1996) became the Tennessee Oilers in 1997 and the Tennessee Titans in 1999.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Houston Astros",
+  "topic": "The Houston Astros, include the Colt .45s, the Astrodome years, the Killer Bs, Nolan Ryan and the rainbow jerseys",
+  "hook": "Houston's baseball team started as the Colt .45s in 1962 and became the Astros, short for Astronauts, three years later.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "The Astrodome",
+  "topic": "The Astrodome, include AstroTurf, Judge Roy Hofheinz, Battle of the Sexes, concerts and the teams that played there",
+  "hook": "In 1973, 29-year-old Billie Jean King beat 55-year-old Bobby Riggs in three sets at the Astrodome.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Sports Nicknames",
+  "topic": "Texas sports nicknames, include Phi Slama Jama, Doomsday Defense, Clutch City, Cowtown and Space City",
+  "hook": "Phi Slama Jama was the nickname for the University of Houston Cougars' basketball teams from 1981 to 1984.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Longhorns Football",
+  "topic": "Texas Longhorns football, include Darrell Royal, Earl Campbell, Vince Young, the Rose Bowl and the Red River Rivalry",
+  "hook": "Vince Young's fourth-down touchdown run gave Texas a 41-38 Rose Bowl win over USC and its first consensus title since 1969.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "The Southwest Conference",
+  "topic": "The old Southwest Conference, include the teams, rivalry trophies, SMU's death penalty and how it ended",
+  "hook": "The 1995 Bayou Bucket Classic was the last football game in Southwest Conference history.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas High School Mascots",
+  "topic": "Texas high school mascots, include Cleburne, Burleson, Aledo, Odessa Permian and Texas towns with unusual mascots",
+  "hook": "Cleburne High School's mascot is the Yellow Jacket.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Minor League Teams",
+  "topic": "Texas minor league baseball, include the Sod Poodles, RockHounds, RoughRiders, Hooks and Missions and their mascots",
+  "hook": "Amarillo's minor league team is the Sod Poodles, named for prairie dogs.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Carroll Shelby and A.J. Foyt",
+  "topic": "Carroll Shelby and A.J. Foyt, include the Cobra, Le Mans, the Indy 500, Shelby Mustangs and Texas racing",
+  "hook": "Carroll Shelby's poultry farm went bankrupt in 1952, and in 1959 he won the 24 Hours of Le Mans.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Pickup Trucks",
+  "topic": "Pickup trucks, include the F-150, Silverado, Ram, the Tundra built in San Antonio, the Ranchero and El Camino",
+  "hook": "Toyota builds the Tundra in San Antonio.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "FFA and 4-H",
+  "topic": "FFA and 4-H, include the creeds, the blue jackets, livestock shows, showmanship and county fairs",
+  "hook": "4-H stands for head, heart, hands and health.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Texas Critters",
+  "topic": "Texas critters, include armadillos, bats, horned lizards, rattlesnakes, javelinas and fire ants",
+  "hook": "A nine-banded armadillo's litter is identical quadruplets, all split from one embryo.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Natural Wonders",
+  "topic": "Texas natural wonders, include Enchanted Rock, Palo Duro Canyon, Big Bend, Guadalupe Peak and the caves",
+  "hook": "Enchanted Rock, a pink granite mountain north of Fredericksburg, creaks and groans as the rock contracts at night.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Funny Texas Town Names",
+  "topic": "Texas towns with odd names, include Earth, Happy, Cut and Shoot, Muleshoe, Dime Box and Ding Dong",
+  "hook": "Cut and Shoot, Texas, got its name from a scared boy who said he would 'cut around the corner and shoot through the bushes.'",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Texas Town Pronunciations",
+  "topic": "How to say Texas town names, include Palestine, Manchaca, Boerne, Mexia, Waxahachie and Bexar",
+  "hook": "Palestine, Texas, is said PAL-ist-een, and Manchaca is said MAN-shak.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "How Texas Towns Got Names",
+  "topic": "Where Texas town and city names come from, include Houston, Amarillo, Paris, Athens, Odessa and Dallas",
+  "hook": "Paris, Texas, put a giant red cowboy hat on its 65-foot Eiffel Tower replica in 1998.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Counties",
+  "topic": "Texas counties, include the biggest, smallest, oldest, odd names and the county seats",
+  "hook": "Texas has 254 counties, more than any other state.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas City Nicknames",
+  "topic": "Texas city nicknames, include Cowtown, Space City, Alamo City, Big D, Bayou City and the Rio Grande Valley",
+  "hook": "Houston's one official nickname is 'Space City,' for its role in space exploration.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Area Codes",
+  "topic": "Texas area codes, include 214, 817, 713, 210, 512, 915 and 806, which city has which and when overlays came",
+  "hook": "Fort Worth's area code 817 was created in 1953, mostly from 915, one of the original 1947 area codes.",
+  "months": [],
+  "lane": "texas",
+  "star": true
+ },
+ {
+  "name": "Amarillo and the Panhandle",
+  "topic": "Amarillo and the Texas Panhandle, include Cadillac Ranch, the Big Texan, Palo Duro Canyon and Route 66",
+  "hook": "The Big Texan Steak Ranch's 72-ounce steak meal is free if you eat it all in an hour or less.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Big Bend and Marfa",
+  "topic": "Big Bend and Marfa, include the Marfa Lights, Prada Marfa, the movie Giant, Terlingua and the national park",
+  "hook": "The movie Giant, with James Dean, was filmed around Marfa in 1955.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Galveston",
+  "topic": "Galveston, include the 1900 storm, the seawall, the Strand, Pleasure Pier and Jean Lafitte",
+  "hook": "After the 1900 hurricane, the man behind Robert's Rules of Order helped plan raising Galveston behind a 17-foot seawall.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Fort Worth Beyond Stockyards",
+  "topic": "Fort Worth beyond the Stockyards, include Sundance Square, the Kimbell, Colonial, Hell's Half Acre and Will Rogers",
+  "hook": "In December 1900 Butch Cassidy and four partners posed in Fort Worth for the famous 'Fort Worth Five' photograph.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Waco",
+  "topic": "Waco, include Dr Pepper, Big Red, Baylor, Magnolia and the suspension bridge",
+  "hook": "Pharmacist Charles Alderton created Dr Pepper in Waco, Texas, and the name was first used commercially in 1885.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Ghost Towns",
+  "topic": "Texas ghost towns and lost towns, include Indianola, Terlingua, Thurber and towns wiped out by storms",
+  "hook": "Indianola was Texas' second busiest port until hurricanes wiped it out in 1875 and 1886.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Frontier Forts of Texas",
+  "topic": "Frontier forts of Texas, include Fort Davis, Fort Concho, Fort Griffin, the Buffalo Soldiers and Fort Worth's start",
+  "hook": "Fort Worth began as a military outpost in 1849.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Comanche and Quanah Parker",
+  "topic": "The Comanche in Texas, include Quanah Parker, Cynthia Ann Parker, Comancheria and the Red River War",
+  "hook": "Quanah Parker led the Kwahadi Comanche into Fort Sill in 1875, ending their free life on the plains.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Sayings",
+  "topic": "Texas sayings and slang, include all hat and no cattle, fixin' to, bless your heart and madder than a wet hen",
+  "hook": "All hat and no cattle means big talk with nothing behind it.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Prison Rodeo",
+  "topic": "The Texas Prison Rodeo and Huntsville, include the Walls Unit, Big Sam, Sam Houston State and the rodeo",
+  "hook": "The Texas Prison Rodeo ran in Huntsville from 1931 to 1986.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Roy Bean and Tall Tales",
+  "topic": "Judge Roy Bean and Texas tall tales, include Langtry, Pecos Bill, Slue-Foot Sue and Bigfoot Wallace",
+  "hook": "Judge Roy Bean called himself 'the Only Law West of the Pecos' and held court in his own saloon.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Seinfeld",
+  "topic": "Seinfeld, include the characters, the famous episodes and the finale",
+  "hook": "The 1998 Seinfeld finale pulled in about 76 million viewers.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "The Golden Girls",
+  "topic": "The Golden Girls, include the cast, the house and the cheesecake",
+  "hook": "Estelle Getty, who played Sophia, was a year younger than Bea Arthur, her TV daughter.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "TV Theme Songs",
+  "topic": "TV theme songs, name the show or the singer, include sitcoms and cop shows",
+  "hook": "Bob Denver pushed the studio to change Gilligan's Island's theme in season two to name the Professor and Mary Ann.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "TV Spin-offs",
+  "topic": "TV spin-offs, shows that came out of other shows, include Frasier and Mork and Mindy",
+  "hook": "Frasier ran 11 seasons, the same as Cheers, the show it spun out of.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Recast Characters",
+  "topic": "TV and movie characters played by more than one actor, include the two Darrins on Bewitched",
+  "hook": "Bewitched had two Darrins: Dick York, then Dick Sargent starting in 1969.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Jumped the Shark",
+  "topic": "TV shows that jumped the shark, include Happy Days, cousin Oliver and new babies",
+  "hook": "Jon Hein coined 'jumping the shark' in 1985 from a 1977 Happy Days episode where Fonzie jumps a live shark on water skis.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "TV Cliffhangers",
+  "topic": "TV cliffhangers and shock endings, include Who shot J.R. and the Newhart finale",
+  "hook": "Newhart ended in 1990 with its star waking up as Dr. Bob Hartley from his old show: it was all a dream.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Biggest TV Finales",
+  "topic": "Most-watched TV series finales, include M*A*S*H, Cheers, Friends and The Fugitive",
+  "hook": "The M*A*S*H finale, which aired February 28, 1983, drew 105.97 million viewers in the United States.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Shows Brought Back",
+  "topic": "TV shows that were cancelled and then brought back, include Family Guy and Arrested Development",
+  "hook": "Family Guy's 2002 cancellation was reversed in 2004 after strong DVD sales, and new episodes returned in 2005.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Soap Operas",
+  "topic": "Daytime soap operas, include the long runners, the famous weddings and the actors who started there",
+  "hook": "Guiding Light started as a radio serial in 1937 and ended on TV in 2009, the longest-running American soap opera.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "TV Chefs",
+  "topic": "TV chefs and cooking shows, include Julia Child, Emeril, Bobby Flay and Guy Fieri",
+  "hook": "Julia Child's The French Chef premiered in 1963 on WGBH, the public TV station in Boston.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Mister Rogers",
+  "topic": "Mister Rogers' Neighborhood, include the songs, the cast and the trolley",
+  "hook": "Mister Rogers' Neighborhood went national in 1968, and its last new episodes aired in 2001.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Schoolhouse Rock",
+  "topic": "Schoolhouse Rock cartoons, include the song titles and what each one taught",
+  "hook": "Schoolhouse Rock! began on ABC's Saturday morning lineup on January 6, 1973.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "The Twilight Zone",
+  "topic": "The Twilight Zone, include the famous episodes, the twist endings and Rod Serling",
+  "hook": "Rod Serling hosted The Twilight Zone and wrote or co-wrote 92 of its 156 episodes.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "TV Bars and Hangouts",
+  "topic": "TV bars, diners and coffee shops, include Cheers, Central Perk, MacLaren's and Moe's",
+  "hook": "Cheers opened in 1982 and ran 11 seasons set in one Boston bar.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Fictional Towns",
+  "topic": "Fictional towns and cities from TV and movies, include Springfield, Mayberry and Bedrock",
+  "hook": "The Simpsons' Springfield is named for the one in Oregon, but where the fictional town actually is stays a mystery.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Fictional Brands",
+  "topic": "Made-up brands in movies and TV, include Duff Beer, Dunder Mifflin and Oceanic Airlines",
+  "hook": "In the TV series Lost, the fictional Oceanic Airlines Flight 815 crashes on an island in the Pacific Ocean.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Fictional Bands",
+  "topic": "Fake bands from TV and movies, include The Monkees, Spinal Tap and The Partridge Family",
+  "hook": "The Monkees were cast through 1965 trade-paper ads seeking 'insane boys, age 17-21' for a new TV series.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Movie and TV Houses",
+  "topic": "Famous houses and apartments from TV and movies, include the Brady Bunch and the Home Alone house",
+  "hook": "The Brady Bunch house is real, in Studio City, but its original interior looked nothing like the soundstage sets.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Movie and TV Cars",
+  "topic": "Famous cars from movies and TV, include the General Lee, the DeLorean, KITT and the Batmobile",
+  "hook": "The General Lee on The Dukes of Hazzard was a 1969 Dodge Charger.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "TV Turned Movies",
+  "topic": "Movies that became TV shows and TV shows that became movies, include M*A*S*H and Wayne's World",
+  "hook": "M*A*S*H was a 1970 movie before the TV series started in 1972.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Saturday Night Live",
+  "topic": "Saturday Night Live, include original cast, famous sketches and hosts",
+  "hook": "SNL premiered in October 1975 under the name Saturday Night.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Pro Wrestling Characters",
+  "topic": "Pro wrestling stars and gimmicks, include Hulk Hogan, Andre the Giant and The Undertaker",
+  "hook": "Brock Lesnar ended The Undertaker's undefeated WrestleMania streak at WrestleMania XXX on April 6, 2014.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "The Simpsons",
+  "topic": "The Simpsons, include the characters, the voice cast and famous episodes",
+  "hook": "The Simpsons began as short cartoons on The Tracey Ullman Show in 1987.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Nickelodeon Classics",
+  "topic": "Nickelodeon shows from the 80s and 90s, include Rugrats, Doug, Hey Arnold and slime",
+  "hook": "Rugrats premiered on August 11, 1991, as one of Nickelodeon's original three Nicktoons.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Cartoon Voice Actors",
+  "topic": "Voice actors behind famous cartoon characters, include Bart Simpson and Shaggy",
+  "hook": "Nancy Cartwright went to audition for Lisa Simpson, asked to read for Bart instead, and got the part on the spot.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Pokemon",
+  "topic": "Pokemon, include the original 151, the games, the cards and the cartoon",
+  "hook": "Pokemon Red and Blue reached North America on September 28, 1998, over two and a half years after debuting in Japan.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Ninja Turtles",
+  "topic": "Teenage Mutant Ninja Turtles, include the names, the comic, the cartoon and the movies",
+  "hook": "The Ninja Turtles began as a comic Eastman and Laird conceived as a superhero parody, and issue one came out in 1984.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Newspaper Comic Strips",
+  "topic": "Newspaper comic strips, include Peanuts, Garfield, Calvin and Hobbes and Beetle Bailey",
+  "hook": "Garfield debuted on June 19, 1978.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Misquoted Movie Lines",
+  "topic": "Famous movie lines people say wrong, include Darth Vader and Play it again Sam",
+  "hook": "Darth Vader never says Luke, I am your father. He says No, I am your father.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Casting Near Misses",
+  "topic": "Actors who almost got famous roles or turned them down, include Indiana Jones and Forrest Gump",
+  "hook": "Tom Selleck was cast as Indiana Jones, but Magnum, P.I. forced him to withdraw, and Harrison Ford starred instead.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Stars Who Died Mid-Film",
+  "topic": "Actors who died while a movie was still being made and how the film was finished",
+  "hook": "Oliver Reed died during the Gladiator shoot in 1999, and his remaining scenes were finished with a body double and CGI.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "One Actor, Many Roles",
+  "topic": "Actors who played several parts in one movie, include Peter Sellers and Eddie Murphy",
+  "hook": "Peter Sellers played three roles in Dr. Strangelove.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Giant Monster Movies",
+  "topic": "Giant monster movies, include Godzilla, King Kong, Mothra and Jurassic Park",
+  "hook": "Godzilla first hit screens in Japan in 1954.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Disaster Movies",
+  "topic": "Disaster movies of the 70s and since, include Airport, The Poseidon Adventure and Twister",
+  "hook": "The Towering Inferno, released in December 1974, was a joint production of 20th Century-Fox and Warner Bros.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Famous Movie Cameos",
+  "topic": "Famous movie cameos, include Hitchcock, Stan Lee and stars playing themselves",
+  "hook": "Alfred Hitchcock slipped into cameos in 40 of his films.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Stephen King Movies",
+  "topic": "Movies and shows made from Stephen King books, include The Shining, Carrie and Misery",
+  "hook": "Stephen King disliked Kubrick's Shining so much he produced his own three-part miniseries in 1997.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "John Hughes Movies",
+  "topic": "John Hughes movies, include The Breakfast Club, Ferris Bueller and Sixteen Candles",
+  "hook": "Molly Ringwald starred in Sixteen Candles, The Breakfast Club and Pretty in Pink.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Time Travel Movies",
+  "topic": "Time travel movies and shows, include Back to the Future, Terminator and Bill and Ted",
+  "hook": "Back to the Future's DeLorean needs 88 mph and 1.21 gigawatts.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Famous Movie Props",
+  "topic": "Famous movie props and where they ended up, include the ruby slippers and the Maltese Falcon",
+  "hook": "The ruby slippers stolen from a Minnesota museum in 2005 were recovered in 2018.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "The Wizard of Oz",
+  "topic": "The Wizard of Oz movie, include the casting, the filming and what went wrong",
+  "hook": "Buddy Ebsen was the first Tin Man but left after the aluminum makeup made him sick.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Movie and TV Robots",
+  "topic": "Robots from movies and TV, include R2-D2, Robby, Rosie and Johnny 5",
+  "hook": "Robby the Robot debuted in Forbidden Planet in 1956.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Movie and TV Aliens",
+  "topic": "Aliens from movies and TV, include E.T., Mork, Alf and Predator",
+  "hook": "E.T. beat Star Wars as the top-grossing film ever and held that record until Jurassic Park topped it in 1993.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Movie Studio Logos",
+  "topic": "Movie studio logos and history, include MGM's lion, Paramount's mountain and Universal's globe",
+  "hook": "MGM's first logo lion, Slats, was born at Dublin Zoo.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Movie Sound Effects",
+  "topic": "Famous movie sounds, include the Wilhelm scream and the Jaws theme",
+  "hook": "The Wilhelm scream first appeared in the 1951 film Distant Drums.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Ad-Libbed Movie Moments",
+  "topic": "Movie lines and scenes the actors made up on the spot",
+  "hook": "Roy Scheider's You're gonna need a bigger boat in Jaws was reportedly ad-libbed.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Blockbuster and VHS",
+  "topic": "Blockbuster Video, VHS tapes, Betamax and the video rental days",
+  "hook": "The first Blockbuster Video opened in Dallas in 1985.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Songs Made Famous by Movies",
+  "topic": "Songs that got famous from a movie scene, include Say Anything, Risky Business and Reservoir Dogs",
+  "hook": "John Cusack's boombox serenade in Say Anything (1989) is the famous scene set to Peter Gabriel's In Your Eyes.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Top Movie Soundtracks",
+  "topic": "Biggest-selling movie soundtracks, include Saturday Night Fever, Purple Rain and The Bodyguard",
+  "hook": "The Bodyguard soundtrack sold more than 40 million copies.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Day Jobs Before Fame",
+  "topic": "Jobs famous people had before they were famous, include actors, singers and comedians",
+  "hook": "Harrison Ford worked as a self-taught carpenter, and writer Joan Didion was one of his clients.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Child Stars",
+  "topic": "Child stars and what happened to them, include Shirley Temple, Macaulay Culkin and the Mouseketeers",
+  "hook": "Shirley Temple got a special juvenile Oscar at age 6 in 1935.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Celebrity Brands",
+  "topic": "Products and restaurants started by celebrities, include Newman's Own and the George Foreman Grill",
+  "hook": "Newman's Own began in 1982 as homemade salad dressing Paul Newman and a friend gave away as gifts.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Celebs Who Did Time",
+  "topic": "Celebrities who went to jail or prison, include Martha Stewart and Wesley Snipes",
+  "hook": "Martha Stewart served five months in federal prison and was released in March 2005.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Famous Twins",
+  "topic": "Famous twins and doubles, include the Olsens, The Shining and Parent Trap",
+  "hook": "Mary-Kate and Ashley Olsen shared the role of Michelle on Full House.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Singers Who Acted",
+  "topic": "Singers who became actors, include Cher, Will Smith, Dolly and Barbra Streisand",
+  "hook": "Cher won the Best Actress Oscar for Moonstruck.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Comedy Duos",
+  "topic": "Comedy duos, include Abbott and Costello, Laurel and Hardy and Cheech and Chong",
+  "hook": "Who's on First grew out of old burlesque baseball bits that Abbott and Costello polished into their signature routine.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Magicians and Illusions",
+  "topic": "Famous magicians and their tricks, include Houdini, David Copperfield and Siegfried and Roy",
+  "hook": "David Copperfield made the Statue of Liberty vanish and reappear in 1983.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Daredevils and Stunt Legends",
+  "topic": "Daredevils and stuntmen, include Evel Knievel, Houdini and Niagara Falls walkers",
+  "hook": "Evel Knievel jumped 14 Greyhound buses at Kings Island in 1975.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Betty White",
+  "topic": "Betty White, include her shows, her game show career and her animal work",
+  "hook": "Betty White twice earned the Guinness record for the longest TV career by a female entertainer.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Bill Murray",
+  "topic": "Bill Murray, include his movies, SNL years and famous stories",
+  "hook": "Bill Murray was on SNL from 1977 to 1980 and played Peter Venkman in Ghostbusters in 1984.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Early MTV",
+  "topic": "MTV in the 80s, include the first videos, the VJs and Total Request Live",
+  "hook": "MTV began on Aug. 1, 1981 with Video Killed the Radio Star.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Banned Songs",
+  "topic": "Songs banned from the radio or called dirty, include Louie Louie and Relax",
+  "hook": "The FBI spent 31 months investigating Louie Louie's supposed dirty lyrics, then said it couldn't interpret any of the words.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Biggest-Selling Albums",
+  "topic": "Biggest-selling albums of all time, include Thriller, Rumours and Back in Black",
+  "hook": "Michael Jackson's Thriller from 1982 is counted as the biggest-selling album ever.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Rock Songs in Commercials",
+  "topic": "Rock songs that were sold to commercials, include Revolution, Start Me Up and Born to Be Wild",
+  "hook": "In 1987 Nike paid $500,000 to use the Beatles' Revolution, the first Beatles recording licensed for a TV commercial.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Famous Cover Songs",
+  "topic": "Famous cover songs and who first wrote or recorded them, include Respect and Hurt",
+  "hook": "Otis Redding recorded Respect in 1965, then Aretha Franklin rearranged it in 1967 into her signature song.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Songs With Numbers",
+  "topic": "Songs with a number in the title, include 99 Luftballons, 50 Ways and 867-5309",
+  "hook": "Paul Simon's 50 Ways to Leave Your Lover hit number one in 1976.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Songs With a Weekday",
+  "topic": "Songs with a day of the week in the title, include Ruby Tuesday and Manic Monday",
+  "hook": "The Rolling Stones' Ruby Tuesday was a US number one in 1967.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Songs About Cars",
+  "topic": "Songs about cars and driving, include Little Red Corvette, Radar Love and Life Is a Highway",
+  "hook": "Prince's Little Red Corvette reached the Top 10 in 1983.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Songs Everyone Gets Wrong",
+  "topic": "Songs people think mean something else, include Born in the U.S.A. and Every Breath You Take",
+  "hook": "Born in the U.S.A. is often heard as a flag-waver, but Springsteen's verses are bitter.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Bar Sing-Along Songs",
+  "topic": "Songs a whole bar sings along to, include Sweet Caroline, Don't Stop Believin' and Livin' on a Prayer",
+  "hook": "Neil Diamond has said he wrote Sweet Caroline in 1969 with Caroline Kennedy in mind.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Where Band Names Came From",
+  "topic": "Where band names came from, include Pink Floyd, Led Zeppelin, Nirvana and Aerosmith",
+  "hook": "Pink Floyd was named for two bluesmen, Pink Anderson and Floyd Council.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Rock Star Stunts",
+  "topic": "Wild rock star moments, include Ozzy and the bat, Hendrix's burning guitar and Pete Townshend",
+  "hook": "Ozzy Osbourne bit the head off a bat on stage in Des Moines in 1982.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Weird Al Yankovic",
+  "topic": "Weird Al Yankovic, include his parodies, his albums and the songs he spoofed",
+  "hook": "Eat It in 1984 parodied Michael Jackson's Beat It.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Radio DJs",
+  "topic": "Famous radio DJs and countdown shows, include Casey Kasem, Wolfman Jack and Howard Stern",
+  "hook": "Casey Kasem launched American Top 40 in 1970 and also voiced Shaggy.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Dance Crazes",
+  "topic": "Dance crazes, include the Twist, the Macarena, the Electric Slide and the Hustle",
+  "hook": "Chubby Checker's The Twist hit number one in 1960 and again in 1962.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Cereal Mascots",
+  "topic": "Cereal mascots, include Tony the Tiger, Count Chocula, Lucky and the ones retired",
+  "hook": "Lucky the Leprechaun has pitched Lucky Charms since 1964.",
+  "months": [],
+  "lane": "popculture",
+  "star": true
+ },
+ {
+  "name": "Commercial Characters",
+  "topic": "Ad characters and spokespeople, include the Energizer Bunny, Flo, Mr. Clean and the Maytag repairman",
+  "hook": "The Energizer Bunny began as a parody of Duracell's Drumming Bunny commercial.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Famous Ad Slogans",
+  "topic": "Famous ad slogans, include Just Do It, Where's the Beef and A Diamond Is Forever",
+  "hook": "Nike's Just Do It launched in 1988.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Infomercial Products",
+  "topic": "As-seen-on-TV products and the pitchmen, include Ginsu, ShamWow, Snuggie and Billy Mays",
+  "hook": "Ron Popeil sold the Showtime Rotisserie with the line Set it and forget it.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Mall Stores",
+  "topic": "Mall stores and hangouts from the 80s and 90s, include Orange Julius, Sam Goody and Spencer's",
+  "hook": "Orange Julius began in Los Angeles in 1926.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Barbie and Ken",
+  "topic": "Barbie, Ken and the Mattel story, include the careers, the dreamhouse and the friends",
+  "hook": "Barbie debuted at the 1959 New York Toy Fair.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Hot Wheels",
+  "topic": "Hot Wheels cars, include the original 16, the tracks and the rare ones",
+  "hook": "Hot Wheels launched in 1968 with 16 cars.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Fads That Blew Up",
+  "topic": "Fads that blew up and vanished, include Pet Rock, mood rings, slap bracelets and Beanie Babies",
+  "hook": "The Pet Rock debuted at a San Francisco trade show in August 1975, and Gary Dahl sold nearly 1.5 million at under $4 each.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Garbage Pail Kids",
+  "topic": "Garbage Pail Kids and trading cards, include Topps, Wacky Packages and Pokemon cards",
+  "hook": "Garbage Pail Kids debuted in 1985 as a gross parody of Cabbage Patch Kids.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Arcade Classics",
+  "topic": "Arcade games, include Pac-Man, Donkey Kong, Pong and Space Invaders",
+  "hook": "Pac-Man was called Puck-Man in Japan.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Super Mario",
+  "topic": "Super Mario, include the characters, the games and the voices",
+  "hook": "Mario first appeared as Jumpman in Donkey Kong in 1981.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Famous Hairstyles",
+  "topic": "Famous hairstyles and who wore them, include the Rachel, the mullet and the Farrah flip",
+  "hook": "The Rachel cut came from Friends, which premiered in 1994.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Dogs on Screen",
+  "topic": "Famous dogs from TV and movies, include Lassie, Benji, Toto and Scooby's rivals",
+  "hook": "Lassie was played by a male dog named Pal.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Foods Named After People",
+  "topic": "Foods named after a person, include Caesar salad, nachos, Reuben, beef Wellington and pavlova",
+  "hook": "Caesar salad was created by Caesar Cardini in Tijuana, Mexico, in 1924.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Candy Bars",
+  "topic": "Candy bars and where they got their names, include Snickers, Milky Way and Butterfinger",
+  "hook": "Snickers was named after the Mars family's favorite horse.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Chewing Gum",
+  "topic": "Chewing gum and bubble gum, include brands, inventors and why it is pink",
+  "hook": "Bubble gum is pink because Walter Diemer's 1928 recipe came out gray and red dye was the only dye he had on hand.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "TV Dinners and Frozen Food",
+  "topic": "TV dinners and frozen food history, include Swanson, Birds Eye, Hot Pockets and freezer aisle firsts",
+  "hook": "The first Swanson TV dinner in 1953 came in an aluminum tray.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Energy Drinks",
+  "topic": "Energy drinks and what is in them, include Red Bull, Monster, 5-hour Energy and caffeine facts",
+  "hook": "Red Bull is based on a Thai drink called Krating Daeng.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Eggs",
+  "topic": "Eggs, include how they are cooked, grades and sizes, brown versus white and egg dishes",
+  "hook": "Brown eggs and white eggs come from different breeds of hen.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Donuts",
+  "topic": "Donuts, include Krispy Kreme, Dunkin', holes, kolaches and the glaze",
+  "hook": "Krispy Kreme opened in Winston-Salem, North Carolina in 1937.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Jell-O",
+  "topic": "Jell-O and gelatin, include flavors, ads, jello shots and the salads grandma made",
+  "hook": "In 1899 Jell-O's inventor sold it to Orator Woodward, whose company made a health drink called Grain-O.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Popcorn",
+  "topic": "Popcorn, include movie theater popcorn, microwave, Orville Redenbacher and kernel science",
+  "hook": "Orville Redenbacher's popcorn went on sale in 1970.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Potatoes",
+  "topic": "Potatoes, include fries, tots, hash browns, baked and mashed, and where they came from",
+  "hook": "Tater tots were made in 1953 by Ore-Ida founders to use leftover slivers of cut potatoes.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Pasta Shapes",
+  "topic": "Pasta shapes and what their Italian names mean, include sauces and boxed pasta brands",
+  "hook": "Orecchiette means 'little ears' and farfalle means 'butterflies'.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Bar Games",
+  "topic": "Bar games, include pinball, shuffleboard, foosball, Skee-Ball and claw machines but not darts or pool",
+  "hook": "Skee-Ball was invented in 1908 by Joseph Simpson of Vineland, New Jersey.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Jukeboxes",
+  "topic": "Jukeboxes, include Wurlitzer, Seeburg, Rock-Ola, the first coin phonograph and how they worked",
+  "hook": "The first coin-operated phonograph was put in a San Francisco saloon in 1889.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Bartender Words and Tools",
+  "topic": "Bartender words and tools, include neat, rocks, dirty, jigger, muddler and glassware",
+  "hook": "A standard jigger holds 1.5 ounces.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Bottle Sizes",
+  "topic": "Liquor and wine bottle sizes, include fifth, pint, handle, magnum and jeroboam",
+  "hook": "A 'fifth' of liquor was literally a fifth of a US gallon, and it was the usual bottle size until 1980.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Ways to Say Cheers",
+  "topic": "Toasts and ways to say cheers in other languages, include salud, prost, skal and slainte",
+  "hook": "Slainte is the Irish toast and it means 'health'.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Famous Real Bars",
+  "topic": "Famous real bars and taverns, include McSorley's, the Bull and Finch, White Horse Tavern and Pat O'Brien's",
+  "hook": "McSorley's in New York has long claimed it opened in 1854, but records show its lot sat vacant in 1860 and 1861.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Prohibition",
+  "topic": "Prohibition and speakeasies, include bootleggers, rum runners, the 18th Amendment and its repeal",
+  "hook": "Prohibition began in January 1920 and ended in December 1933.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Whiskey",
+  "topic": "Whiskey types, include bourbon, Scotch, rye, Irish, Tennessee whiskey and how each is made",
+  "hook": "To be called bourbon, the mash must be at least 51 percent corn.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Beer Cans and Bottles",
+  "topic": "Beer cans and bottles, include the pull tab, the twist-off, the longneck and the first canned beer",
+  "hook": "Krueger's first canned beers for sale in 1935 were shipped to Richmond, Virginia, in case cans flopped.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Beer Styles",
+  "topic": "Beer styles, include lager, ale, pilsner, stout, IPA and what the letters on a label mean",
+  "hook": "Pilsner is named after the Bohemian city of Plzeň, where the first pale lager was brewed in 1842.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Hangover Cures",
+  "topic": "Hangover cures and drinking myths, include coffee, eggs, hair of the dog and beer before liquor",
+  "hook": "Beer before liquor changes nothing about your hangover. How much you drink is what counts.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Drinking Words and Origins",
+  "topic": "Words for being drunk and where drinking words came from, include booze, cocktail and toast",
+  "hook": "A 1737 Pennsylvania Gazette list of 228 round-about phrases for drunk is credited to Franklin, but may have an earlier author.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Logos With Hidden Meanings",
+  "topic": "Logos with hidden symbols, include FedEx, Baskin-Robbins, Amazon, Toblerone and Wendy's",
+  "hook": "The FedEx logo hides an arrow between the E and the x.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Brand Name Origins",
+  "topic": "Where brand names came from, include Nike, Adidas, Lego, Google, Sony and Starbucks",
+  "hook": "Lego comes from the Danish 'leg godt', meaning play well.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Brands That Became Generic",
+  "topic": "Brand names that became everyday words, include Kleenex, Band-Aid, Xerox, Jacuzzi and Velcro",
+  "hook": "Escalator and zipper were once trademarks, the first of Otis Elevator and the second of B.F. Goodrich.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "New Coke and Other Flops",
+  "topic": "Product flops and recalls, include New Coke, Crystal Pepsi, the Edsel and Colgate lasagna",
+  "hook": "New Coke launched in April 1985 and the original came back 79 days later.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "What They Used to Make",
+  "topic": "What famous companies first made before what they are known for, include Nintendo, Nokia and Samsung",
+  "hook": "Nintendo was founded in 1889 to make handmade hanafuda playing cards.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Started in a Garage",
+  "topic": "Companies started in a garage or a shed, include Apple, HP, Harley-Davidson, Amazon and Disney",
+  "hook": "Hewlett-Packard got its name from a 1939 coin toss, and began with $538 in a one-car Palo Alto garage.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Crayola Colors",
+  "topic": "Crayola crayons, include colors, retired colors, box sizes and the crayon's history",
+  "hook": "Crayola's Chestnut crayon was called Indian Red until 1999.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Dead Car Brands",
+  "topic": "Car brands that no longer exist, include Pontiac, Oldsmobile, Plymouth, Saturn and Mercury",
+  "hook": "Oldsmobile began in 1897 and was dissolved by General Motors in 2004.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Convenience Stores",
+  "topic": "Convenience stores and gas stations, include 7-Eleven, Circle K, Wawa, Sheetz, Slurpees and Big Gulps",
+  "hook": "7-Eleven began in 1927 as an ice house in Dallas, and was renamed in 1946 for its 7 a.m. to 11 p.m. hours.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Sneakers",
+  "topic": "Sneakers and athletic shoe brands, include Converse, Nike, Adidas, Vans and Air Jordans",
+  "hook": "Nike paid design student Carolyn Davidson $35 for the swoosh in 1971.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Blue Jeans",
+  "topic": "Blue jeans, include Levi's, Wrangler, Lee, denim, rivets and why the pocket has a tiny pocket",
+  "hook": "Levi Strauss and Jacob Davis patented copper rivets for work pants in 1873.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Grocery Store Firsts",
+  "topic": "Grocery store history, include the barcode, shopping cart, self checkout, Kroger and Piggly Wiggly",
+  "hook": "The first barcode ever scanned at a checkout was on a pack of Wrigley's gum in 1974.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Dashboard Warning Lights",
+  "topic": "Car dashboard warning lights and gauges, include check engine, oil, battery, ABS and tire pressure",
+  "hook": "A check engine light can mean anything from a loose gas cap to worn spark plugs.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Engines and Horsepower",
+  "topic": "Car engines, include V8, inline-six, Hemi, rotary, diesel and what horsepower means",
+  "hook": "Chevrolet's small-block V8 debuted in 1955.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Motor Oil and Fluids",
+  "topic": "Motor oil and fluids in a garage, include viscosity numbers, antifreeze, brake fluid and Pennzoil",
+  "hook": "The W in 5W-30 oil stands for winter.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Tires",
+  "topic": "Tires, include sizes, tread, brands, blowouts and the Michelin Man",
+  "hook": "The Michelin Man is named Bibendum.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Muscle Cars",
+  "topic": "Muscle cars, include Mustang, Camaro, Charger, GTO and Challenger and their engines",
+  "hook": "The 1960s Pontiac GTO is credited with popularizing muscle cars, and some say it started the craze.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Motorcycles",
+  "topic": "Motorcycles, include Harley-Davidson, Indian, Honda, choppers, sport bikes and Evel Knievel",
+  "hook": "Harley-Davidson's first prototype was assembled in a 10 by 15 foot shed in the Davidson family backyard.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Tractors and Farm Equipment",
+  "topic": "Tractors and farm equipment, include John Deere, Farmall, combines, Kubota and balers",
+  "hook": "John Deere invented the self-scouring steel plow in 1837.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Toolbox and Hardware Store",
+  "topic": "Hand tools and the hardware store, include wrenches, pliers, nail penny sizes and Crescent",
+  "hook": "In nail sizes like 16d, the d stands for penny, from the Roman coin the denarius.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Power Tools",
+  "topic": "Power tools and brands, include DeWalt, Milwaukee, Makita, Craftsman, the drill and the circular saw",
+  "hook": "Black & Decker patented the pistol-grip portable drill in 1917.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Tape",
+  "topic": "Tape, include duct tape, Scotch, masking, electrical, painter's and gaffer tape",
+  "hook": "Duct tape traces to World War II, when a Johnson & Johnson division's waterproof tape sealed some ammunition cases.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Yard Tools",
+  "topic": "Yard tools and lawn care, include the lawn mower, Weed Eater, leaf blower, chainsaw and sprinklers",
+  "hook": "George Ballas of Houston got the idea for the Weed Eater from the spinning bristles of an automatic car wash.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Grills and Smokers",
+  "topic": "Grills and smokers, include Weber, Traeger, charcoal, gas, kamado and offset smokers",
+  "hook": "The Weber kettle grill began in 1951, built from two half-spheres normally used to make buoys.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Cookware Brands",
+  "topic": "Cookware and kitchenware brands, include Lodge cast iron, Pyrex, Tupperware, Teflon and Crock-Pot",
+  "hook": "Most Lodge cast iron comes from one foundry in South Pittsburg, Tennessee, in operation since the company began in 1896.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Toilets and Plumbing",
+  "topic": "Toilets and plumbing, include the flush toilet, the plunger, P-traps, PVC and water heaters",
+  "hook": "Thomas Crapper held nine patents, but none of them was for the flush toilet itself.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Light Bulbs",
+  "topic": "Light bulbs, include Edison, LED, watts, sockets, fluorescent tubes and the longest-lasting bulb",
+  "hook": "A bulb in Livermore, California first lit in 1901 is the oldest known operating light bulb.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "The Junk Drawer",
+  "topic": "Things in the kitchen junk drawer, include rubber bands, batteries, takeout menus, paper clips and Post-its",
+  "hook": "The rubber band was patented in 1845 in England.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Paper Products",
+  "topic": "Paper products at home, include toilet paper, Kleenex, paper towels, Dixie cups and coffee filters",
+  "hook": "Kleenex was first sold in 1924 as a cold cream remover.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Pocket Knives",
+  "topic": "Pocket knives and multitools, include Swiss Army, Buck, Case, Leatherman and the Bowie knife",
+  "hook": "Victorinox and Wenger both once made the official Swiss Army knife.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Matches and Lighters",
+  "topic": "Matches and lighters, include Zippo, Bic, strike-anywhere matches and how fire starts",
+  "hook": "John Walker invented the friction match around 1827 and refused to patent it: 'so let them have it.'",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Accidental Inventions",
+  "topic": "Things invented by accident, include Play-Doh, Post-it, the microwave, Velcro, Silly Putty and Slinky",
+  "hook": "Play-Doh started out as a wallpaper cleaner.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Inventions by Women",
+  "topic": "Everyday things invented by women, include Liquid Paper, windshield wipers, Kevlar and the dishwasher",
+  "hook": "Liquid Paper was invented by Bette Nesmith Graham, a secretary at the Texas Bank and Trust.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Collective Nouns",
+  "topic": "Names for groups of animals, include a murder of crows, a parliament of owls and a bloat of hippos",
+  "hook": "A group of crows is a murder, and a group of owls is a parliament.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Baby Animal Names",
+  "topic": "Baby animal names and male and female names, include joey, cygnet, kit, jenny and drake",
+  "hook": "A baby kangaroo is a joey, and a group of kangaroos is a mob.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Animal Myths",
+  "topic": "Animal myths people believe, include bulls and red, goldfish memory, ostriches and lemmings",
+  "hook": "Bulls react to the movement of the cape, not the color red.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Animals With Wrong Names",
+  "topic": "Animals whose names are wrong, include guinea pig, killer whale, jellyfish, koala bear and horned toad",
+  "hook": "Guinea pigs are not from Guinea, and they are not closely related to pigs.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Dog Breeds and Their Jobs",
+  "topic": "Dog breeds and what they were bred to do, include dachshund, border collie, Lab and terriers",
+  "hook": "Dachshund is German for 'badger dog'.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Animals in Space",
+  "topic": "Animals sent into space, include Laika, Ham the chimp, Belka and Strelka, and fruit flies",
+  "hook": "Laika the dog orbited Earth on Sputnik 2 in 1957.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Famous Real Animals",
+  "topic": "Real animals famous in history, include Smokey Bear, Balto, Hachiko, Cher Ami and Sergeant Stubby",
+  "hook": "Smokey Bear's living symbol was a cub found in spring 1950 after a wildfire in New Mexico's Capitan Mountains.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Bones",
+  "topic": "Bones in the human body, include the smallest, the longest, the funny bone and what breaks",
+  "hook": "Adults have 206 bones, and babies are born with about 300.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Sleep and Dreams",
+  "topic": "Sleep and dreams, include REM, insomnia, sleep records, naps and what happens when you stay awake",
+  "hook": "Teenager Randy Gardner stayed awake 11 days in 1963-64, with a Stanford sleep researcher watching.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Hiccups, Burps and Sneezes",
+  "topic": "Body noises and reflexes, include hiccups, burps, sneezes, yawns, goosebumps and farts",
+  "hook": "Charles Osborne hiccupped for over 68 years, from 1922 to 1990.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Body and Brain Myths",
+  "topic": "Body and brain myths, include the 10 percent myth, cracking knuckles, swimming after eating and shaved hair",
+  "hook": "The idea that we use only 10 percent of our brains is false.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Phobias",
+  "topic": "Phobias and their names, include arachnophobia, claustrophobia, triskaidekaphobia and the odd ones",
+  "hook": "Triskaidekaphobia is the fear of the number 13.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Quack Cures",
+  "topic": "Old patent medicines and quack cures, include snake oil, radium water, Coca-Cola and Bayer heroin",
+  "hook": "Bayer developed heroin in 1898 as a cough suppressant, and aspirin the following year.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Tattoos",
+  "topic": "Tattoos, include history, the tattoo machine, Ötzi the Iceman, sailor tattoos and Samoan tattooing",
+  "hook": "Ötzi the Iceman, a 5,300-year-old man, had a total of 61 tattoos.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Medicine Cabinet",
+  "topic": "The medicine cabinet, include aspirin, Tylenol, Pepto-Bismol, Vicks, Tums and Band-Aids",
+  "hook": "Band-Aids were invented in 1920 by a Johnson & Johnson man whose wife kept cutting herself cooking.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Lightning",
+  "topic": "Lightning and thunder, include how far away it is, lightning rods, Ben Franklin and people struck",
+  "hook": "Count five seconds between flash and thunder for each mile.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Kitchen Science",
+  "topic": "Kitchen science, include baking soda versus baking powder, why onions make you cry and browning",
+  "hook": "Double-acting baking powder has two acids: one reacts in wet batter, the other waits until it is heated.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Measurements We Use",
+  "topic": "Everyday measurements, include acres, furlongs, carats, knots, bushels and cups to the gallon",
+  "hook": "An acre is 43,560 square feet.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Roman Numerals",
+  "topic": "Roman numerals, include how to read them, where they are still used and what they replaced",
+  "hook": "Roman numerals have no zero.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Codes and Signals",
+  "topic": "Codes and signals, include Morse code, SOS, semaphore, ship flags and sign language",
+  "hook": "SOS in Morse code is three dots, three dashes, three dots.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Metals and Alloys",
+  "topic": "Metals and alloys, include brass, bronze, steel, pewter, aluminum and what rusts",
+  "hook": "Brass is copper and zinc, and bronze is copper and tin.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Fabrics and Fibers",
+  "topic": "Fabrics and fibers, include cotton, wool, silk, nylon, polyester, denim and corduroy",
+  "hook": "DuPont announced nylon in 1938, shortly before the 1939 New York World's Fair.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "What the Letters Stand For",
+  "topic": "What letters stand for in everyday words, include scuba, laser, radar, Taser, AWOL and GPS",
+  "hook": "Taser stands for Thomas A. Swift's Electric Rifle.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Silly Wars",
+  "topic": "Wars with silly causes or names, include the Emu War, the Pig War, Jenkins' Ear and the Football War",
+  "hook": "Australia sent soldiers with machine guns against emus in 1932.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Unsolved Disappearances",
+  "topic": "Unsolved disappearances and cold cases, include D.B. Cooper, Amelia Earhart, Roanoke and the Mary Celeste",
+  "hook": "D.B. Cooper hijacked a Boeing 727 in November 1971, demanded $200,000, and was never caught.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Real Pirates",
+  "topic": "Real pirates and pirate myths, include Blackbeard, Anne Bonny, Black Bart, Jean Lafitte and walking the plank",
+  "hook": "Blackbeard was killed in 1718 at Ocracoke Inlet, North Carolina, by a small force led by Lt. Robert Maynard.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "History Myths",
+  "topic": "History things everybody believes that are wrong, include Vikings' horned helmets and Napoleon's height",
+  "hook": "Vikings almost certainly never wore horned helmets: no Viking Age text mentions one.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Famous Feuds",
+  "topic": "Real famous feuds, include Hatfields and McCoys, Hamilton and Burr, Edison and Tesla",
+  "hook": "Alexander Hamilton was killed in his 1804 duel with Aaron Burr.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Art and Museum Heists",
+  "topic": "Famous art and museum thefts, include the Mona Lisa, the Gardner Museum and The Scream",
+  "hook": "The Mona Lisa was stolen from the Louvre in 1911 by Vincenzo Peruggia, who was arrested in December 1913.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "World's Fairs",
+  "topic": "World's fairs, include the Eiffel Tower, Ferris wheel, ice cream cones and the Space Needle",
+  "hook": "The Eiffel Tower was built for the 1889 Paris World's Fair.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Typewriters and Keyboards",
+  "topic": "Typewriters and keyboards, include QWERTY, the typewriter ribbon, shift keys and the first typists",
+  "hook": "QWERTY comes from the Sholes and Glidden typewriter that Remington began selling in 1874.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Fonts",
+  "topic": "Fonts, include Comic Sans, Times New Roman, Helvetica, Arial, Papyrus and Wingdings",
+  "hook": "Comic Sans was designed in 1994 by Vincent Connare at Microsoft.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Punctuation and Symbols",
+  "topic": "Punctuation marks and symbols, include the ampersand, the at sign, the pound sign and the interrobang",
+  "hook": "The ampersand was once taught as the 27th letter of the alphabet.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Words Named After Places",
+  "topic": "Words named after places, include denim, hamburger, tuxedo, bikini, cantaloupe and jeans",
+  "hook": "Denim comes from 'serge de Nimes', a cloth from Nimes, France.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Money Slang",
+  "topic": "Slang for money, include buck, sawbuck, C-note, grand, greenbacks and dead presidents",
+  "hook": "Greenbacks got their name from the green ink on the back of Civil War notes.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Last Names From Jobs",
+  "topic": "Last names that came from jobs, include Smith, Cooper, Fletcher, Miller, Mason and Chandler",
+  "hook": "Fletcher began as a job name: an arrowsmith or seller of arrows.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Jobs That Don't Exist",
+  "topic": "Jobs that no longer exist, include pinsetters, lamplighters, ice cutters, switchboard operators and milkmen",
+  "hook": "Bowling alleys once hired pin boys to reset pins by hand, until AMF's pinspotters arrived in 1952.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Job Titles You Look Up",
+  "topic": "Job titles you have to look up, include farrier, roughneck, gaffer, sommelier and lineman",
+  "hook": "Roughneck was a 19th-century carnival word that by the 1930s was used for oil-drilling workers.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "CB Radio and Trucker Slang",
+  "topic": "CB radio and trucker slang, include ten-four, handle, breaker breaker, bear and Smokey",
+  "hook": "'10-4' is the radio code for 'message received'.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Color Codes Everywhere",
+  "topic": "Color codes in the real world, include utility locate paint, wire colors, hydrants and pipe markings",
+  "hook": "In the US, yellow paint on the ground marks gas lines, red marks electric, and blue marks water.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Playing Cards",
+  "topic": "Playing cards, include the four suits, face cards, one-eyed jacks, card games and the joker",
+  "hook": "England taxed playing cards from 1711 until 1960, and usually the ace of spades was stamped to show the duty was paid.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Landline Phones",
+  "topic": "Telephones before smartphones, include rotary phones, party lines, phone booths and Ma Bell",
+  "hook": "The first 911 call was made in Haleyville, Alabama in 1968.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Mail and the Post Office",
+  "topic": "Mail and the post office, include stamps, zip codes, the Pony Express and mailbox rules",
+  "hook": "The Pony Express mail service lasted only from April 1860 to October 1861.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Anniversary Gifts",
+  "topic": "Wedding anniversary gifts by year, include paper, cotton, leather, tin, silver, pearl and gold",
+  "hook": "Silver meant 25 years of marriage in Germanic countries by the 1500s, and paper was recommended for year one.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Wedding Traditions",
+  "topic": "Wedding traditions and where they came from, include white dresses, rings, best man and something blue",
+  "hook": "Queen Victoria's 1840 wedding may have popularised the white gown, but other royals were already wearing white.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "What's That Thing Called",
+  "topic": "The real names of everyday things, include aglet, tittle, octothorpe, petrichor and the dingbat",
+  "hook": "The plastic tip on a shoelace is called an aglet.",
+  "months": [],
+  "lane": "everyday",
+  "star": true
+ },
+ {
+  "name": "Airport Codes",
+  "topic": "Airport codes and what they stand for, include DFW, ORD, LAX, JFK, MSY and why Canada starts with Y",
+  "hook": "Chicago O'Hare's code ORD comes from its old name, Orchard Field.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Route 66",
+  "topic": "Route 66, include the cities, the Mother Road, the motels and when it was decommissioned",
+  "hook": "Route 66 ran about 2,448 miles from Chicago to Santa Monica.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Bowling",
+  "topic": "Bowling, include scoring, lingo, turkey, perfect game, lane and pin facts and the pinsetter",
+  "hook": "A perfect bowling game is 300, which takes 12 strikes in a row.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Barrels",
+  "topic": "Barrels, include oil barrels, whiskey barrels, barrel racing, Cracker Barrel and a barrel roll",
+  "hook": "A barrel of oil is 42 U.S. gallons.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Shotgun",
+  "topic": "Shotgun, include the gun, calling shotgun, a shotgun wedding, shotgun beer and Shotgun by Junior Walker",
+  "hook": "\"Riding shotgun\" began as a phrase for the armed guard who rode alongside a stagecoach driver.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bowie",
+  "topic": "Bowie, include David Bowie, Jim Bowie, the Bowie knife and Bowie, Texas",
+  "hook": "David Bowie was born David Jones in London in 1947.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Fargo",
+  "topic": "Fargo, include Fargo, North Dakota, the Coen brothers movie, the TV series and Wells Fargo",
+  "hook": "Frances McDormand won Best Actress for Fargo, which came out in 1996.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Cadillac",
+  "topic": "Cadillac, include the car, Cadillac Ranch, the Cadillac margarita and the French explorer it is named for",
+  "hook": "Cadillac Ranch in Amarillo is ten Cadillacs buried nose down, built in 1974.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Tesla",
+  "topic": "Tesla, include Nikola Tesla, the car company, the unit of magnetic field, the Tesla coil and the hair metal band",
+  "hook": "The tesla, the unit of magnetic flux density, is named for Nikola Tesla.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bounty",
+  "topic": "Bounty, include the paper towels, Mutiny on the Bounty, bounty hunters and the coconut candy bar",
+  "hook": "The mutiny on HMS Bounty happened in 1789.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Rings",
+  "topic": "Rings, include wedding rings, Lord of the Rings, boxing rings, Ring of Fire and Saturn's rings",
+  "hook": "Johnny Cash recorded Ring of Fire in 1963.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Tide",
+  "topic": "Tide, include the detergent, ocean tides, Alabama's Crimson Tide and Tide Pods",
+  "hook": "Procter & Gamble launched Tide detergent in 1946.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Anchors",
+  "topic": "Anchors, include ship anchors, news anchors, Anchorman, Anchor Steam beer and the anchor leg of a relay",
+  "hook": "Walter Cronkite anchored the CBS Evening News from 1962 to 1981.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Taps",
+  "topic": "Taps, include beer taps, tap dancing, wiretaps, Spinal Tap and the bugle call Taps",
+  "hook": "This Is Spinal Tap came out in 1984.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Clubs",
+  "topic": "Clubs, include golf clubs, club sandwiches, nightclubs, Fight Club, The Breakfast Club and club soda",
+  "hook": "Fight Club came out in 1999.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Blind",
+  "topic": "Blind, include blind dates, window blinds, poker blinds, The Blind Side and Blind Melon",
+  "hook": "Sandra Bullock won Best Actress for The Blind Side.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Spirits",
+  "topic": "Spirits, include liquor, ghosts, Spirit Airlines, the Mars rover Spirit and the horse in Spirit",
+  "hook": "The Mars rover Spirit landed in January 2004.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Proof",
+  "topic": "Proof, include whiskey proof, proofing bread, proofreading, proof of purchase and the Eminem friend",
+  "hook": "In the U.S., proof is twice the alcohol percentage.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Strike",
+  "topic": "Strike, include bowling strikes, baseball strikes, labor strikes, Lucky Strike and a military strike",
+  "hook": "A perfect bowling game is twelve strikes in a row.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Tanks",
+  "topic": "Tanks, include army tanks, fish tanks, tank tops, gas tanks, Shark Tank and think tanks",
+  "hook": "Tanks went into battle for the first time at Flers–Courcelette, on the Somme, in September 1916.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Hammer",
+  "topic": "Hammer, include MC Hammer, the tool, Thor's hammer, the hammer throw and hammerhead sharks",
+  "hook": "MC Hammer's U Can't Touch This came out in 1990.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Bugs",
+  "topic": "Bugs, include Bugs Bunny, the VW Bug, computer bugs, A Bug's Life and lightning bugs",
+  "hook": "In about 1947, operators taped a moth from Harvard's Mark II into a log: 'First actual case of bug being found.'",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Smoke",
+  "topic": "Smoke, include Smokey Bear, smoke signals, Smoke on the Water, smoked BBQ and Smokey and the Bandit",
+  "hook": "Smokey Bear was created in 1944 to prevent wildfires.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Salt",
+  "topic": "Salt, include table salt, Salt-N-Pepa, the Salt Lick, Salt Lake City and the movie Salt",
+  "hook": "Morton Salt, 'When it rains, it pours,' began adding magnesium carbonate in 1911 so its salt poured freely.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Dust",
+  "topic": "Dust, include the Dust Bowl, Dust in the Wind, dust devils, Dust Busters and Bites the Dust",
+  "hook": "Black Sunday, a huge dust storm, hit the Plains on April 14, 1935.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Mules",
+  "topic": "Mules, include the animal, Moscow Mules, mule deer, forty acres and a mule and Mule Day",
+  "hook": "A mule is the offspring of a male donkey and a female horse.",
+  "months": [],
+  "lane": "double",
+  "star": false
+ },
+ {
+  "name": "Christmas Lights",
+  "topic": "Christmas lights, include the first electric strand, bubble lights, C9 bulbs and the Griswold house",
+  "hook": "Edward Johnson, an Edison business associate, lit the first known electric Christmas tree in 1882.",
+  "months": [
+   12
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Holiday Plants",
+  "topic": "Holiday plants, include poinsettia, mistletoe, holly, Christmas cactus and why each is tied to Christmas",
+  "hook": "Joel Poinsett, the first US minister to Mexico, is credited with bringing the poinsettia to the US in the 1820s.",
+  "months": [
+   12
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Christmas Candy and Cookies",
+  "topic": "Christmas candy and cookies, include candy canes, gingerbread, Hershey's Kisses, fudge and sugar cookies",
+  "hook": "Hershey's Kisses first came out in 1907.",
+  "months": [
+   12
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Hamburgers",
+  "topic": "Hamburgers, include Athens Texas, White Castle, In-N-Out, McDonald's, toppings and regional styles",
+  "hook": "Fletcher Davis of Athens, Texas, claimed to have invented the hamburger, with a lunch counter there in the 1880s.",
+  "months": [
+   5
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Cola Wars",
+  "topic": "Cola wars, include Coke, Pepsi, RC Cola, the Pepsi Challenge, polar bears and old slogans",
+  "hook": "Coca-Cola was first sold on May 8, 1886, in Atlanta.",
+  "months": [
+   5
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Mexican Beer",
+  "topic": "Mexican beer, include Corona, Modelo, Tecate, Dos Equis, Pacifico and the lime in the neck",
+  "hook": "Dos Equis began as Siglo XX, named to mark the arrival of the 20th century.",
+  "months": [
+   5
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Water Guns and Pool Toys",
+  "topic": "Water guns and pool toys, include Super Soaker, Lonnie Johnson, pool noodles and inflatable floats",
+  "hook": "NASA engineer Lonnie Johnson invented the Super Soaker.",
+  "months": [
+   6,
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Dad Brands and Gifts",
+  "topic": "Dad brands and gifts, include Old Spice, Zippo, Craftsman, Dockers, Ray-Ban and Stetson",
+  "hook": "Zippo, founded in 1932, makes its lighters in Bradford, Pennsylvania.",
+  "months": [
+   6
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Camping Gear and Food",
+  "topic": "Camping gear and campfire food, include Coleman, s'mores, tents, sleeping bags and campsite rules",
+  "hook": "The earliest s'mores recipe in a Girl Scout book appeared in 1927, under the name 'Some Mores.'",
+  "months": [
+   6,
+   7
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Oklahoma",
+  "topic": "Oklahoma, include the 1889 Land Run, Sooners, Route 66, the musical and the Red River border",
+  "hook": "Oklahoma became the 46th state on November 16, 1907.",
+  "months": [
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Sesame Street",
+  "topic": "Sesame Street, include Big Bird, Elmo, Cookie Monster, the Count, Oscar and Mr. Hooper",
+  "hook": "Sesame Street premiered on November 10, 1969.",
+  "months": [
+   11
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Negro Leagues",
+  "topic": "Negro Leagues and Jackie Robinson, include Satchel Paige, Josh Gibson, Rube Foster and number 42",
+  "hook": "Every Major League team retired number 42 for Jackie Robinson in 1997.",
+  "months": [
+   4
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Left-Handers",
+  "topic": "Left-handed things, include southpaws, left-handed presidents, famous lefties and left-handed tools",
+  "hook": "International Left-Handers Day is August 13.",
+  "months": [
+   8
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Monday Night Football",
+  "topic": "Monday Night Football, include Howard Cosell, Dandy Don Meredith, the theme song and famous games",
+  "hook": "Monday Night Football began in 1970 with the Browns beating Joe Namath and the Jets 31-21 in Cleveland.",
+  "months": [
+   9
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Hot Air Balloons",
+  "topic": "Hot air balloons, include the Montgolfier brothers, Albuquerque's fiesta, burners and famous flights",
+  "hook": "The first Albuquerque balloon fiesta in 1972 had 13 balloons.",
+  "months": [
+   10
+  ],
+  "lane": "calendar",
+  "star": false
+ },
+ {
+  "name": "Not Actually From Texas",
+  "topic": "Things people think are from Texas but are not, include Texas Roadhouse, Texas Pete, Lone Star Steakhouse and Topo Chico",
+  "hook": "Texas Roadhouse started in Clarksville, Indiana, in 1993.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Food Origin Fights",
+  "topic": "Who invented it, include nachos, fajitas, the frozen margarita, the corny dog, Frito pie and chicken-fried steak",
+  "hook": "Nachos were born in 1943 in Piedras Negras, Mexico, just across from Eagle Pass.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Gas Station Food in Texas",
+  "topic": "Gas station food in Texas, include kolaches vs klobasniky, breakfast tacos, boudin, jerky and fried chicken",
+  "hook": "A kolache is a Czech and Slovak sweet bread, but the savory Texas 'kolaches' are really klobasniky.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Lone Star",
+  "topic": "Lone Star, include the beer, the state nickname, the flag, Lone Star Park, the steakhouse and the movie",
+  "hook": "Lone Star Brewing opened in San Antonio in 1884.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Longhorns",
+  "topic": "Longhorns, include the cattle, the University of Texas, Bevo, LongHorn Steakhouse and the cheese",
+  "hook": "The Texas longhorn is the official state large mammal.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Pecos",
+  "topic": "Pecos, include the river, the town, Pecos Bill, Pecos cantaloupes, the first rodeo and the Pecos High Bridge",
+  "hook": "Pecos claims it held the first rodeo, on July 4, 1883.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Red River",
+  "topic": "Red River, include the river between Texas and Oklahoma, the 1948 John Wayne movie, the Red River Rivalry and the song",
+  "hook": "The Red River forms much of the border between Texas and Oklahoma.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Anything Called Texas",
+  "topic": "Things called Texas, include Texas Tea, Texas Toast, a Texas leaguer, a Texas tuxedo, Texas Pete and Texas Tornado",
+  "hook": "A Texas leaguer is a soft hit that drops between the infielders and outfielders.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Weird Texas History",
+  "topic": "Weird Texas history, include the Army camel experiment, the Crush train wreck, the Archive War and Black Bean lottery",
+  "hook": "In 1896 a publicity-stunt train crash in Crush, Texas, drew about 40,000 people, and both boilers exploded.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Six-Man Football",
+  "topic": "Six-man football, include the rules, the small Texas towns that play it, the mercy rule and how it started",
+  "hook": "Six-man football was invented in 1934 by Stephen Epler in Chester, Nebraska.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Dominoes and Texas 42",
+  "topic": "Dominoes and Texas 42, include the bones, the rules, the state game status and other domino games",
+  "hook": "42 is the official state domino game of Texas.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Rodeo Clowns, Bullfighters",
+  "topic": "Rodeo clowns and bullfighters, include the barrel man, the job, the costumes and famous clowns",
+  "hook": "Today rodeo clowns are split into bullfighters, who protect thrown riders, and barrelmen, who do the comedy.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Anthems, Fight Songs",
+  "topic": "Texas songs, include Deep in the Heart of Texas, The Eyes of Texas, The Yellow Rose of Texas and Texas Our Texas",
+  "hook": "Deep in the Heart of Texas was written in 1941 by Don Swander and June Hershey.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Capital of the World Claims",
+  "topic": "Texas towns that claim to be the capital of something, include Luling, Sweetwater, Corsicana, West and Seguin",
+  "hook": "Luling holds a Watermelon Thump every year, with a seed-spitting contest.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Texas Driving Quirks",
+  "topic": "Driving in Texas, include frontage roads, toll tags, the Texas turnaround, the Texas left and the 85 mph road",
+  "hook": "State Highway 130 south of Austin has an 85 mph limit, the highest in the country.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Freeway Names Locals Use",
+  "topic": "Freeway names in Dallas, Fort Worth and Houston, include the Katy, Stemmons, LBJ, the Mixmaster and Sam Houston Tollway",
+  "hook": "Houston's Katy Freeway is up to 26 lanes wide counting its frontage roads.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Growing Up in a Texas School",
+  "topic": "Growing up in a Texas school, include Texas history class, TAAS, TAKS, STAAR, the Texas pledge and spirit days",
+  "hook": "Texas replaced the TAKS exam with STAAR in spring 2012, and TAAS came before both.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Mesquite",
+  "topic": "Mesquite, include the tree, the barbecue wood, the Dallas suburb, the rodeo and mesquite-flavored foods",
+  "hook": "Mesquite, Texas, has hosted a rodeo since about 1946, and it runs every Saturday from June through August.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Cattle Brands",
+  "topic": "Cattle brands, include Lazy, Rocking and Bar marks, the Running W, how to read a brand and brand laws",
+  "hook": "The King Ranch logo is the Running W brand.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Old TV Westerns",
+  "topic": "Old TV westerns, include Gunsmoke, Bonanza, Rawhide, Maverick, The Rifleman, Wagon Train and Have Gun Will Travel",
+  "hook": "Gunsmoke ran 20 seasons on CBS, from 1955 to 1975.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Where Texas Ranks First",
+  "topic": "What Texas leads the country in, include cattle, cotton, wind power, oil, counties and sheep and goats",
+  "hook": "Texas has more cattle than any other state.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Pro Team Mascots in Texas",
+  "topic": "Mascots of Texas pro teams, include Rowdy, Champ, Victor E. Green, the Coyote, Orbit and Clutch the Bear",
+  "hook": "The San Antonio Spurs' mascot is the Coyote.",
+  "months": [],
+  "lane": "texas",
+  "star": false
+ },
+ {
+  "name": "Hollywood Fake Names",
+  "topic": "Fake names used in movie and TV credits, include Alan Smithee and directors who walked away",
+  "hook": "Directors who disowned a film were credited as Alan Smithee until 2000.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Movies From Rides and Games",
+  "topic": "Movies made from theme park rides, board games and toys, include Clue and Pirates of the Caribbean",
+  "hook": "Clue, the 1985 film based on the board game, showed one of three different endings at each screening.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Characters We Never See",
+  "topic": "TV and movie characters talked about but never shown, include Maris, Vera and Carlton the doorman",
+  "hook": "Maris, Niles's wife on Frasier, was only ever seen as a shadow behind a shower curtain and once under bandages.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Working Titles",
+  "topic": "Famous movies and shows that had a different title before release, include Seinfeld",
+  "hook": "Seinfeld started in 1989 as The Seinfeld Chronicles.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Songs That Charted Twice",
+  "topic": "Old songs that hit the charts again years later after a movie or show, include Bohemian Rhapsody",
+  "hook": "Bohemian Rhapsody hit the US Top 10 again in 1992 after Wayne's World.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Hidden Tracks, Backmasking",
+  "topic": "Hidden songs at the end of albums and backward messages people swore they heard",
+  "hook": "'Her Majesty,' McCartney's joke ode to the Queen, was cut from Abbey Road, then slipped back onto the end.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "New Singer, Same Band",
+  "topic": "Bands that replaced their lead singer, include AC/DC, Van Halen, Genesis and Black Sabbath",
+  "hook": "AC/DC brought in Brian Johnson after Bon Scott died, and Back in Black (1980) was his first album with them.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Product Placement",
+  "topic": "Brands paid or begged to show up in movies and TV, include Reese's Pieces in E.T.",
+  "hook": "Mars turned down M&M's in E.T., so Hershey's Reese's Pieces got the part.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Killed-Off TV Characters",
+  "topic": "TV characters who were written out by dying, include M*A*S*H, Dallas and The Walking Dead",
+  "hook": "Henry Blake was reported killed in the final scene of M*A*S*H's 1975 season-three finale.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Lip-Sync and Ghost Singers",
+  "topic": "Singers who were dubbed or faked it, include Milli Vanilli and the voices behind West Side Story",
+  "hook": "Milli Vanilli's Grammy was revoked in November 1990 after others were confirmed as the singers; it is the only one ever revoked.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Concerts That Went Wrong",
+  "topic": "Concerts that ended in riots, no-shows or disaster, include Altamont and Disco Demolition",
+  "hook": "The Altamont Free Concert was held Dec. 6, 1969, with the Rolling Stones headlining.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Songs About Real People",
+  "topic": "Songs written about real people, include American Pie, Hey Jude and Layla",
+  "hook": "Don McLean's American Pie is built around the 1959 plane crash that killed Buddy Holly, which it called 'the day the music died'.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "British Shows America Copied",
+  "topic": "British TV shows that were remade here, include All in the Family, Sanford and Son and The Office",
+  "hook": "All in the Family was adapted from the British show Till Death Us Do Part.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Longest-Running TV Shows",
+  "topic": "TV shows with the longest runs, include Gunsmoke, Meet the Press and Law and Order",
+  "hook": "The Simpsons passed Gunsmoke's 635 episodes in 2018 to become the longest-running US prime-time scripted series.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Toys Banned or Recalled",
+  "topic": "Toys that were banned or recalled, include lawn darts, Easy-Bake Ovens and Aqua Dots",
+  "hook": "Lawn darts were banned from sale in the US in 1988.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Cheat Codes and Easter Eggs",
+  "topic": "Video game cheat codes and hidden secrets, include the Konami Code and Mortal Kombat",
+  "hook": "The Konami Code, up up down down, first showed up in Gradius.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Songs Sued for Copying",
+  "topic": "Songs that got sued for sounding like other songs, include My Sweet Lord and Ice Ice Baby",
+  "hook": "In 1976 a court found George Harrison had subconsciously plagiarised He's So Fine in My Sweet Lord.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "True Story, Sort Of",
+  "topic": "Movies that say based on a true story but twisted or invented it, include Fargo",
+  "hook": "Fargo opens with 'This is a true story,' but the Coens said they wrote a fictional story around one real crime.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Movie Shoots From Hell",
+  "topic": "Movies with nightmare productions, include Jaws, Apocalypse Now and Waterworld",
+  "hook": "Jaws's mechanical shark, nicknamed Bruce after Spielberg's lawyer, often broke during the 1974 shoot.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Songs Missing Their Title",
+  "topic": "Famous songs where the title never appears in the lyrics, include Smells Like Teen Spirit",
+  "hook": "Nirvana never sings the words Smells Like Teen Spirit in Smells Like Teen Spirit.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "The Early Internet",
+  "topic": "AOL, dial-up, Napster, MySpace and the first websites people remember",
+  "hook": "Napster launched in 1999 and was shut down in 2001.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Jingles Turned Hits",
+  "topic": "Ad jingles that turned into hit songs, include I'd Like to Teach the World to Sing",
+  "hook": "I'd Like to Teach the World to Sing began as a jingle for Coca-Cola's 1971 'Hilltop' TV commercial.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Made-Up Movie Languages",
+  "topic": "Languages invented for movies and TV, include Klingon, Elvish, Na'vi and Dothraki",
+  "hook": "For Star Trek III (1984), Marc Okrand was hired to turn James Doohan's dozen Klingon words into a full language.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Spelled Wrong on Purpose",
+  "topic": "Bands and brands with on-purpose misspellings, include the Beatles, Krispy Kreme and Lynyrd Skynyrd",
+  "hook": "The Beatles' name began when Stuart Sutcliffe, in 1960, suggested 'Beatals' as a tribute to Buddy Holly and the Crickets.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Twin Movies",
+  "topic": "Movies that came out the same year with the same story, include Armageddon and Deep Impact",
+  "hook": "Armageddon was the highest-grossing film of 1998, released the same summer as the similarly themed Deep Impact.",
+  "months": [],
+  "lane": "popculture",
+  "star": false
+ },
+ {
+  "name": "Foods Banned in America",
+  "topic": "Foods you cannot legally sell in the US, include Kinder eggs, raw milk cheeses, absinthe history and haggis",
+  "hook": "Kinder Surprise eggs are banned in the US because a 1938 law bars candy with a toy embedded in it.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Phrases People Get Wrong",
+  "topic": "Everyday phrases people say wrong, include for all intents and purposes, nip it in the bud and wreak havoc",
+  "hook": "It is 'for all intents and purposes', not 'for all intensive purposes'.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "A Gross, a Score, a Dozen",
+  "topic": "Old number words, include gross, score, baker's dozen, fortnight, decade and what each one equals",
+  "hook": "A gross is 144, which is a dozen dozens.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Famous Cons and Scams",
+  "topic": "Famous cons and scams, include Ponzi, Victor Lustig, Frank Abagnale, the Brooklyn Bridge sale and three-card monte",
+  "hook": "In 1925 con man Victor Lustig posed as an official and offered the Eiffel Tower to Paris scrap metal dealers.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Words Writers Invented",
+  "topic": "Words made up by writers, include robot, nerd, blurb, serendipity, freelance and quark",
+  "hook": "The word 'robot' comes from Karel Capek's 1920 play R.U.R., but he credited his brother Josef with inventing it.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Brothers Behind the Brand",
+  "topic": "Brothers who started famous companies, include Adidas and Puma, Kellogg, McDonald's, Dodge and Warner Bros",
+  "hook": "Adidas and Puma were started by two German brothers, Adi and Rudolf Dassler.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Technically a Fruit",
+  "topic": "Foods that are not what you think, include tomato, banana, strawberry, peanut and pineapple, and the argument",
+  "hook": "Botanically, bananas and tomatoes are berries, but strawberries and raspberries are not.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Cars Named After Places",
+  "topic": "Car models named after places, include Malibu, Tahoe, Monte Carlo, Santa Fe, Sierra and Telluride",
+  "hook": "The Chevy Malibu is named after Malibu, California.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Famous Typos and Blunders",
+  "topic": "Famous printing errors and costly blunders, include Dewey Defeats Truman and the Mars Climate Orbiter",
+  "hook": "The Chicago Tribune printed 'Dewey Defeats Truman' in 1948, and Truman won.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Snack Cakes",
+  "topic": "Snack cakes, include Twinkies, Ding Dongs, Moon Pies, Zebra Cakes, Little Debbie and Hostess",
+  "hook": "Little Debbie is named after the founder's granddaughter.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Invented in Wartime",
+  "topic": "Everyday things that came out of wars, include Jeep, Super Glue, duct tape, radar ovens and wristwatches",
+  "hook": "Super Glue was discovered in 1942 while researching clear plastic gun sights.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Rules We All Get Wrong",
+  "topic": "Official rules people get wrong, include Free Parking in Monopoly, Uno stacking, Scrabble and Yahtzee",
+  "hook": "In the official Monopoly rules, Free Parking pays you nothing.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Gas Station Brands",
+  "topic": "Gas station brands and logos, include Texaco, Shell, Sinclair, Phillips 66, Conoco and Mobil",
+  "hook": "Sinclair's logo is a green dinosaur.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Car Features We Lost",
+  "topic": "Car features that disappeared, include pop-up headlights, hand-crank windows, tape decks, ashtrays and hood ornaments",
+  "hook": "The 2005 Corvette was the first Corvette with exposed headlights since the 1962 model.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Things We Misremember",
+  "topic": "Logos and characters people remember wrong, include the Monopoly man, Fruit of the Loom and Curious George",
+  "hook": "The Monopoly man's monocle is a false memory; he wasn't drawn with one until after the myth took hold.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Diner and Waitress Lingo",
+  "topic": "Diner lingo and short-order slang, include 86, joe, sinker, mud and how orders get called",
+  "hook": "In diner slang, '86' means the kitchen is out of an item.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Food Myths",
+  "topic": "Food myths people believe, include carrots and night vision, sugar and kids, five-second rule and searing steak",
+  "hook": "The WWII carrots-for-night-vision myth was propaganda covering for British pilots' real edge: radar.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Weird Museums",
+  "topic": "Weird museums in America, include the Spam Museum, Mustard Museum, Museum of Bad Art and Mutter Museum",
+  "hook": "The Museum of Bad Art began in 1993 with a painting an antique dealer pulled from the trash.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Numbers in Brand Names",
+  "topic": "What the number in a brand name means, include V8, 7-Eleven, Heinz 57, Levi's 501 and Chanel No. 5",
+  "hook": "V8 juice is named for the eight vegetables in it.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Food Names That Lie",
+  "topic": "Foods with names that are wrong, include hamburger, buffalo wings, sweetbreads, head cheese and Welsh rabbit",
+  "hook": "Buffalo wings come from Buffalo, New York, not from buffalo.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Brand Names We Say Wrong",
+  "topic": "Brand names people pronounce wrong, include Porsche, Nike, Hyundai, Lamborghini and Haagen-Dazs",
+  "hook": "Haagen-Dazs was founded in the Bronx, and its Danish-sounding name honors Denmark's treatment of Jews in World War II.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Bugs in Your Food",
+  "topic": "Bugs in food and drinks, include carmine red dye, shellac on candy, the mezcal worm and cheese mites",
+  "hook": "Red dye called carmine is made from crushed cochineal insects.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ },
+ {
+  "name": "Weird Disasters",
+  "topic": "Strange old disasters, include the Boston Molasses Flood, London Beer Flood, the Great Stink and Texas City",
+  "hook": "In 1919 a wave of molasses killed 21 people in Boston.",
+  "months": [],
+  "lane": "everyday",
+  "star": false
+ }
+]

@@ -2,7 +2,7 @@
 // follow Linda's actual loop, in workflow order:
 //
 //   1. Overview        — both games at a glance
-//   2. TopicEntry      — typing a topic, repeat warning, flavor settings
+//   2. TopicEntry      — typing a topic, repeat heads-up, idea cards, flavor settings
 //   3. Loading         — pulling 20 questions (split progress: text + photo)
 //   4. Pick            — choose 7 of 20 with the board building in the sidebar
 //   5. Edit            — inline panel to edit one question

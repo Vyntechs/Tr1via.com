@@ -89,3 +89,42 @@ Next-work additions:
 - **PR #240** (`fix/ci-green`, not merged): the two request baselines now hold the current writer prompt (prompt text only), Prod smoke is pinned to `ubuntu-24.04`, and the CI workflow is re-enabled (repo setting). CI ran on the pull request and passed (7m45s). Locally: `npm test` 431 files / 4,162 tests, 0 failed; venue-scale guards 35 passed; build succeeds.
 - **Owed:** owner merges #240; then watch the Prod smoke run on `main`. If it fails at sign-in, the `SMOKE_FOUNDER_EMAIL` / `SMOKE_FOUNDER_PASSWORD` repo secrets need refreshing (owner only). Owner still to load `/host` on a phone as a real host.
 - **Next command** after #240 is merged: `gh run list --workflow "Prod smoke" -L 1`, then `git fetch origin && git checkout -b feat/topic-history origin/main` for Part 3 (Tasks 9-11 of the plan).
+
+---
+
+## Update 2026-12-12: checks repaired, production tested as a real host, placeholder bug fixed
+
+**Merged and live (owner approved each):** #240 (two request baselines, Prod smoke pinned to `ubuntu-24.04`, CI re-enabled) and #241 (home page with no night in progress no longer shows demo text). CI passes on `main`'s pull requests; Prod smoke passed after the deploy.
+
+**Test host on production.** Email `claude-qa@tr1via.test`, host id `680b38a2-a191-404d-b22c-772cdae7465c`, display name "QA Test Host (automated checks)". Paywall closed, so it cannot spend on AI generation. Its password is not stored anywhere durable: to use it again, set a new password hash on the `auth.users` row. It owns 12 test nights (venues "QA Test Venue" / "QA Old Venue N"), all finished or closed. Leave them, or delete by that host id.
+
+**What was checked on production as that host** (desktop Chromium and an iPhone-profile WebKit browser): first-time welcome → create night → "Continue setup" opens the same night (one night in the database); an older live night beats a newer setup night for the big button; live night's past-night URL → live console; just-ended night → Previous games + "Back to the live console"; past-night page topics, answers, top 3 and player count match the database; Central-time dates; finished night's setup URL → read-only page; 8 rows + "See all 11 nights"; another host's night → 404; signed out → login; dark theme; question total matches.
+
+**Bug that testing found (fixed in #241):** with no night in progress the dashboard showed hardcoded `TONIGHT · WED MAY 27`, `Soul Fire Pizza`, `K9 · PR4M`. Common since #239, because finished nights no longer headline.
+
+**Not covered:** the error screen in a real browser (cannot force a database failure on production); a physical phone (WebKit emulation only).
+
+**Seen, not fixed (next-work):**
+- A signed-in host opening another host's `/host/setup/<id>` is sent to `/login` instead of a not-found page (older behaviour).
+- A closed night that never ran appears in Previous games as "No topics".
+- A stale never-finished night that is the newest unfinished one still gets the big button with its old date.
+- On WebKit, leaving `/host` while it is still loading logs "[host] page failed to load" (aborted fetch reaching `app/host/error.tsx`); not seen with a normal single load.
+
+## Update 2026-12-13: Part 3 not started, owner has not decided
+
+Part 3 (Tasks 9-11: a "topics you've used" page and a repeat-topic notice) is **not started and not decided**. Claude recommends skipping it; the owner has not agreed. Production evidence behind the recommendation: Heather has run 29 nights with 341 topics; 8 topics were used twice. In the 6 repeats with picked questions on both nights, only 1 question was asked again (Sharks), and 1-5 phones were at both nights (a phone count, so it may undercount people). Not measured: how long Heather spends checking past topics when she plans.
+
+**Where we are:** Parts 1 and 2, the CI repair and the placeholder fix are merged and live (#238-#241). Nothing is in progress.
+
+**Next command:** none owed. If work resumes here, pick from "Seen, not fixed" above.
+
+## Update 2026-12-13 (later): Part 3 decided and built as "topic history + ideas"
+
+The owner asked for repeats to be easy to see and for topic ideas with no AI cost, then approved the design and a clickable prototype ("looks good"). It replaces the earlier Part 3 plan. Design: `docs/superpowers/specs/2026-12-13-topic-history-and-ideas-design.md`; plan: `docs/superpowers/plans/2026-12-13-topic-history-and-ideas.md`. Built on branch `feat/topic-ideas`:
+
+- Topic screen: a soft "You ran Sharks on Jun 17 and Sep 16." note (never blocks), and up to 36 idea cards per week, 6 at a time, from a source-checked list of 550 (`lib/host/topicIdeas.json`). On a phone the cards fold behind an "Ideas for this week" button.
+- `/host/topics`: every topic she has run, with dates and "Ran 2×" marks, searchable; linked from the home page and the topic screen.
+- Room scores are on hold (owner's call, Mon 2026-12-14). The read-only function they need, `host_topic_scores`, waits in `supabase/proposed/20261213_host_topic_scores.sql` (not applied to production), and the app does not call it. Until it goes in, topics show without percentages and "bring back" ideas are skipped. Turning it on: move the file into `supabase/migrations`, apply it, and restore the score call in `lib/host/loadTopicHistory.ts` (removed in the commit that moved the file).
+- Checked against Heather's real history (read-only): all 8 accidental repeats are caught, plus 2 that differ only by a leading "The".
+
+**Owed:** nothing for the merge. Room scores wait for the owner's go-ahead.
