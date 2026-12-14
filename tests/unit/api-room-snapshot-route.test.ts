@@ -601,6 +601,26 @@ describe("GET /api/room/[code]/snapshot", () => {
     expect(res.status).toBe(403); // not owner, no device cookie either
   });
 
+  it("PLAYER mode: a failed player lookup is a server error, not 'not a player'", async () => {
+    // A 403 sends the phone to the name screen; a database hiccup must not.
+    const admin = makeAdmin();
+    const realFrom = admin.from.getMockImplementation()!;
+    let playerReads = 0;
+    admin.from.mockImplementation((table: string) =>
+      table === "players" && ++playerReads === 2
+        ? qb([], { message: "RAW-DATABASE-ERROR-LEAK" })
+        : realFrom(table),
+    );
+    adminMock.getSupabaseAdmin.mockReturnValue(admin);
+    authMock.getAuthedHost.mockResolvedValue({ ok: false, status: 401, error: "x" });
+    authMock.getDeviceId.mockResolvedValue(DEVICE_ID);
+
+    const res = await callRoute();
+
+    expect(playerReads).toBe(2);
+    expect(res.status).toBe(500);
+  });
+
   it("maps a player snapshot database failure to a generic typed error", async () => {
     adminMock.getSupabaseAdmin.mockReturnValue(makeAdmin("nights"));
     authMock.getAuthedHost.mockResolvedValue({ ok: false, status: 401, error: "x" });

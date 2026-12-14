@@ -239,6 +239,9 @@ function RoomBody({
   if (snapshot.isLoading || deviceLoading) {
     return <LoadingScreen roomCode={roomCode} />;
   }
+  if (snapshot.notAPlayer) {
+    return <RejoinScreen roomCode={roomCode} />;
+  }
   if (!snapshot.night) {
     return <RoomMissingScreen roomCode={roomCode} />;
   }

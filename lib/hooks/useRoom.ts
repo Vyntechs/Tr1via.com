@@ -123,6 +123,9 @@ export interface RoomSnapshot {
    *  newest reveal, roster) right now, in place. Coalesced: calls made while
    *  a read is running share it plus at most one trailing read. */
   requestLiveCatchUp?: () => Promise<void>;
+  /** Player only: the room route said this phone is not a player here (403):
+   *  another browser's cookies, or removed by the host. */
+  notAPlayer?: boolean;
   /** True while the initial snapshot fetch is in flight. */
   isLoading: boolean;
 }
@@ -425,8 +428,16 @@ export function useRoom({ roomCode, audience, sessionReady = true }: UseRoomArgs
             lastRoomMagicReaction: prev.lastRoomMagicReaction,
           }));
           setReachability("ok");
-        } catch {
+        } catch (err) {
           if (cancelled || bootstrapAbort.signal.aborted || version !== requestVersion) return;
+          const status = (err as { status?: unknown }).status;
+          if (status === 403 || status === 404) {
+            // The server answered: this phone isn't in the room, or the room
+            // is gone. Switching to a hotspot can't fix that.
+            setReachability("ok");
+            setSnapshot({ ...EMPTY, isLoading: false, notAPlayer: status === 403 });
+            return;
+          }
           setReachability("unreachable");
           // Only the initial empty snapshot stops loading on failure. A later
           // recovery failure leaves the last confirmed room fully visible.

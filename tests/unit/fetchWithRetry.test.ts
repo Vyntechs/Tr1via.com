@@ -49,6 +49,14 @@ describe("fetchJsonWithRetry", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it("puts the last HTTP status on the error, so callers can tell 'not allowed' from 'can't reach'", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({ error: "no" }, 403));
+    const p = fetchJsonWithRetry("/api/x", { attempts: 2, fetchImpl, rand: () => 0.5 });
+    const assertion = expect(p).rejects.toMatchObject({ status: 403 });
+    await vi.advanceTimersByTimeAsync(10_000);
+    await assertion;
+  });
+
   it("throws after exhausting all attempts", async () => {
     const fetchImpl = vi.fn().mockRejectedValue(new Error("always down"));
     const p = fetchJsonWithRetry("/api/x", { attempts: 3, fetchImpl, rand: () => 0.5 });

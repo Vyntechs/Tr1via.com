@@ -166,7 +166,9 @@ async function attemptOnce<T>(
       fetchImpl(url, { signal: controller.signal, cache: "no-store" }),
       rejectOnAbort(controller.signal),
     ]);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // The status rides on the error so callers can tell "not allowed" (403/404)
+    // from "can't reach the server".
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
     return (await res.json()) as T;
   } finally {
     clearTimeout(timer);
