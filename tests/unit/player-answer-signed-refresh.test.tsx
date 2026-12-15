@@ -234,6 +234,35 @@ describe("player answer signed snapshot refresh", () => {
 
   const sendState = () => screen.getByTestId("player-send-status");
 
+  it("sends a phone the room doesn't know (other browser, removed) to the name screen, not the hotspot screen", async () => {
+    h.fetchSnapshot.mockRejectedValue(Object.assign(new Error("HTTP 403"), { status: 403 }));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200 })));
+
+    render(<PlayerRoomPage />);
+
+    expect(await screen.findByText(/name first/i)).toBeInTheDocument();
+    expect(screen.queryByTestId("player-unreachable")).not.toBeInTheDocument();
+  });
+
+  it("says the game isn't open when the room is gone (404), not 'switch to a hotspot'", async () => {
+    h.fetchSnapshot.mockRejectedValue(Object.assign(new Error("HTTP 404"), { status: 404 }));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200 })));
+
+    render(<PlayerRoomPage />);
+
+    expect(await screen.findByText(/isn.t open/i)).toBeInTheDocument();
+    expect(screen.queryByTestId("player-unreachable")).not.toBeInTheDocument();
+  });
+
+  it("still shows the hotspot screen when the server can't be reached", async () => {
+    h.fetchSnapshot.mockRejectedValue(new TypeError("Load failed"));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200 })));
+
+    render(<PlayerRoomPage />);
+
+    expect(await screen.findByTestId("player-unreachable")).toBeInTheDocument();
+  });
+
   it("locks the tapped answer on the same tap and says Sending until the server replies", async () => {
     h.fetchSnapshot.mockResolvedValue(payload([]));
     // The send never gets a reply: everything below happens before the server says anything.

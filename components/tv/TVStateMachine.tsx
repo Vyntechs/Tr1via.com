@@ -549,7 +549,6 @@ function TVQuestionView({
   // hits 0 and the game stalls — host has to manually click "End early".
   const { displaySeconds } = useTimer({
     revealedAtMs: revealedMs,
-    serverNowMs,
     themeKey,
     onZero: () => {
       void fetch(`/api/questions/${question.id}/resolve`, {

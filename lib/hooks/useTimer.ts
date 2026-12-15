@@ -1,11 +1,12 @@
-// 100ms-resolution countdown timer, server-clock-aligned.
+// 100ms-resolution countdown timer on the device clock.
 //
 // Inputs:
 //   - revealedAtMs: the server's timestamp (ms since epoch) of when the
-//     question was revealed.
-//   - serverNowMs: the server's "now" at the moment the reveal broadcast
-//     was sent. We use this to compute a per-device clock offset so the
-//     countdown is precisely aligned across phones / TV.
+//     question was revealed. Counted against Date.now(), which is within tens
+//     of ms of the server on any network-synced device. (A "server now" offset
+//     taken when the question screen mounted, not when the broadcast arrived,
+//     made phones run late by the snapshot delay, so last-second taps were
+//     refused by the server's 25s rule.)
 //   - durationS: seconds the question is live for. When omitted, defaults
 //     come from the theme registry (25 for every theme).
 //   - onZero: called exactly once when the timer first crosses 0. Used by
@@ -26,8 +27,6 @@ const TICK_MS = 100;
 export interface UseTimerOpts {
   /** Server timestamp (ms since epoch) of the reveal. */
   revealedAtMs: number | null;
-  /** Server's "now" at broadcast time. If provided, used to derive skew. */
-  serverNowMs?: number | null;
   /**
    * Total question duration in seconds. When omitted, the default comes
    * from the theme registry — 25 for every theme.
@@ -53,26 +52,12 @@ export interface UseTimerResult {
 export function useTimer(opts: UseTimerOpts): UseTimerResult {
   const duration = opts.durationS ?? questionDurationFor(opts.themeKey);
 
-  // Clock-skew offset: serverNow - clientNow at the moment the broadcast
-  // arrived. Subtracting it from Date.now() gives the device's best
-  // estimate of the server clock. Recomputed only when opts change so
-  // we don't drift between renders.
-  const offsetMs = useRef(0);
-  useEffect(() => {
-    if (opts.serverNowMs && opts.revealedAtMs) {
-      offsetMs.current = opts.serverNowMs - Date.now();
-    } else {
-      offsetMs.current = 0;
-    }
-  }, [opts.serverNowMs, opts.revealedAtMs]);
-
   const [remaining, setRemaining] = useState(() =>
     opts.revealedAtMs === null
       ? duration
       : secondsRemaining({
           revealedAtMs: opts.revealedAtMs,
           durationS: duration,
-          nowMs: Date.now() + offsetMs.current,
         }),
   );
 
@@ -92,7 +77,6 @@ export function useTimer(opts: UseTimerOpts): UseTimerResult {
       const s = secondsRemaining({
         revealedAtMs: opts.revealedAtMs,
         durationS: duration,
-        nowMs: Date.now() + offsetMs.current,
       });
       setRemaining(s);
       if (s <= 0 && !firedZero.current) {

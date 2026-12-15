@@ -11,7 +11,6 @@ import { THEME_FENCE_PATHS, isFenced } from "@/lib/experience/fence";
 
 const TIMER_ZERO_BACKUP = `  const { displaySeconds } = useTimer({
     revealedAtMs: revealedMs,
-    serverNowMs,
     themeKey,
     onZero: () => {
       void fetch(\`/api/questions/\${question.id}/resolve\`, {

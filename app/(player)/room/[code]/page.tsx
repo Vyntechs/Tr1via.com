@@ -239,6 +239,9 @@ function RoomBody({
   if (snapshot.isLoading || deviceLoading) {
     return <LoadingScreen roomCode={roomCode} />;
   }
+  if (snapshot.notAPlayer) {
+    return <RejoinScreen roomCode={roomCode} />;
+  }
   if (!snapshot.night) {
     return <RoomMissingScreen roomCode={roomCode} />;
   }
@@ -579,7 +582,6 @@ function RoomStateMachine({
           category={currentCategory}
           player={me}
           myAnswer={myAnswerForQ}
-          revealBroadcast={snapshot.lastBroadcast}
           categories={snapshot.categories}
           allQuestions={allQuestions}
           onServerConfirm={handleServerConfirm}
@@ -858,7 +860,6 @@ function LiveQuestionView({
   category,
   player,
   myAnswer,
-  revealBroadcast,
   categories,
   allQuestions,
   onServerConfirm,
@@ -873,7 +874,6 @@ function LiveQuestionView({
   player: PlayerRow;
   /** The signed snapshot's saved answer for this question, once it has one. */
   myAnswer: AnswerRow | null;
-  revealBroadcast: ReturnType<typeof useRoom>["lastBroadcast"];
   categories: CategoryRow[];
   /** Every picked question of the night; numbers this one in play order. */
   allQuestions: QuestionRow[];
@@ -910,13 +910,8 @@ function LiveQuestionView({
     ];
   }, [question.options, shownScramble]);
 
-  // Timer aligned to the server's `played_at`. The reveal broadcast (if we
-  // got it) carries `serverNow`, which `useTimer` uses to derive clock skew.
+  // Timer aligned to the server's `played_at`.
   const revealedAtMs = question.played_at ? new Date(question.played_at).getTime() : null;
-  const serverNowMs =
-    revealBroadcast?.event === "reveal" && revealBroadcast.questionId === question.id
-      ? new Date(revealBroadcast.serverNow).getTime()
-      : null;
 
   // When the timer hits zero on THIS device, fire /resolve — the first phone
   // to arrive wins; the rest get no-ops. This also runs once the player has
@@ -942,7 +937,6 @@ function LiveQuestionView({
 
   const { displaySeconds, hasExpired } = useTimer({
     revealedAtMs,
-    serverNowMs,
     durationS: questionDurationFor(themeKey),
     onZero: handleZero,
   });

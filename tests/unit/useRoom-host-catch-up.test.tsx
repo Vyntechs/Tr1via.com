@@ -1103,3 +1103,53 @@ describe("host laptop: re-reads the room in place when it may have missed someth
     expect(h.executed.players).toBe(1);
   });
 });
+
+// The room lookup answers 404 only when the room is not open. Any other failed
+// answer (a Supabase 500, a venue proxy page, a Vercel 502) is a hiccup: the
+// laptop (and the venue TV mirrored from it) must keep the room on screen.
+describe("host laptop: a failed room lookup on a re-read keeps the room on screen", () => {
+  const lookupAnswers = (status: number) =>
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: status === 200,
+      status,
+      json: async () =>
+        status === 200 ? { nightId: h.NIGHT, hostDefaultThemeKey: "may" } : { error: "x" },
+    })));
+
+  beforeEach(() => {
+    h.seed();
+    __resetRoomFallbackForTests();
+    __resetReachabilityForTests();
+    vi.useFakeTimers();
+    lookupAnswers(200);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const advance = async (ms: number) => {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+    await flush();
+  };
+
+  it("keeps the night after a 500 from the lookup", async () => {
+    const { result } = await mountHost();
+    expect(result.current.night?.id).toBe(h.NIGHT);
+
+    lookupAnswers(500);
+    await advance(15_000); // heartbeat re-read
+
+    expect(result.current.night?.id).toBe(h.NIGHT);
+  });
+
+  it("still clears the room when the lookup says it is not open (404)", async () => {
+    const { result } = await mountHost();
+    lookupAnswers(404);
+    await advance(15_000);
+
+    expect(result.current.night).toBeNull();
+  });
+});

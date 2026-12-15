@@ -44,6 +44,9 @@ import { roomToTVSnapshot } from "@/lib/host/roomToTVSnapshot";
 import { isAlreadyResolved } from "@/lib/host/endEarlyOutcome";
 
 const UNDO_WINDOW_MS = 2_000;
+// Same re-read as the laptop console: the change stream can die at a venue
+// while looking connected, so lock counts and standings also re-read on a timer.
+const AUX_POLL_MS = 2_000;
 
 export interface HostPhoneClientProps {
   nightId: string;
@@ -176,14 +179,16 @@ export function HostPhoneClient({
     const supa = getSupabaseBrowser();
     let cancelled = false;
     async function load() {
-      const { data } = await supa
+      const { data, error } = await supa
         .from("answers")
         .select("*")
         .eq("question_id", targetId);
-      if (cancelled) return;
+      // A failed read is not "nobody locked in": keep the last good rows.
+      if (cancelled || error) return;
       setDirectAnswers(((data as AnswerRow[] | null) ?? []));
     }
     void load();
+    const poll = setInterval(() => void load(), AUX_POLL_MS);
     const channel = supa
       .channel(`host-phone-answers:${targetId}`)
       .on(
@@ -199,6 +204,7 @@ export function HostPhoneClient({
       .subscribe();
     return () => {
       cancelled = true;
+      clearInterval(poll);
       void supa.removeChannel(channel);
     };
   }, [answerTargetId, isResilient]);
@@ -237,6 +243,7 @@ export function HostPhoneClient({
       });
     }
     void load();
+    const poll = setInterval(() => void load(), AUX_POLL_MS);
     const channel = supa
       .channel(`host-phone-scores:${activeGameId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "answers" }, () => void load())
@@ -253,6 +260,7 @@ export function HostPhoneClient({
       .subscribe();
     return () => {
       cancelled = true;
+      clearInterval(poll);
       void supa.removeChannel(channel);
     };
   }, [activePlayerIdSignature, fetchDirectScores, isResilient, room.currentGame?.id]);
@@ -293,10 +301,12 @@ export function HostPhoneClient({
   const scoreGameId = room.currentGame?.id ?? null;
   const scores = useMemo<GameScoreRow[]>(() => {
     if (!scoreGameId) return [];
-    if (room.scoreGameId === scoreGameId) {
-      return room.scores ?? [];
+    // Only resilient nights keep room.scores current. On legacy nights it is a
+    // copy left over from a backup-mode episode, and trusting it froze the
+    // standings (and hid adjustments) for the rest of the game.
+    if (isResilient) {
+      return room.scoreGameId === scoreGameId ? room.scores ?? [] : [];
     }
-    if (isResilient) return [];
     if (
       preferredDirectScoreGameId === scoreGameId &&
       directScoreSnapshot?.gameId === scoreGameId
@@ -368,9 +378,6 @@ export function HostPhoneClient({
   const timer = useTimer({
     revealedAtMs: room.currentQuestion?.played_at
       ? new Date(room.currentQuestion.played_at).getTime()
-      : null,
-    serverNowMs: room.lastBroadcast
-      ? new Date(room.lastBroadcast.serverNow).getTime()
       : null,
     themeKey,
   });

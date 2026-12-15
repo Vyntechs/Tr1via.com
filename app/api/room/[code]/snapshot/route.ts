@@ -262,7 +262,7 @@ export async function GET(
   } else {
     const deviceId = await getDeviceId();
     if (!deviceId) return forbidden("not authorized for this room");
-    const { data: player } = await admin
+    const { data: player, error: playerError } = await admin
       .from("players")
       .select(
         "id, night_id, display_name, joined_at, last_seen_at, removed_at, app_switch_total_seconds, device_id",
@@ -270,6 +270,9 @@ export async function GET(
       .eq("night_id", nightId)
       .eq("device_id", deviceId)
       .maybeSingle();
+    // A failed read is not "not a player": that answer sends the phone to the
+    // name screen.
+    if (playerError) return serverError();
     if (!player) return forbidden("not a player in this room");
     mode = "player";
     playerRow = player as SafePlayerRow;

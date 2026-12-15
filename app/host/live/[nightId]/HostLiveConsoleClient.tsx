@@ -450,8 +450,13 @@ function DesktopHostLiveConsoleClient({
   function reReadRoom() {
     void room.requestLiveCatchUp?.();
   }
+  // A double-click must not send a second reveal: its 409 put a red box on the
+  // venue TV for the whole question (the cell stays clickable until the room
+  // catches up).
+  const revealInFlight = useRef(false);
   async function handleReveal(questionId: string) {
-    if (!currentGame) return;
+    if (!currentGame || revealInFlight.current) return;
+    revealInFlight.current = true;
     setError(null);
     try {
       // First reveal of a draft/ready game also starts it (idempotent on
@@ -474,11 +479,16 @@ function DesktopHostLiveConsoleClient({
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error ?? "reveal failed");
+        // Already live is what the click asked for (a late second click).
+        if (body.error !== "question already revealed") {
+          throw new Error(body.error ?? "reveal failed");
+        }
       }
       reReadRoom();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Reveal failed.");
+    } finally {
+      revealInFlight.current = false;
     }
   }
   async function handleUndo() {

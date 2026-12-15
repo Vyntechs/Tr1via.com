@@ -206,6 +206,33 @@ describe("HostLiveConsoleClient re-reads the room after its own button presses",
     expect(h.catchUp).not.toHaveBeenCalled();
   });
 
+  it("Reveal: a double-click sends one reveal, so no red box lands on the TV", async () => {
+    let reply!: (response: Response) => void;
+    h.fetch.mockImplementation(() => new Promise<Response>((resolve) => { reply = resolve; }));
+    renderLaptopConsole();
+
+    const reveal = screen.getByRole("button", { name: "Reveal" });
+    fireEvent.click(reveal);
+    fireEvent.click(reveal);
+    await waitFor(() => expect(h.fetch).toHaveBeenCalled());
+    reply(ok());
+    await waitFor(() => expect(h.catchUp).toHaveBeenCalledTimes(1));
+
+    expect(h.fetch).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("Reveal: a click that lands after the question went live is not an error", async () => {
+    // The board only disables the cell once the room catches up, so a second
+    // click can still reach the server after the first one succeeded.
+    h.fetch.mockResolvedValue(failure(409, "question already revealed"));
+    renderLaptopConsole();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reveal" }));
+    await waitFor(() => expect(h.catchUp).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("End early: also re-reads when the timer had already shown the answer", async () => {
     h.fetch.mockResolvedValue(failure(409, "question is already resolved"));
     renderLaptopConsole();

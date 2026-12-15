@@ -123,6 +123,9 @@ export interface RoomSnapshot {
    *  newest reveal, roster) right now, in place. Coalesced: calls made while
    *  a read is running share it plus at most one trailing read. */
   requestLiveCatchUp?: () => Promise<void>;
+  /** Player only: the room route said this phone is not a player here (403):
+   *  another browser's cookies, or removed by the host. */
+  notAPlayer?: boolean;
   /** True while the initial snapshot fetch is in flight. */
   isLoading: boolean;
 }
@@ -425,8 +428,16 @@ export function useRoom({ roomCode, audience, sessionReady = true }: UseRoomArgs
             lastRoomMagicReaction: prev.lastRoomMagicReaction,
           }));
           setReachability("ok");
-        } catch {
+        } catch (err) {
           if (cancelled || bootstrapAbort.signal.aborted || version !== requestVersion) return;
+          const status = (err as { status?: unknown }).status;
+          if (status === 403 || status === 404) {
+            // The server answered: this phone isn't in the room, or the room
+            // is gone. Switching to a hotspot can't fix that.
+            setReachability("ok");
+            setSnapshot({ ...EMPTY, isLoading: false, notAPlayer: status === 403 });
+            return;
+          }
           setReachability("unreachable");
           // Only the initial empty snapshot stops loading on failure. A later
           // recovery failure leaves the last confirmed room fully visible.
@@ -923,7 +934,7 @@ export function useRoom({ roomCode, audience, sessionReady = true }: UseRoomArgs
       // This lookup hits our Vercel route (same-origin, server-side) so it
       // survives the venue WiFi that blocks the DIRECT Supabase reads below.
       // Bound it anyway so a hung Vercel/DNS also fast-fails to "unreachable".
-      let nightRes: Response;
+      let nightRes: Response | null = null;
       try {
         nightRes = await withTimeout(
           fetch(`/api/nights/by-code/${code}`, { signal: bootstrapAbort.signal }),
@@ -931,8 +942,13 @@ export function useRoom({ roomCode, audience, sessionReady = true }: UseRoomArgs
           "nights/by-code",
         );
       } catch {
-        // The same-origin lookup itself failed → try the resilient room route
-        // before declaring "unreachable" (it does its own night lookup).
+        // Handled below with the other failed lookups.
+      }
+      if (!nightRes || (!nightRes.ok && nightRes.status !== 404)) {
+        // The lookup failed (network, timeout) or the server hiccuped (5xx, a
+        // venue proxy page). Only a 404 means the room is not open, so keep
+        // the room on screen and try the resilient room route before
+        // declaring "unreachable" (it does its own night lookup).
         if (cancelled) return;
         const served = await tryRouteFallback();
         if (!cancelled && !served) {
