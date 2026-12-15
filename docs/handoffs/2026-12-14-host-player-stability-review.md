@@ -82,8 +82,19 @@ Not yet proven: behaviour on a real deployment (needs the branch pushed for a Ve
   - Room data returning 404 → "That game isn't open", no hotspot screen.
   - Recorder rows for the night: 10 answer taps, 22 server actions, 178 device reports. No preview runtime errors.
 - **Production check** after the redeploy (tr1via.com, same night): 3 phones (1 iPhone) joined, all got the question and locked in; it resolved at 25.4s; 3 answer taps and 5 server actions recorded under the new deployment. Not checked there: phone reveal screens (the check ran the instant the TV revealed), phone device reports (phones closed within 30s, before their batch upload).
-- QA test night YK9TQY ended and closed. The QA host password was reset for this run and the file holding it deleted; reset it again to reuse the account.
-- Not tested on a real phone (WebKit emulation only) or on real venue WiFi.
+- **Venue TV page with the recorder on** (`/tv/CODE` in its own browser, held open 75s after the reveal so batched reports upload):
+  - tr1via.com, night 6E2JUH, 3 phones (1 iPhone): TV lobby → board → question → reveal, 0 page errors on TV, laptop and phones; all 3 answers saved; all 3 phones showed their reveal within 5ms of the TV; recorder rows from `tv` (8), `host` (21) and `player` (22). This clears the production "not checked" items above.
+  - Preview, night D6VYS4, **25 phones** at once (1 iPhone + 24 Android): all 25 saved (server time median 357ms, max 481ms with the new trigger); all 25 showed the reveal within 117ms of the TV; 0 page errors; `tv` 8, `host` 37, `player` 193 rows.
+- **Reset to setup** (the new lock) run on both nights: 200, wiped the answers/reveals/finished question, kept players, categories and picked questions. Both nights then closed.
+- **Not tested:** the photo authority change (the QA host can't generate questions); a real phone (WebKit/Chromium emulation only); real venue WiFi; phones whose clocks differ from the TV's (every test device shared one Mac clock, so the countdown check rules out the snapshot delay, not wrong device clocks).
+- **CI on PR #244:** the run for the docs-only commit `bb14c7b` failed one test, `tests/unit/login-page-password.test.tsx` "'Got it' closes it and puts her in the code boxes" (focus landed on `<body>`). The branch touches no login code; the same test passed in the first run on identical code and 5/5 locally. Treated as a flaky test and rerun.
+- QA test nights YK9TQY, 6E2JUH and D6VYS4 are closed. The QA host password was reset for these runs and the file holding it deleted; reset it again to reuse the account.
+
+### How to undo, if Wednesday goes wrong
+- Answer-time trigger: `drop trigger answers_enforce_legacy_deadline on public.answers;` (the answers route still enforces 25s on its own).
+- Recorder: set `DIAGNOSTIC_LOGGING` to `off` for Production in Vercel, then redeploy production. The tables can stay.
+- PR #244: revert its merge commit on `main` (a normal revert PR), which redeploys.
+- Reset lock and photo authority: re-apply the previous function bodies. The old reset is the new one without its first `perform … for no key update of q;` block (checked against production before applying); the old photo function is in `supabase/migrations/0029_generation_attempt_fencing.sql`. Nothing calls for this.
 
 ## Next command
 After the owner merges #244: `gh run list --workflow "Prod smoke" -L 1`, then check `select count(*) from diag_answer_events where created_at > now() - interval '1 day'` after the next real show. Then start the building PR from the ranked list above.
