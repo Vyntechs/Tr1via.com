@@ -1,7 +1,7 @@
 # Host and player stability review (2026-12-14)
 
 Asked: "sometimes host hits issues when either building a game, or during a game."
-Branch: `fix/show-stability` (6 fix commits + this doc on `8788dcf`, not pushed, nothing merged or deployed).
+Branch: `fix/show-stability` (6 fix commits + this doc on `8788dcf`), PR #244, not merged. Database changes and recorder are live (see the update at the end).
 
 ## What production shows
 
@@ -67,5 +67,23 @@ Not yet proven: behaviour on a real deployment (needs the branch pushed for a Ve
 2. Apply the three missed database changes (timer backstop, reset lock, photo authority) outside show hours.
 3. Turn on the flight recorder for Production: apply `20261007180000_diagnostic_logs.sql`, set `DIAGNOSTIC_LOGGING=on` and `CRON_SECRET`, redeploy, then run a QA-host test night. Without it the next "it glitched" has no evidence.
 
+## Update 2026-12-14 ~23:00 CT: owner approved all three; done
+- **Production database** (applied ~22:40 CT, after checking no game was active; Monday's real show at Soul Fire Pizza, Q3664P, ran 18:44-20:27 CT and had ended): `host_image_authority`, `serialize_legacy_reset_with_resolution`, `player_answer_timer_25_seconds`, `diagnostic_logs`, applied through Supabase MCP, so production's migration versions are the apply time, not the file names (same as earlier migrations). The diagnostic one was sent with its long comment blocks shortened; every statement is the file's. Checked after: reset function has the lock, photo function returns `host_override`, trigger `answers_enforce_legacy_deadline` is on, diag tables have RLS and no browser-role access. Before the timer one: no database function inserts into `answers`, only `app/api/answers/route.ts` does, and every theme is 25s.
+- **Vercel settings:** `DIAGNOSTIC_LOGGING=on` for Production and Preview (plain); `CRON_SECRET` for Production (sensitive, generated and piped straight into `vercel env add`, never printed). Production redeployed from the same code (`8788dcf`) as `dpl_AexGhHETzK4foyKLW2CHpX5ShdLp`, aliased to tr1via.com.
+- **PR #244** opened; CI `build` passed (8m27s). Not merged (owner's step).
+- **Preview test** (`dpl_67KYct6UsJrT1XnWpNSn9nq1WrKb`, same production database, QA host night YK9TQY on the legacy engine, desktop Chromium laptop, iPhone WebKit host phone, 2 iPhone WebKit + 8 Android Chromium phones):
+  - Unknown browser on `/room/YK9TQY` → "Add your name first", no hotspot screen; "Pick a name" → joined.
+  - Double-click on a board cell → 1 reveal request, no error box, no dialog.
+  - Phone and TV countdowns read the same second in 29 of 30 samples (100ms apart), never more than 1 apart.
+  - 8 phones tapped at once → all saved (204); answer handling median 236ms, max 328ms with the new trigger.
+  - An iPhone tapped when its countdown first showed "1" → saved; the server received it at 24.28s of 25.
+  - Room lookup returned 500 twice → the laptop's TV panel never went blank (0 of 139 samples over 35s).
+  - Host phone (iPhone): a points adjustment showed in 0.2s; after a 40s cut of the direct database line (6 backup-route reads), the next adjustment showed in 0.8s.
+  - Room data returning 404 → "That game isn't open", no hotspot screen.
+  - Recorder rows for the night: 10 answer taps, 22 server actions, 178 device reports. No preview runtime errors.
+- **Production check** after the redeploy (tr1via.com, same night): 3 phones (1 iPhone) joined, all got the question and locked in; it resolved at 25.4s; 3 answer taps and 5 server actions recorded under the new deployment. Not checked there: phone reveal screens (the check ran the instant the TV revealed), phone device reports (phones closed within 30s, before their batch upload).
+- QA test night YK9TQY ended and closed. The QA host password was reset for this run and the file holding it deleted; reset it again to reuse the account.
+- Not tested on a real phone (WebKit emulation only) or on real venue WiFi.
+
 ## Next command
-`cd "/Users/bnipps/Developer/tr1via " && git checkout fix/show-stability && npx vitest run && npx tsc --noEmit && npm run build`
+After the owner merges #244: `gh run list --workflow "Prod smoke" -L 1`, then check `select count(*) from diag_answer_events where created_at > now() - interval '1 day'` after the next real show. Then start the building PR from the ranked list above.
