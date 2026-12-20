@@ -26,7 +26,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
   const body = (await req.json().catch(() => null)) as
-    | { email?: string; displayName?: string; password?: string }
+    | {
+        email?: string;
+        displayName?: string;
+        password?: string;
+        isPaywallBypassed?: boolean;
+        questionEngine?: "classic" | "new";
+      }
     | null;
   if (!body?.email) {
     return NextResponse.json({ error: "email required" }, { status: 400 });
@@ -81,13 +87,28 @@ export async function POST(req: NextRequest) {
   const { data: hostRow, error: hostErr } = await admin
     .from("hosts")
     .upsert(
-      { user_id: userId, display_name: body.displayName ?? "Test Host" },
+      {
+        user_id: userId,
+        display_name: body.displayName ?? "Test Host",
+        ...(typeof body.isPaywallBypassed === "boolean"
+          ? { is_paywall_bypassed: body.isPaywallBypassed }
+          : {}),
+      },
       { onConflict: "user_id" },
     )
     .select("id")
     .single();
   if (hostErr || !hostRow) {
     return NextResponse.json({ error: hostErr?.message ?? "host upsert failed" }, { status: 500 });
+  }
+
+  if (body.questionEngine === "classic" || body.questionEngine === "new") {
+    await admin
+      .from("host_question_engine_settings")
+      .upsert(
+        { host_id: hostRow.id, engine: body.questionEngine },
+        { onConflict: "host_id" },
+      );
   }
 
   // 3. Mint session cookies via generateLink + SSR client verifyOtp

@@ -20,6 +20,23 @@ export async function POST(req: NextRequest) {
   const usersList = await listAllAuthUsers(admin);
   const testUsers = (usersList.ok ? usersList.users : []).filter((u) => isTestEmail(u.email));
 
+  const testUserIds = testUsers.map((u) => u.id);
+  if (testUserIds.length > 0) {
+    // question_generation_reports uses ON DELETE SET NULL on host_id, so remove
+    // test-host report rows explicitly before cascade-deleting the test users.
+    const { data: testHosts } = await admin
+      .from("hosts")
+      .select("id")
+      .in("user_id", testUserIds);
+    const testHostIds = (testHosts ?? []).map((h) => h.id);
+    if (testHostIds.length > 0) {
+      await admin
+        .from("question_generation_reports")
+        .delete()
+        .in("host_id", testHostIds);
+    }
+  }
+
   const deleted: string[] = [];
   for (const u of testUsers) {
     const { error } = await admin.auth.admin.deleteUser(u.id);
