@@ -26,8 +26,9 @@
 
 import "server-only";
 
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { makeDeepSeekClient } from "./deepseek-client";
 import { FACT_BLURB_RULES } from "./prompts";
 import { DEFAULT_MODEL } from "./generate-questions";
 
@@ -83,9 +84,7 @@ export const FACT_BLURB_TIMEOUT_MS = 20_000;
 export async function generateFactBlurb(
   opts: GenerateFactBlurbOptions,
 ): Promise<string | null> {
-  const client =
-    opts.client ??
-    new Anthropic({ apiKey: requireApiKey() });
+  const client = opts.client ?? makeDeepSeekClient();
   const model = opts.model ?? DEFAULT_MODEL;
   const timeoutMs = opts.timeoutMs ?? FACT_BLURB_TIMEOUT_MS;
 
@@ -110,6 +109,9 @@ export async function generateFactBlurb(
       messages: [{ role: "user", content: userPrompt }],
       tools: [emitFactBlurbTool],
       tool_choice: { type: "tool", name: EMIT_TOOL_NAME },
+      // DeepSeek enables thinking by default and rejects named tool_choice
+      // while thinking is on; disable thinking for this deterministic 1-liner.
+      thinking: { type: "disabled" },
       // Lower than the batch generator's 0.7. There is no variety to chase
       // here — one question, one right explanation.
       temperature: 0.3,
@@ -138,14 +140,4 @@ export async function generateFactBlurb(
     return null;
   }
   return parsed.data;
-}
-
-function requireApiKey(): string {
-  const v = process.env.ANTHROPIC_API_KEY;
-  if (!v) {
-    throw new Error(
-      "Missing env: ANTHROPIC_API_KEY — set in .env.local before rewriting fact blurbs",
-    );
-  }
-  return v;
 }

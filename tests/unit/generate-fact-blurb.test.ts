@@ -52,6 +52,7 @@ describe("generateFactBlurb", () => {
     // answer, not whichever option it believes is right.
     expect(userText).toContain("The correct answer is: 30");
     expect(args.tool_choice).toEqual({ type: "tool", name: "emit_fact_blurb" });
+    expect(args.thinking).toEqual({ type: "disabled" });
   });
 
   it("returns null — never a guess — when Claude emits no tool call", async () => {
@@ -71,10 +72,18 @@ describe("generateFactBlurb", () => {
     }
   });
 
-  it("does not use Haiku by default — this string is read out as truth", async () => {
+  it("uses deepseek-flash by default and disables thinking for forced tool use", async () => {
     const { client, create } = makeClient([toolBlock("30 x 30 = 900.")]);
     await generateFactBlurb({ ...QUESTION, client });
-    const model = (create.mock.calls[0]![0] as CreateArgs).model as string;
-    expect(model).not.toMatch(/haiku/i);
+    const args = create.mock.calls[0]![0] as CreateArgs;
+    expect(args.model).toBe("deepseek-flash");
+    expect(args.thinking).toEqual({ type: "disabled" });
+  });
+
+  it("throws a clear Missing env: DEEPSEEK_API_KEY error when no client or key is set", async () => {
+    delete process.env.DEEPSEEK_API_KEY;
+    await expect(generateFactBlurb(QUESTION)).rejects.toThrow(
+      /Missing env: DEEPSEEK_API_KEY/,
+    );
   });
 });

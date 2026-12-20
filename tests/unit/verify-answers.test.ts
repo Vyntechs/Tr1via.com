@@ -241,7 +241,8 @@ describe("verifyAnswers", () => {
     expect(content).toContain('"factBlurb":"They married in 1987."');
   });
 
-  it("omits temperature for Opus 4.8 (the param is deprecated there)", async () => {
+  it("uses deepseek-v4-pro with deterministic temperature 0 and thinking disabled", async () => {
+    expect(VERIFIER_MODEL).toBe("deepseek-v4-pro");
     const capture: Call[] = [];
     const client = cleanClient(capture);
     await verifyAnswers([q()], {
@@ -249,7 +250,16 @@ describe("verifyAnswers", () => {
       model: VERIFIER_MODEL,
       topic: DEFAULT_TOPIC,
     });
-    expect(capture[0]!.params).not.toHaveProperty("temperature");
+    expect(capture[0]!.params.model).toBe("deepseek-v4-pro");
+    expect(capture[0]!.params.temperature).toBe(0);
+    expect(capture[0]!.params.thinking).toEqual({ type: "disabled" });
+  });
+
+  it("throws a clear Missing env: DEEPSEEK_API_KEY error when no client or key is set", async () => {
+    delete process.env.DEEPSEEK_API_KEY;
+    await expect(verifyAnswers([q()], { topic: DEFAULT_TOPIC })).rejects.toThrow(
+      /Missing env: DEEPSEEK_API_KEY/,
+    );
   });
 
   it("returns [] for an empty batch without calling the API", async () => {

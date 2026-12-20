@@ -18,6 +18,7 @@ import path from "node:path";
 import { describe, it, expect } from "vitest";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { DEEPSEEK_ANTHROPIC_BASE_URL } from "@/lib/ai/deepseek-client";
 import { generateQuestions } from "@/lib/ai/generate-questions";
 import { verifyAnswers } from "@/lib/ai/verify-answers";
 import { generateFactBlurb } from "@/lib/ai/generate-fact-blurb";
@@ -70,7 +71,7 @@ function writerSse(): string {
         id: "msg_wire",
         type: "message",
         role: "assistant",
-        model: "claude-sonnet-4-6",
+        model: "deepseek-flash",
         content: [],
         stop_reason: null,
         stop_sequence: null,
@@ -107,7 +108,7 @@ function toolMessage(name: string, input: unknown) {
     id: "msg_wire",
     type: "message",
     role: "assistant",
-    model: "claude-opus-4-8",
+    model: "deepseek-v4-pro",
     content: [{ type: "tool_use", id: "toolu_wire", name, input }],
     stop_reason: "tool_use",
     stop_sequence: null,
@@ -163,6 +164,7 @@ function makeRecordingClient(
   };
   const client = new Anthropic({
     apiKey: "test-key",
+    baseURL: DEEPSEEK_ANTHROPIC_BASE_URL,
     fetch: recordingFetch as unknown as typeof fetch,
   });
   // Record the options the APP passes (timeout, maxRetries). The SDK's own
@@ -326,9 +328,11 @@ describe("Anthropic wire capture (SDK upgrade guard)", () => {
       });
       expect(c.callOptions, `${site}: timeout/maxRetries passed by app`).toEqual(b.callOptions);
       expect(c.attemptsOn500, `${site}: attempts when every try fails`).toBe(b.attemptsOn500);
-      // The removals themselves: no prompt-caching beta path or header left.
+      // DeepSeek endpoint and headers:
       for (const creq of c.requests) {
-        expect(creq.url, `${site}: plain endpoint`).toBe("https://api.anthropic.com/v1/messages");
+        expect(creq.url, `${site}: DeepSeek Anthropic endpoint`).toBe(
+          "https://api.deepseek.com/anthropic/v1/messages",
+        );
         expect(creq.headers["anthropic-beta"], `${site}: no beta header`).toBeUndefined();
         expect(creq.headers["anthropic-version"], `${site}: API version`).toBe("2023-06-01");
       }

@@ -16,6 +16,7 @@ import path from "node:path";
 import { describe, it, expect } from "vitest";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { DEEPSEEK_ANTHROPIC_BASE_URL } from "@/lib/ai/deepseek-client";
 import { generateQuestionsNew } from "@/lib/ai/generate-questions-new";
 
 const BASELINE = path.join(__dirname, "__wire__", "sdk-requests-new-writer.baseline.json");
@@ -58,7 +59,7 @@ function textReplySse(): string {
         id: "msg_wire_new",
         type: "message",
         role: "assistant",
-        model: "claude-sonnet-5-5",
+        model: "deepseek-flash",
         content: [],
         stop_reason: null,
         stop_sequence: null,
@@ -98,7 +99,11 @@ function makeRecordingClient(
     });
     return reply();
   };
-  const client = new Anthropic({ apiKey: "test-key", fetch: recordingFetch as unknown as typeof fetch });
+  const client = new Anthropic({
+    apiKey: "test-key",
+    baseURL: DEEPSEEK_ANTHROPIC_BASE_URL,
+    fetch: recordingFetch as unknown as typeof fetch,
+  });
   const messages = (client as unknown as { messages: Record<string, unknown> }).messages;
   const original = (messages.stream as (...a: unknown[]) => unknown).bind(messages);
   messages.stream = (params: unknown, options?: Record<string, unknown>) => {
@@ -165,16 +170,16 @@ describe("Anthropic wire capture (new writer)", () => {
 
     // What the baseline must say, so a bad re-capture can't sneak through.
     const body = JSON.parse(baseline.requests[0]!.body) as Record<string, unknown>;
-    expect(body.model).toBe("claude-sonnet-5-5");
+    expect(body.model).toBe("deepseek-flash");
     expect(body.max_tokens).toBe(20000);
     expect(body.stream).toBe(true);
     expect((body.output_config as { effort: string }).effort).toBe("medium");
-    expect((body.output_config as { format: { type: string } }).format.type).toBe("json_schema");
+    expect((body.output_config as { format?: unknown }).format).toBeUndefined();
     for (const key of ["temperature", "tools", "tool_choice"]) {
       expect(body, key).not.toHaveProperty(key);
     }
-    expect(body.thinking).toEqual({ type: "adaptive", display: "summarized" });
-    expect(baseline.requests[0]!.url).toBe("https://api.anthropic.com/v1/messages");
+    expect(body.thinking).toEqual({ type: "enabled" });
+    expect(baseline.requests[0]!.url).toBe("https://api.deepseek.com/anthropic/v1/messages");
     expect(baseline.requests[0]!.headers["anthropic-beta"]).toBeUndefined();
     expect(baseline.requests[0]!.headers["anthropic-version"]).toBe("2023-06-01");
     expect(baseline.callOptions).toEqual([{ timeout: 60000, maxRetries: 1 }]);

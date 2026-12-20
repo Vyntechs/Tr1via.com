@@ -33,6 +33,7 @@ import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { DEEPSEEK_WRITER_MODEL, makeDeepSeekClient } from "./deepseek-client";
 import { SYSTEM_PROMPT, userPromptFor } from "./prompts";
 import type { ThemeKey } from "@/lib/theme/tokens";
 import type { TokenUsage } from "./usage-cost";
@@ -186,23 +187,7 @@ const emitQuestionsTool = {
 
 // ─── Helpers ──────────────────────────────────────────────────────────
 
-function getEnv(name: string): string {
-  const v = process.env[name];
-  if (!v) {
-    throw new Error(
-      `Missing env: ${name} — set in .env.local before generating questions`,
-    );
-  }
-  return v;
-}
-
-function makeClient(): Anthropic {
-  // The SDK reads ANTHROPIC_API_KEY from env automatically, but we
-  // surface a clearer error if it's missing.
-  return new Anthropic({ apiKey: getEnv("ANTHROPIC_API_KEY") });
-}
-
-export const DEFAULT_MODEL = "claude-sonnet-4-6";
+export const DEFAULT_MODEL = DEEPSEEK_WRITER_MODEL;
 
 /** Default request timeout in ms. Bumped from 30s after observing repeated
  *  Anthropic `Request timed out` failures in prod logs. The route's
@@ -250,7 +235,7 @@ export class StreamIdleTimeoutError extends Error {
 export async function generateQuestions(
   opts: GenerateQuestionsOptions,
 ): Promise<GeneratedQuestion[]> {
-  const client = opts.client ?? makeClient();
+  const client = opts.client ?? makeDeepSeekClient();
   const model = opts.model ?? DEFAULT_MODEL;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const count = opts.count ?? 20;
@@ -304,16 +289,11 @@ export async function generateQuestions(
         content: userPrompt,
       },
     ],
-    // eager_input_streaming: without it the API buffers the whole tool
-    // input and sends it in one burst at the end, so the live "N written"
-    // count would jump 0 -> 20 (measured Oct 21: all 6 ticks at 17.9s).
-    // With it, fragments stream as written. The trade-off is that the API
-    // no longer validates the input for us; we already Zod-check every
-    // question below and drop a cut-off last item on max_tokens.
-    // The field is typed on `Tool` in the current SDK and needs no beta
-    // header; the SDK sends tool objects through unchanged.
-    tools: [{ ...emitQuestionsTool, eager_input_streaming: true }],
+    // DeepSeek streams tool `input_json_delta` chunks natively over SSE and
+    // rejects named `tool_choice` unless thinking mode is disabled.
+    tools: [emitQuestionsTool],
     tool_choice: { type: "tool" as const, name: EMIT_QUESTIONS_TOOL_NAME },
+    thinking: { type: "disabled" as const },
     // Slight temperature for creative variety without going off-spec.
     temperature: 0.7,
   };

@@ -41,7 +41,11 @@ describe("privacy device disclosure", () => {
 
     expect(page).toContain(sentence);
     expect(mirror).toContain(sentence);
-    expect(page).toContain("Last updated October 8, 2026");
-    expect(mirror).toContain("Last updated October 8, 2026");
+    expect(page).toContain("Last updated December 20, 2026");
+    expect(mirror).toContain("Last updated December 20, 2026");
+    expect(page).toContain("DeepSeek (China)");
+    expect(mirror).toContain("DeepSeek (China)");
+    expect(page).not.toContain("Anthropic");
+    expect(mirror).not.toContain("Anthropic");
   });
 });

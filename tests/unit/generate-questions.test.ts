@@ -291,15 +291,17 @@ describe("generateQuestions", () => {
     expect(params.model).toBe(DEFAULT_MODEL);
   });
 
-  it("asks the API to stream the tool input as it is written (eager_input_streaming)", async () => {
+  it("disables thinking mode and omits Anthropic-only tool flags for DeepSeek compatibility", async () => {
     const capture: MockClientCall[] = [];
     const client = makeMockClient({ questions: [validQuestion()] }, capture);
 
     // @ts-expect-error — narrowing
     await generateQuestions({ topic: "anything", client });
 
-    const tools = capture[0]!.params.tools as Array<Record<string, unknown>>;
-    expect(tools[0]?.eager_input_streaming).toBe(true);
+    const params = capture[0]!.params;
+    expect(params.thinking).toEqual({ type: "disabled" });
+    const tools = params.tools as Array<Record<string, unknown>>;
+    expect(tools[0]).not.toHaveProperty("eager_input_streaming");
   });
 
   it("drops the possibly cut-off last question when the reply hit max_tokens", async () => {
@@ -391,8 +393,15 @@ describe("generateQuestions", () => {
     ).rejects.toThrow(/missing `questions` array/);
   });
 
-  it("defaults to Sonnet 4.6 as the writer model", () => {
-    expect(DEFAULT_MODEL).toBe("claude-sonnet-4-6");
+  it("defaults to deepseek-flash as the writer model", () => {
+    expect(DEFAULT_MODEL).toBe("deepseek-flash");
+  });
+
+  it("throws a clear Missing env: DEEPSEEK_API_KEY error when no client or key is set", async () => {
+    delete process.env.DEEPSEEK_API_KEY;
+    await expect(generateQuestions({ topic: "x" })).rejects.toThrow(
+      /Missing env: DEEPSEEK_API_KEY/,
+    );
   });
 
   it("reports a rising written count from streamed tool input, then the final batch size", async () => {

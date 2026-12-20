@@ -18,9 +18,12 @@ import { collectVerifiedQuestions } from "../lib/ai/collect-verified-questions.t
 import { SYSTEM_PROMPT, userPromptFor } from "../lib/ai/prompts.ts";
 import { costUsd } from "../lib/ai/usage-cost.ts";
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-const GEN_MODEL = "claude-sonnet-4-6";
-const VERIFY_MODEL = "claude-opus-4-8";
+const client = new Anthropic({
+  apiKey: process.env.DEEPSEEK_API_KEY,
+  baseURL: process.env.DEEPSEEK_BASE_URL ?? "https://api.deepseek.com/anthropic",
+});
+const GEN_MODEL = "deepseek-flash";
+const VERIFY_MODEL = "deepseek-v4-pro";
 const VERIFY_CHUNK_SIZE = 6; // mirrors lib/ai/verify-answers.ts
 const TOPICS = ["Famous bridges of the world", "Robin Williams movies"];
 
@@ -80,7 +83,7 @@ const cost = { gen: 0, verify: 0, genCalls: 0, verifyCalls: 0 };
 
 async function generate(avoidPrompts, need) {
   const r = await client.messages.create({
-    model: GEN_MODEL, max_tokens: 8000, temperature: 0.7,
+    model: GEN_MODEL, max_tokens: 8000, temperature: 0.7, thinking: { type: "disabled" },
     system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
     messages: [{ role: "user", content: userPromptFor({ topic: TOPIC, count: Math.min(20, need + 1), difficulty: "normal", avoidPrompts }) }],
     tools: [EMIT_TOOL], tool_choice: { type: "tool", name: "emit_questions" },
@@ -95,7 +98,7 @@ async function verify(questions) {
   const results = await Promise.all(chunks.map(async (chunk) => {
     const payload = chunk.items.map((q, i) => ({ index: i, prompt: q.prompt, options: q.options, markedAnswer: q.options[q.correctIndex] }));
     const r = await client.messages.create({
-      model: VERIFY_MODEL, max_tokens: 2000, system: VERIFIER_SYSTEM,
+      model: VERIFY_MODEL, max_tokens: 2000, temperature: 0, thinking: { type: "disabled" }, system: VERIFIER_SYSTEM,
       messages: [{ role: "user", content: `Fact-check these ${payload.length} questions. Return exactly ${payload.length} verdicts:\n${JSON.stringify(payload, null, 0)}` }],
       tools: [VERDICTS_TOOL], tool_choice: { type: "tool", name: "verdicts" },
     }, { timeout: 60_000 });

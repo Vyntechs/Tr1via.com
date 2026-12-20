@@ -8,7 +8,11 @@ declare global {
   var __TR1VIA_PROVIDER_MSW_ACTIVE__: boolean | undefined;
 }
 
-const providerHosts = new Set(["api.anthropic.com", "api.pexels.com"]);
+const providerHosts = new Set([
+  "api.deepseek.com",
+  "api.anthropic.com",
+  "api.pexels.com",
+]);
 const directFetch = globalThis.fetch.bind(globalThis);
 
 function fetchUrl(input: RequestInfo | URL): URL | null {
@@ -25,6 +29,8 @@ function fetchUrl(input: RequestInfo | URL): URL | null {
   }
 }
 
+delete process.env.DEEPSEEK_API_KEY;
+delete process.env.DEEPSEEK_BASE_URL;
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.PEXELS_API_KEY;
 globalThis.__TR1VIA_PROVIDER_MSW_ACTIVE__ = false;
@@ -48,6 +54,8 @@ globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
 // @testing-library/react auto-cleanup hook requires Vitest globals).
 afterEach(() => {
   cleanup();
+  delete process.env.DEEPSEEK_API_KEY;
+  delete process.env.DEEPSEEK_BASE_URL;
   delete process.env.ANTHROPIC_API_KEY;
   delete process.env.PEXELS_API_KEY;
   globalThis.__TR1VIA_PROVIDER_MSW_ACTIVE__ = false;

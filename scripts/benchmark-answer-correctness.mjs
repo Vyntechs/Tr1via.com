@@ -17,24 +17,24 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT, userPromptFor } from "../lib/ai/prompts.ts";
 
-const key = process.env.ANTHROPIC_API_KEY;
+const key = process.env.DEEPSEEK_API_KEY;
 if (!key) {
-  console.error("ANTHROPIC_API_KEY not in env. Run with: npx tsx --env-file=.env.local scripts/benchmark-answer-correctness.mjs");
+  console.error("DEEPSEEK_API_KEY not in env. Run with: npx tsx --env-file=.env.local scripts/benchmark-answer-correctness.mjs");
   process.exit(1);
 }
-const client = new Anthropic({ apiKey: key });
+const client = new Anthropic({
+  apiKey: key,
+  baseURL: process.env.DEEPSEEK_BASE_URL ?? "https://api.deepseek.com/anthropic",
+});
 
 const MODELS = {
-  Haiku: "claude-haiku-4-5-20251001",
-  Sonnet: "claude-sonnet-4-6",
-  Opus: "claude-opus-4-8",
+  Flash: "deepseek-flash",
+  Pro: "deepseek-v4-pro",
 };
-const JUDGE_MODEL = "claude-opus-4-8";
+const JUDGE_MODEL = "deepseek-v4-pro";
 
-// $/MTok (input, output) — current published rates (2026-06).
-// Opus 4.8 corrected from the deprecated [15,75] to [5,25]; every cost number
-// below was ~3x-inflated on the Opus slice until this fix.
-const RATES = { Haiku: [1, 5], Sonnet: [3, 15], Opus: [5, 25] };
+// $/MTok (input, output) — DeepSeek peak list rates (2026-12).
+const RATES = { Flash: [0.3, 1.2], Pro: [1.32, 3.96] };
 
 // Optional focus, e.g. BENCH_MODELS="Sonnet" runs only the production generator
 // for a cheap, targeted A/B. Default: all three for the full comparison.

@@ -6,7 +6,7 @@ Live, Jeopardy-style multiplayer trivia run at small venues. One host on a lapto
 - **Next.js 16** (App Router, Turbopack dev) + React 19 + TypeScript (strict)
 - **Tailwind CSS v4** (`@tailwindcss/postcss`) + CSS custom properties for theme tokens
 - **Supabase** — Postgres + Realtime + Auth + Storage (`@supabase/ssr`, `@supabase/supabase-js`)
-- **Anthropic Claude API** (`@anthropic-ai/sdk`) for question generation + answer verification
+- **DeepSeek API** (via `@anthropic-ai/sdk` pointed at `https://api.deepseek.com/anthropic`) for question generation, answer verification, and fun-fact rewriting
 - **Pexels** for auto-attached question photos
 - **Stripe** for the "Trivia Nerd" host subscription
 - **Vitest** (unit/component/integration) + **Playwright** (E2E)
@@ -65,18 +65,18 @@ Host taps an action → Route Handler writes to Postgres (service-role `admin` c
 
 ## Key files
 - `middleware.ts` — refreshes Supabase auth cookies on every request AND gates `/host` + the `(host)` group behind a signed-in user (anon → `/login?next=...`). Player routes deliberately untouched. `/login` renders even when authed (account-switch escape hatch).
-- `instrumentation.ts` — boots MSW (Anthropic + Pexels mocks) inside the Next server **only when `MOCK_EXTERNAL=1`** (Node runtime only). No-op in prod.
+- `instrumentation.ts` — boots MSW (DeepSeek + Pexels mocks) inside the Next server **only when `MOCK_EXTERNAL=1`** (Node runtime only). No-op in prod.
 - `lib/api/broadcast.ts` — the "one press, three surfaces" publisher.
 - `lib/supabase/{server,client,admin}.ts` — three clients with different trust levels; pick deliberately.
 - `playwright.config.ts` vs `playwright-prod.config.ts` — local E2E vs prod smoke.
 - `supabase/migrations/` — 14 SQL migrations; schema source of truth.
 
 ## Environment
-Copy `.env.example` → `.env.local`. Keys: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `PEXELS_API_KEY`, `SESSION_SECRET` (`openssl rand -base64 48`), `NEXT_PUBLIC_SITE_URL`, Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`). Sign-in code email (Zoho SMTP, server only): `ZOHO_SMTP_PASSWORD` (required to send), `ZOHO_SMTP_USER` (default support@vyntechs.com), `ZOHO_SMTP_HOST` (default smtp.zoho.com for the free Zoho org plan; paid Zoho Mail org plans can use smtppro.zoho.com); codes are HMAC'd with `SESSION_SECRET`. Prod smoke scripts/workflow: `SMOKE_FOUNDER_EMAIL` + `SMOKE_FOUNDER_PASSWORD` (founder sign-in; never commit the password — GitHub Actions secret / `.env.local` only). Test/mocks: `TEST_AUTH_ENABLED`, `TEST_SECRET`, `MOCK_EXTERNAL`, `ANTHROPIC_BASE_URL`, `PEXELS_BASE_URL` (orchestration-only — never set in prod).
+Copy `.env.example` → `.env.local`. Keys: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DEEPSEEK_API_KEY`, `PEXELS_API_KEY`, `SESSION_SECRET` (`openssl rand -base64 48`), `NEXT_PUBLIC_SITE_URL`, Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`). Sign-in code email (Zoho SMTP, server only): `ZOHO_SMTP_PASSWORD` (required to send), `ZOHO_SMTP_USER` (default support@vyntechs.com), `ZOHO_SMTP_HOST` (default smtp.zoho.com for the free Zoho org plan; paid Zoho Mail org plans can use smtppro.zoho.com); codes are HMAC'd with `SESSION_SECRET`. Prod smoke scripts/workflow: `SMOKE_FOUNDER_EMAIL` + `SMOKE_FOUNDER_PASSWORD` (founder sign-in; never commit the password — GitHub Actions secret / `.env.local` only). Test/mocks: `TEST_AUTH_ENABLED`, `TEST_SECRET`, `MOCK_EXTERNAL`, `DEEPSEEK_BASE_URL`, `PEXELS_BASE_URL` (orchestration-only — never set in prod).
 
 Diagnostic logging: `DIAGNOSTIC_LOGGING=on` (default off; set for Production only; read on every request, but Vercel applies a changed value only to a new deployment, so never change it during a show) and `CRON_SECRET` (16+ characters; for the daily cleanup; it runs whether or not logging is on). See `docs/diagnostics/night-timeline.md`.
 
-LLM models (from `lib/ai/`): generation `DEFAULT_MODEL = "claude-sonnet-4-6"`; verification `VERIFIER_MODEL = "claude-opus-4-8"`.
+LLM models (from `lib/ai/`): generation `DEFAULT_MODEL = "deepseek-flash"` (and `NEW_WRITER_MODEL = "deepseek-flash"` with thinking); verification `VERIFIER_MODEL = "deepseek-v4-pro"`.
 
 ## Testing
 - **Unit/component/integration**: `npm test` (Vitest). Includes `tests/integration/**` real-Postgres tests via **pglite** (in-process WASM — no Docker/CLI). `@` aliases the repo root; `server-only` is stubbed under Vitest.
@@ -91,7 +91,7 @@ LLM models (from `lib/ai/`): generation `DEFAULT_MODEL = "claude-sonnet-4-6"`; v
 - `lib/supabase/types.ts` is generated — change schema via a migration in `supabase/migrations/`, then `npm run typegen`. Do not hand-edit.
 - Browser env vars must be referenced as literal `process.env.NEXT_PUBLIC_X` — dynamic `process.env[name]` lookups are NOT inlined by the bundler and come back `undefined` in the browser (see `lib/supabase/client.ts`).
 - `api/_test/*` routes require BOTH `TEST_AUTH_ENABLED=1` and a matching `x-test-secret` header (== `TEST_SECRET`); missing either → 404 (deny existence). Never enabled in prod.
-- `MOCK_EXTERNAL=1` is set only by the test orchestration — never set it locally or in CI by hand; it reroutes Anthropic/Pexels to MSW.
+- `MOCK_EXTERNAL=1` is set only by the test orchestration — never set it locally or in CI by hand; it reroutes DeepSeek/Pexels to MSW.
 - Realtime uses the REST broadcast endpoint (not WebSocket `channel.send()`) because the subscribe round-trip costs ~1-1.5s from a serverless function — don't "simplify" it back.
 - Product north star and scope live in `docs/product/tr1via-product-vision-and-scope.md`; use that over old handoff/todo notes when choosing new work.
 - `npx tsc --noEmit` has 2 known pre-existing errors in `HostHomeClient-founder-build.test.tsx` (baseline noise until that test fixture is updated).

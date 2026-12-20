@@ -33,12 +33,12 @@ const MIN_EMITTED = 10; // double-verify drops some; she needs 7 — flag if it 
 
 const supaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supaKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const anthropicKey = process.env.ANTHROPIC_API_KEY;
+const deepseekKey = process.env.DEEPSEEK_API_KEY;
 if (!supaUrl || !supaKey) { console.error("Missing Supabase env"); process.exit(1); }
-if (!anthropicKey) { console.error("Missing ANTHROPIC_API_KEY (needed for the independent re-check)"); process.exit(1); }
+if (!deepseekKey) { console.error("Missing DEEPSEEK_API_KEY (needed for the independent re-check)"); process.exit(1); }
 
 const admin = createClient(supaUrl, supaKey, { auth: { autoRefreshToken: false, persistSession: false } });
-const ai = new Anthropic({ apiKey: anthropicKey });
+const ai = new Anthropic({ apiKey: deepseekKey, baseURL: process.env.DEEPSEEK_BASE_URL ?? "https://api.deepseek.com/anthropic" });
 
 const c = { g: (s) => `\x1b[32m${s}\x1b[0m`, r: (s) => `\x1b[31m${s}\x1b[0m`, c: (s) => `\x1b[36m${s}\x1b[0m`, y: (s) => `\x1b[33m${s}\x1b[0m` };
 
@@ -77,7 +77,7 @@ async function reverify(questions) {
     const slice = questions.slice(s, s + CHUNK); let vs = [];
     for (let a = 0; a < 2 && vs.length < slice.length; a++) {
       const payload = slice.map((q, j) => ({ index: j, prompt: q.prompt, options: q.options, markedAnswer: q.options[q.correct_index] }));
-      const r = await ai.messages.create({ model: "claude-opus-4-8", max_tokens: 4000, system: VSYS, messages: [{ role: "user", content: `Fact-check these ${payload.length}. Return exactly ${payload.length} verdicts:\n` + JSON.stringify(payload, null, 1) }], tools: [VERDICTS_TOOL], tool_choice: { type: "tool", name: "verdicts" } }, { timeout: 90000 });
+      const r = await ai.messages.create({ model: "deepseek-v4-pro", max_tokens: 4000, temperature: 0, thinking: { type: "disabled" }, system: VSYS, messages: [{ role: "user", content: `Fact-check these ${payload.length}. Return exactly ${payload.length} verdicts:\n` + JSON.stringify(payload, null, 1) }], tools: [VERDICTS_TOOL], tool_choice: { type: "tool", name: "verdicts" } }, { timeout: 90000 });
       vs = arr(r.content.find((b) => b.type === "tool_use" && b.name === "verdicts")?.input?.verdicts).filter((v) => v.index >= 0 && v.index < slice.length);
     }
     for (const v of vs) if (!out.has(s + v.index)) out.set(s + v.index, v);

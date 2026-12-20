@@ -1,8 +1,7 @@
-// MSW handlers for the Anthropic Messages API.
+// MSW handlers for the DeepSeek Anthropic-compatible Messages API.
 //
 // The writer calls `client.messages.stream()` and the checker / fact note call
-// `client.messages.create()`; all go to `POST /v1/messages`, so a single
-// handler on `https://api.anthropic.com/v1/messages` catches every call.
+// `client.messages.create()`; all go to `POST https://api.deepseek.com/anthropic/v1/messages`.
 //
 // Behavior:
 //   * First call → returns the canned 20-question set (PIXAR_20).
@@ -61,7 +60,7 @@ function extractUserText(body: MessagesBody | null): string {
 }
 
 export const anthropicHandlers = [
-  http.post("https://api.anthropic.com/v1/messages", async ({ request }) => {
+  http.post("https://api.deepseek.com/anthropic/v1/messages", async ({ request }) => {
     let body: MessagesBody | null = null;
     try {
       body = (await request.json()) as MessagesBody;
@@ -80,7 +79,7 @@ export const anthropicHandlers = [
         id: "msg_test_fact_blurb",
         type: "message",
         role: "assistant",
-        model: "claude-sonnet-4-6",
+        model: "deepseek-flash",
         content: [
           {
             type: "tool_use",

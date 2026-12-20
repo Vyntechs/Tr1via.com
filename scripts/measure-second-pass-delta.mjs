@@ -13,9 +13,12 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT, userPromptFor } from "../lib/ai/prompts.ts";
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-const GEN_MODEL = "claude-sonnet-4-6";
-const VERIFY_MODEL = "claude-opus-4-8";
+const client = new Anthropic({
+  apiKey: process.env.DEEPSEEK_API_KEY,
+  baseURL: process.env.DEEPSEEK_BASE_URL ?? "https://api.deepseek.com/anthropic",
+});
+const GEN_MODEL = "deepseek-flash";
+const VERIFY_MODEL = "deepseek-v4-pro";
 const CHUNK = 6;
 const TOPICS = ["Celebrities married multiple times", "Robin Williams movies", "Famous bridges of the world", "One-hit-wonder songs of the 1990s"];
 
@@ -28,7 +31,7 @@ const asArray = (v) => (Array.isArray(v) ? v : typeof v === "string" ? (() => { 
 const isClean = (v) => v && v.markedAnswerIsCorrect && !v.ambiguous; // ships only if clean
 
 async function generate(topic) {
-  const r = await client.messages.create({ model: GEN_MODEL, max_tokens: 8000, temperature: 0.7, system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }], messages: [{ role: "user", content: userPromptFor({ topic, count: 20, difficulty: "normal" }) }], tools: [EMIT_TOOL], tool_choice: { type: "tool", name: "emit_questions" } }, { timeout: 120_000 });
+  const r = await client.messages.create({ model: GEN_MODEL, max_tokens: 8000, temperature: 0.7, thinking: { type: "disabled" }, system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }], messages: [{ role: "user", content: userPromptFor({ topic, count: 20, difficulty: "normal" }) }], tools: [EMIT_TOOL], tool_choice: { type: "tool", name: "emit_questions" } }, { timeout: 120_000 });
   return toolInput(r, "emit_questions")?.questions ?? [];
 }
 async function judgeOnce(questions) {
@@ -36,7 +39,7 @@ async function judgeOnce(questions) {
   for (let s = 0; s < questions.length; s += CHUNK) chunks.push({ start: s, items: questions.slice(s, s + CHUNK) });
   const all = await Promise.all(chunks.map(async (c) => {
     const payload = c.items.map((q, i) => ({ index: i, prompt: q.prompt, options: q.options, markedAnswer: q.options[q.correctIndex] }));
-    const r = await client.messages.create({ model: VERIFY_MODEL, max_tokens: 2000, system: VERIFIER_SYSTEM, messages: [{ role: "user", content: `Fact-check these ${payload.length} questions. Return exactly ${payload.length} verdicts:\n${JSON.stringify(payload, null, 0)}` }], tools: [VERDICTS_TOOL], tool_choice: { type: "tool", name: "verdicts" } }, { timeout: 60_000 });
+    const r = await client.messages.create({ model: VERIFY_MODEL, max_tokens: 2000, temperature: 0, thinking: { type: "disabled" }, system: VERIFIER_SYSTEM, messages: [{ role: "user", content: `Fact-check these ${payload.length} questions. Return exactly ${payload.length} verdicts:\n${JSON.stringify(payload, null, 0)}` }], tools: [VERDICTS_TOOL], tool_choice: { type: "tool", name: "verdicts" } }, { timeout: 60_000 });
     return asArray(toolInput(r, "verdicts")?.verdicts).map((v) => ({ ...v, index: c.start + v.index }));
   }));
   const map = new Map(); for (const v of all.flat()) map.set(v.index, v); return map;

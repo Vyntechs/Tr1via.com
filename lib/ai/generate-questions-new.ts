@@ -45,7 +45,8 @@
 
 import "server-only";
 
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { DEEPSEEK_WRITER_MODEL, makeDeepSeekClient } from "./deepseek-client";
 import {
   DEFAULT_TIMEOUT_MS,
   GeneratedQuestionSchema,
@@ -56,7 +57,7 @@ import { WriterTimeCapError } from "./generation-failure";
 import { NEW_SYSTEM_PROMPT, newUserPromptFor } from "./prompts-new";
 import { shuffleChoices } from "./shuffle-choices";
 
-export const NEW_WRITER_MODEL = "claude-sonnet-5-5";
+export const NEW_WRITER_MODEL = DEEPSEEK_WRITER_MODEL;
 export const NEW_WRITER_EFFORT = "medium" as const;
 /** Questions per call. Brandon's call (2026-10-21): 20, not the review's 30. */
 export const NEW_WRITER_BATCH = 20;
@@ -85,9 +86,8 @@ export const NEW_WRITER_STOP_AFTER_MS = 660_000;
 /** A writing round is not started with less time than this left before the
  *  cap: it could not finish a question, so it would only cost money. */
 export const NEW_WRITER_MIN_START_MS = 20_000;
-/** Thinking stays adaptive (Sonnet 5.5's only "on" mode) but streams summary
- *  updates, so a long think is not silent. Display only: billed the same. */
-export const NEW_WRITER_THINKING = { type: "adaptive", display: "summarized" } as const;
+/** Thinking enabled on DeepSeek (`thinking_delta` chunks keep the stream alive). */
+export const NEW_WRITER_THINKING = { type: "enabled" } as const;
 
 export interface GenerateQuestionsNewOptions extends GenerateQuestionsOptions {
   /** Injectable clock for the date line (tests pin it). */
@@ -141,14 +141,11 @@ export const NEW_WRITER_OUTPUT_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-function makeClient(): Anthropic {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) {
-    throw new Error(
-      "Missing env: ANTHROPIC_API_KEY — set in .env.local before generating questions",
-    );
-  }
-  return new Anthropic({ apiKey: key });
+/** Strips optional ```json ... ``` fences if the model wraps its JSON reply. */
+function stripJsonCodeFence(raw: string): string {
+  const trimmed = raw.trim();
+  const match = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
+  return match ? match[1]!.trim() : trimmed;
 }
 
 /** Maps one raw item from the model into Classic's candidate shape, with the
@@ -224,7 +221,7 @@ export function countCompleteNewQuestions(partialText: string): number {
 export async function generateQuestionsNew(
   opts: GenerateQuestionsNewOptions,
 ): Promise<GeneratedQuestion[]> {
-  const client = opts.client ?? makeClient();
+  const client = opts.client ?? makeDeepSeekClient();
   const model = opts.model ?? NEW_WRITER_MODEL;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const idleMs = opts.idleMs ?? NEW_WRITER_IDLE_MS;
@@ -268,10 +265,11 @@ export async function generateQuestionsNew(
         },
       ],
       messages: [{ role: "user", content: userPrompt }],
-      thinking: NEW_WRITER_THINKING,
+      // DeepSeek's Anthropic endpoint accepts `{ type: "enabled" }` without
+      // `budget_tokens` (the SDK's Anthropic-only TS union requires it).
+      thinking: NEW_WRITER_THINKING as unknown as Anthropic.ThinkingConfigParam,
       output_config: {
         effort: NEW_WRITER_EFFORT,
-        format: { type: "json_schema", schema: NEW_WRITER_OUTPUT_SCHEMA },
       },
     },
     // Same retry and timeout policy as Classic (see generate-questions.ts).
@@ -393,12 +391,13 @@ export async function generateQuestionsNew(
       });
     }
   } else {
-    if (!text.trim()) {
+    const cleaned = stripJsonCodeFence(text);
+    if (!cleaned) {
       throw new Error("generateQuestionsNew: the reply had no question text");
     }
     let parsed: unknown;
     try {
-      parsed = JSON.parse(text);
+      parsed = JSON.parse(cleaned);
     } catch {
       throw new Error("generateQuestionsNew: the reply was not valid JSON");
     }

@@ -15,6 +15,7 @@ import {
   NEW_WRITER_MAX_TOKENS,
   NEW_WRITER_MIN_START_MS,
   NEW_WRITER_MODEL,
+  NEW_WRITER_OUTPUT_SCHEMA,
   NEW_WRITER_STOP_AFTER_MS,
 } from "@/lib/ai/generate-questions-new";
 import { classifyGenerationFailure } from "@/lib/ai/generation-failure";
@@ -96,40 +97,46 @@ function lcg(seed = 7) {
 }
 
 describe("new writer · request", () => {
-  it("asks Sonnet 5.5 at effort medium for structured output, 20,000 tokens, summarized thinking, no temperature or forced tool", async () => {
+  it("asks deepseek-flash at effort medium, 20,000 tokens, thinking enabled, no temperature or forced tool", async () => {
     const { client, sent } = clientReplying(replySse(batchJson(twenty())));
     await generateQuestionsNew({ topic: "Pixar movies", client, now: NOW });
 
     expect(sent).toHaveLength(1);
     const body = sent[0]!;
-    expect(body.model).toBe("claude-sonnet-5-5");
+    expect(body.model).toBe("deepseek-flash");
     expect(body.max_tokens).toBe(20_000);
     expect(NEW_WRITER_MAX_TOKENS).toBe(20_000);
-    const oc = body.output_config as { effort: string; format: { type: string; schema: unknown } };
+    const oc = body.output_config as { effort: string; format?: unknown };
     expect(oc.effort).toBe("medium");
-    expect(oc.format.type).toBe("json_schema");
+    expect(oc.format).toBeUndefined();
     for (const key of ["temperature", "tools", "tool_choice", "top_p", "top_k"]) {
       expect(body, key).not.toHaveProperty(key);
     }
-    // Adaptive thinking, shown as a summary so a long think keeps the stream alive.
-    expect(body.thinking).toEqual({ type: "adaptive", display: "summarized" });
+    expect(body.thinking).toEqual({ type: "enabled" });
+    const sysText = (body.system as Array<{ text: string }>)[0]!.text;
+    expect(sysText).toContain("## Output format (JSON)");
+    expect(sysText).toContain('"rightAnswer"');
     const user = (body.messages as Array<{ content: string }>)[0]!.content;
     expect(user).toContain("Today's date: Wednesday, October 21, 2026");
     expect(user).toContain("Topic: Pixar movies");
     expect(user).toContain("Write exactly 20 questions");
   });
 
-  it("the schema has separate right and wrong answer fields and no limits the API refuses", async () => {
-    const { client, sent } = clientReplying(replySse(batchJson(twenty())));
-    await generateQuestionsNew({ topic: "Pixar movies", client, now: NOW });
-    const schema = (sent[0]!.output_config as { format: { schema: unknown } }).format.schema;
-    const text = JSON.stringify(schema);
+  it("the schema has separate right and wrong answer fields and no limits the API refuses", () => {
+    const text = JSON.stringify(NEW_WRITER_OUTPUT_SCHEMA);
     for (const f of ["question", "rightAnswer", "wrongAnswer1", "wrongAnswer2", "wrongAnswer3", "difficulty", "factNote", "photoWords"]) {
       expect(text).toContain(`"${f}"`);
     }
     for (const banned of ["minLength", "maxLength", "minimum", "maximum", "minItems", "maxItems"]) {
       expect(text).not.toContain(banned);
     }
+  });
+
+  it("parses JSON cleanly even when wrapped in markdown ```json code fences", async () => {
+    const fenced = "```json\n" + batchJson(twenty()) + "\n```";
+    const { client } = clientReplying(replySse(fenced));
+    const out = await generateQuestionsNew({ topic: "Pixar movies", client, now: NOW });
+    expect(out).toHaveLength(20);
   });
 
   it("never asks for more than 20 in one call", async () => {

@@ -74,7 +74,7 @@ describe("prod smoke generation budget", () => {
     )?.[0];
 
     expect(workflow).toMatch(
-      /workflow_dispatch:\s+inputs:\s+run_paid_generation:\s+description: Run real Anthropic \+ Pexels generation \(paid\)\s+required: true\s+type: boolean\s+default: false/,
+      /workflow_dispatch:\s+inputs:\s+run_paid_generation:\s+description: Run real DeepSeek \+ Pexels generation \(paid\)\s+required: true\s+type: boolean\s+default: false/,
     );
     expect(apiSmokeStep).toContain(`if: ${paidCondition}`);
     expect(fullFlowStep).toContain(`if: ${paidCondition}`);
