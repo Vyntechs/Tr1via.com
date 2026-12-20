@@ -5,6 +5,8 @@ const oneMillionEach = { input_tokens: 1_000_000, output_tokens: 1_000_000 };
 
 describe("costUsd", () => {
   it.each([
+    "deepseek-flash",
+    "deepseek-v4-pro",
     "claude-opus-4-8",
     "claude-sonnet-4-6",
     "claude-haiku-4-5",
@@ -14,6 +16,23 @@ describe("costUsd", () => {
   ])("prices %s above zero so the hidden cost log never records $0", (model) => {
     const rate = MODEL_RATES[model]!;
     expect(costUsd(model, oneMillionEach)).toBeCloseTo(rate.in + rate.out, 6);
+  });
+
+  it("uses DeepSeek's published cache-hit rates", () => {
+    expect(
+      costUsd("deepseek-flash", {
+        input_tokens: 0,
+        cache_read_input_tokens: 1_000_000,
+        output_tokens: 0,
+      }),
+    ).toBeCloseTo(0.006, 6);
+    expect(
+      costUsd("deepseek-v4-pro", {
+        input_tokens: 0,
+        cache_read_input_tokens: 1_000_000,
+        output_tokens: 0,
+      }),
+    ).toBeCloseTo(0.044, 6);
   });
 
   it("tolerates a dated suffix on a known model", () => {

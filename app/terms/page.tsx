@@ -28,6 +28,7 @@ export const metadata: Metadata = {
 };
 
 const EFFECTIVE = "June 9, 2026";
+const LAST_UPDATED = "December 20, 2026";
 
 export default function TermsOfServicePage() {
   return (
@@ -43,7 +44,7 @@ export default function TermsOfServicePage() {
           Terms of Service
         </h1>
         <p className="mt-3 text-sm text-ink/60">
-          Effective {EFFECTIVE} · Last updated {EFFECTIVE}
+          Effective {EFFECTIVE} · Last updated {LAST_UPDATED}
         </p>
         <p className="mt-6 text-[15px] leading-relaxed text-ink/80">
           These Terms of Service (the “Terms”) are the agreement between you and
@@ -148,7 +149,7 @@ export default function TermsOfServicePage() {
 
       <Section title="AI-generated content">
         <P>
-          The paid plan uses AI (provided by Anthropic) to generate trivia
+          The paid plan uses AI (provided by DeepSeek) to generate trivia
           questions and categories from the topic and instructions you type, and it
           can attach images from Pexels. <B>AI-generated questions and answers can
           be wrong, out of date, biased, or inappropriate.</B> You are responsible
@@ -271,7 +272,7 @@ export default function TermsOfServicePage() {
         <P>
           TR1VIA relies on a small number of service providers to work: Vercel
           (hosting), Supabase (database, accounts, and the live game connection),
-          Pexels (images), Anthropic (AI generation), and Stripe (payments). Your
+          Pexels (images), DeepSeek (AI generation), and Stripe (payments). Your
           use of TR1VIA may also be subject to those providers’ terms, and what
           each one receives is described in our{" "}
           <Link href="/privacy" className="text-accent no-underline hover:underline">

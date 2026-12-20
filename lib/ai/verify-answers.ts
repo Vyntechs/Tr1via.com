@@ -17,11 +17,12 @@
 
 import "server-only";
 
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { DEEPSEEK_VERIFIER_MODEL, makeDeepSeekClient } from "./deepseek-client";
 import type { GeneratedQuestion } from "./generate-questions";
 import type { TokenUsage } from "./usage-cost";
 
-export const VERIFIER_MODEL = "claude-opus-4-8";
+export const VERIFIER_MODEL = DEEPSEEK_VERIFIER_MODEL;
 
 /** Questions per verify call. Small so the model reliably returns one verdict
  *  per item (larger batches came back partial in testing). */
@@ -178,13 +179,7 @@ const ADVERSARIAL_VERIFIER_SYSTEM =
   "the marked answer. Fail closed when uncertain. " +
   SHARED_VERIFIER_RULES;
 
-function getEnv(name: string): string {
-  const v = process.env[name];
-  if (!v) throw new Error(`Missing env: ${name}`);
-  return v;
-}
-
-// Opus 4.8 occasionally double-encodes the tool output — the verdicts array
+// Models occasionally double-encode the tool output — the verdicts array
 // arrives as a JSON string inside block.input instead of a native array.
 function extractVerdicts(value: unknown): unknown[] | null {
   if (typeof value !== "object" || value === null || !("verdicts" in value)) return null;
@@ -244,8 +239,8 @@ async function verifyChunk(
       {
         model,
         max_tokens: 2_000,
-        // Opus 4.8 rejects `temperature`; other models keep deterministic 0.
-        ...(model.includes("opus-4-8") ? {} : { temperature: 0 }),
+        temperature: 0,
+        thinking: { type: "disabled" },
         system,
         messages: [
           {
@@ -341,8 +336,7 @@ export async function verifyAnswers(
 ): Promise<AnswerVerdict[]> {
   if (questions.length === 0) return [];
 
-  const client =
-    opts.client ?? new Anthropic({ apiKey: getEnv("ANTHROPIC_API_KEY") });
+  const client = opts.client ?? makeDeepSeekClient();
   const model = opts.model ?? VERIFIER_MODEL;
   const mode = opts.mode ?? "adversarial";
 

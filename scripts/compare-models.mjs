@@ -12,8 +12,8 @@ const count = 20;
 const difficulty = 'normal';
 
 const MODELS = {
-  sonnet: 'claude-sonnet-4-6',
-  haiku: 'claude-haiku-4-5-20251001',
+  flash: 'deepseek-flash',
+  pro: 'deepseek-v4-pro',
 };
 
 const TOOL = {
@@ -59,7 +59,10 @@ function validate(q) {
 }
 
 async function callOne(label, modelId) {
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const client = new Anthropic({
+    apiKey: process.env.DEEPSEEK_API_KEY,
+    baseURL: process.env.DEEPSEEK_BASE_URL ?? 'https://api.deepseek.com/anthropic',
+  });
   const t0 = Date.now();
   let response;
   try {
@@ -71,6 +74,7 @@ async function callOne(label, modelId) {
         messages: [{ role: 'user', content: userPromptFor({ topic, count, difficulty }) }],
         tools: [TOOL],
         tool_choice: { type: 'tool', name: 'emit_questions' },
+        thinking: { type: 'disabled' },
         temperature: 0.7,
       },
       { timeout: 90_000 },

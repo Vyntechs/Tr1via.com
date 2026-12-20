@@ -1,4 +1,4 @@
-// Smoke test for the MSW Anthropic + Pexels handlers.
+// Smoke test for the MSW DeepSeek + Pexels handlers.
 //
 // We don't boot MSW at the Vitest setup level (no global `setupFiles`
 // entry) because most unit tests don't need it. Instead this spec opens
@@ -15,7 +15,7 @@ describe("MSW mocks", () => {
   });
   beforeEach(() => {
     globalThis.__TR1VIA_PROVIDER_MSW_ACTIVE__ = true;
-    process.env.ANTHROPIC_API_KEY = "fake-msw-anthropic-key";
+    process.env.DEEPSEEK_API_KEY = "fake-msw-deepseek-key";
     process.env.PEXELS_API_KEY = "fake-msw-pexels-key";
   });
   afterAll(() => {
@@ -23,9 +23,9 @@ describe("MSW mocks", () => {
     globalThis.__TR1VIA_PROVIDER_MSW_ACTIVE__ = false;
   });
 
-  it("intercepts Anthropic and returns 20 questions in emit_questions tool_use shape", async () => {
+  it("intercepts DeepSeek and returns 20 questions in emit_questions tool_use shape", async () => {
     resetAnthropicMock();
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await fetch("https://api.deepseek.com/anthropic/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -33,7 +33,7 @@ describe("MSW mocks", () => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-6",
+        model: "deepseek-flash",
         max_tokens: 4000,
         messages: [{ role: "user", content: "pixar movies" }],
       }),
@@ -55,11 +55,11 @@ describe("MSW mocks", () => {
 
   it("returns the retry set on second call", async () => {
     resetAnthropicMock();
-    await fetch("https://api.anthropic.com/v1/messages", {
+    await fetch("https://api.deepseek.com/anthropic/v1/messages", {
       method: "POST",
       body: "{}",
     }); // call 1
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await fetch("https://api.deepseek.com/anthropic/v1/messages", {
       method: "POST",
       body: '{"messages":[{"content":"more questions"}]}',
     }); // call 2

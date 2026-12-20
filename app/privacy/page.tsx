@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 const EFFECTIVE = "June 1, 2026";
-const LAST_UPDATED = "October 8, 2026";
+const LAST_UPDATED = "December 20, 2026";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -250,10 +250,10 @@ export default function PrivacyPolicyPage() {
               "pexels.com/privacy-policy",
             ],
             [
-              "Anthropic (US)",
+              "DeepSeek (China)",
               "AI question generation",
-              "The trivia topic and instructions a host types, used to generate questions. No player or host personal information is sent.",
-              "anthropic.com/legal/privacy",
+              "The trivia topic, edited question text, and instructions a host types, used to generate questions and fun facts. No player or host personal information is sent.",
+              "cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
             ],
           ]}
         />
@@ -297,8 +297,11 @@ export default function PrivacyPolicyPage() {
       <Section title="International visitors">
         <P>
           TR1VIA is based in the United States and is offered to US venues. Our
-          providers (Vercel, Supabase, Pexels, Anthropic) process data in the
-          United States. If you access TR1VIA from the EU, EEA, UK, or another
+          infrastructure providers (Vercel, Supabase, Zoho Mail, Pexels) process
+          data in the United States; DeepSeek (used only for AI question
+          generation, with no player or host personal information sent)
+          processes prompts on servers outside the United States (China). If you
+          access TR1VIA from the EU, EEA, UK, or another
           region with data-transfer rules, your information is transferred to and
           processed in the United States, and we rely on appropriate transfer
           safeguards (such as Standard Contractual Clauses) where they apply. We

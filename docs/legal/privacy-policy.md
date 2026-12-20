@@ -8,7 +8,7 @@
 # Privacy Policy
 
 TR1VIA · operated by Vyntechs · 1712 Raylene Dr, Cleburne, TX 76033 · support@vyntechs.com
-Effective June 1, 2026 · Last updated October 8, 2026
+Effective June 1, 2026 · Last updated December 20, 2026
 
 This policy explains what information TR1VIA collects when you play or host live trivia at tr1via.com, why we collect it, who we share it with, how long we keep it, and what choices you have. It is written to be read, not to hide anything.
 
@@ -70,7 +70,7 @@ We do not sell your personal information, and we do not use it for advertising o
 | Supabase (US) | Database, authentication & live connection | Host email; player display names; the device identifier; answers, timing, and scores; and player IP / connection timing through the live game connection. | supabase.com/privacy |
 | Zoho Mail (US) | Sending sign-in code emails | A host's email address and the one-time code in the email. | zoho.com/privacy.html |
 | Pexels (US) | Question images | Image-search text from our server, and — because question images load directly from Pexels in your browser — your IP address and browser type when an image is shown. | pexels.com/privacy-policy |
-| Anthropic (US) | AI question generation | The trivia topic and instructions a host types, used to generate questions. No player or host personal information is sent. | anthropic.com/legal/privacy |
+| DeepSeek (China) | AI question generation | The trivia topic, edited question text, and instructions a host types, used to generate questions and fun facts. No player or host personal information is sent. | cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html |
 
 We may also disclose information if required by law or valid legal process, or to protect the rights and safety of TR1VIA, our users, or the public.
 
@@ -88,7 +88,7 @@ We are honest that most game data is retained rather than deleted the moment a g
 
 ## International visitors
 
-TR1VIA is based in the United States and is offered to US venues. Our providers (Vercel, Supabase, Pexels, Anthropic) process data in the United States. If you access TR1VIA from the EU, EEA, UK, or another region with data-transfer rules, your information is transferred to and processed in the United States, and we rely on appropriate transfer safeguards (such as Standard Contractual Clauses) where they apply. We do not currently market TR1VIA to EU or UK customers; if we begin serving them, we will update this policy and appoint a local representative as required before doing so.
+TR1VIA is based in the United States and is offered to US venues. Our infrastructure providers (Vercel, Supabase, Zoho Mail, Pexels) process data in the United States; DeepSeek (used only for AI question generation, with no player or host personal information sent) processes prompts on servers outside the United States (China). If you access TR1VIA from the EU, EEA, UK, or another region with data-transfer rules, your information is transferred to and processed in the United States, and we rely on appropriate transfer safeguards (such as Standard Contractual Clauses) where they apply. We do not currently market TR1VIA to EU or UK customers; if we begin serving them, we will update this policy and appoint a local representative as required before doing so.
 
 ## Security
 

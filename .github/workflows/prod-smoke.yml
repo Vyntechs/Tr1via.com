@@ -3,7 +3,7 @@ name: Prod smoke
 # Runs zero-cost production health and browser checks automatically:
 #   • After every push to main (waits for Vercel to deploy, then smokes)
 #   • On-demand via "Run workflow" button on the Actions tab
-# Paid Anthropic + Pexels generation runs only when a manual run explicitly
+# Paid DeepSeek + Pexels generation runs only when a manual run explicitly
 # opts in with run_paid_generation.
 #
 # Silence means green. If anything turns red GitHub emails the repo owner.
@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       run_paid_generation:
-        description: Run real Anthropic + Pexels generation (paid)
+        description: Run real DeepSeek + Pexels generation (paid)
         required: true
         type: boolean
         default: false
@@ -72,7 +72,7 @@ jobs:
             sleep 10
           done
 
-      - name: API smoke (real Anthropic + Pexels + Supabase)
+      - name: API smoke (real DeepSeek + Pexels + Supabase)
         if: github.event_name == 'workflow_dispatch' && inputs.run_paid_generation == true
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

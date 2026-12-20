@@ -12,7 +12,7 @@
 # Terms of Service
 
 TR1VIA · operated by Vyntechs · 1712 Raylene Dr, Cleburne, TX 76033 · support@vyntechs.com
-Effective June 9, 2026 · Last updated June 9, 2026
+Effective June 9, 2026 · Last updated December 20, 2026
 
 These Terms of Service (the "Terms") are the agreement between you and Vyntechs for using TR1VIA at tr1via.com. They explain what TR1VIA is, what you can and can't do, how the optional paid plan and billing work, and the legal terms that apply. They are written to be read, not to hide anything.
 
@@ -53,7 +53,7 @@ As a host, you are responsible for the questions and other content you create or
 
 ## AI-generated content
 
-The paid plan uses AI (provided by Anthropic) to generate trivia questions and categories from the topic and instructions you type, and it can attach images from Pexels. **AI-generated questions and answers can be wrong, out of date, biased, or inappropriate.** You are responsible for reviewing anything the AI generates before you use it in a game. We don't guarantee that AI-generated content is accurate, original, or fit for any particular purpose.
+The paid plan uses AI (provided by DeepSeek) to generate trivia questions and categories from the topic and instructions you type, and it can attach images from Pexels. **AI-generated questions and answers can be wrong, out of date, biased, or inappropriate.** You are responsible for reviewing anything the AI generates before you use it in a game. We don't guarantee that AI-generated content is accurate, original, or fit for any particular purpose.
 
 Images are provided by Pexels and are subject to the Pexels license (https://www.pexels.com/license/). You are responsible for using any image appropriately.
 
@@ -87,7 +87,7 @@ Players never create an account, never pay, and are never asked to confirm anyth
 
 ## Third-party services
 
-TR1VIA relies on a small number of service providers to work: Vercel (hosting), Supabase (database, accounts, and the live game connection), Pexels (images), Anthropic (AI generation), and Stripe (payments). Your use of TR1VIA may also be subject to those providers' terms, and what each one receives is described in our Privacy Policy.
+TR1VIA relies on a small number of service providers to work: Vercel (hosting), Supabase (database, accounts, and the live game connection), Pexels (images), DeepSeek (AI generation), and Stripe (payments). Your use of TR1VIA may also be subject to those providers' terms, and what each one receives is described in our Privacy Policy.
 
 ## Service availability and disclaimers
 

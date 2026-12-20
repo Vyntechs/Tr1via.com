@@ -19,7 +19,7 @@ AI-assisted and human-verified. Brandon directs implementation and owns the prod
 - **Next.js 16** + React 19 + TypeScript (App Router)
 - **Tailwind CSS v4** + CSS custom properties for theme tokens
 - **Supabase** (Postgres + Realtime + Auth + Storage)
-- **Claude API** for question generation
+- **DeepSeek API** for question generation & answer verification
 - **Pexels** for auto-attached question photos
 - **Vercel** for deploy (preview per PR)
 
@@ -36,7 +36,7 @@ supabase start                       # boots local Postgres + Realtime + Studio
 # 3. Copy env, fill in keys
 cp .env.example .env.local
 # Get NEXT_PUBLIC_SUPABASE_URL + keys from `supabase status`
-# Get ANTHROPIC_API_KEY + PEXELS_API_KEY from each provider
+# Get DEEPSEEK_API_KEY + PEXELS_API_KEY from each provider
 # Generate SESSION_SECRET: openssl rand -base64 48
 
 # 4. Apply migrations + generate types
@@ -58,7 +58,7 @@ components/host/      Host phone + laptop screens
 lib/theme/            14 themed palettes + per-month weather
 lib/game/             Pure game logic (scramble, score, timer, …)
 lib/supabase/         DB clients (browser / server / admin)
-lib/ai/               Claude API integration
+lib/ai/               DeepSeek API integration
 supabase/migrations/  SQL schema
 tests/                Vitest unit + Playwright E2E
 ```

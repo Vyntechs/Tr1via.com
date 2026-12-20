@@ -41,7 +41,12 @@ ${FACT_BLURB_RULES}
 
 ## Photo words
 
-Give two to four plain words a stock photo site could match, describing the scene around the answer ("vintage record player", "alaska coastline aerial"). Never put the right answer itself in the photo words, because they travel in a web address a curious player could read.`;
+Give two to four plain words a stock photo site could match, describing the scene around the answer ("vintage record player", "alaska coastline aerial"). Never put the right answer itself in the photo words, because they travel in a web address a curious player could read.
+
+## Output format (JSON)
+
+Reply with ONLY a raw JSON object — no markdown code fences, no prose before or after — matching this exact shape:
+{"questions":[{"question":"...","rightAnswer":"...","wrongAnswer1":"...","wrongAnswer2":"...","wrongAnswer3":"...","difficulty":4,"factNote":"...","photoWords":"..."}]}`;
 
 /** Today's date as a host in Texas would say it, e.g. "Wednesday, October 21, 2026". */
 export function todayForPrompt(now: Date = new Date()): string {
